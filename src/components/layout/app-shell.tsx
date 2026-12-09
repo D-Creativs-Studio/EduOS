@@ -1,0 +1,493 @@
+import { EduosLoader } from '@/components/brand/eduos-loader'
+import { PAGE_LOADER_MS } from '@/lib/loading'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import * as Tooltip from '@radix-ui/react-tooltip'
+import {
+  ChevronDown,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react'
+import { Suspense, useEffect, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Logo } from '@/components/brand/logo'
+import { MobileNav } from '@/components/layout/mobile-nav'
+import { SchoolMark } from '@/components/brand/school-mark'
+import { CountBadge, initialsOf } from '@/components/app/kit'
+import { OfflineState, useOffline } from '@/components/app/offline-state'
+import { ToastProvider } from '@/components/app/toast'
+import { useOnboarding } from '@/features/onboarding/state'
+import { brandVars } from '@/lib/brand'
+import { NAV_SECTIONS, findNavItem } from '@/lib/nav'
+import { cn } from '@/lib/utils'
+
+const COLLAPSE_KEY = 'eduos.sidebar.collapsed'
+
+/** Desktop sidebar collapsed to icons, remembered on this device. */
+function useCollapsedRail() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(COLLAPSE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  function toggle() {
+    setCollapsed((cur) => {
+      const next = !cur
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0')
+      } catch {
+        // Storage can be unavailable (private mode); the toggle still works.
+      }
+      return next
+    })
+  }
+  return [collapsed, toggle] as const
+}
+
+/** Shows the item's name beside the rail when only its icon is visible. */
+function RailTip({
+  label,
+  show,
+  children,
+}: {
+  label: string
+  show: boolean
+  children: ReactNode
+}) {
+  if (!show) return <>{children}</>
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content
+          side="right"
+          sideOffset={10}
+          className="z-50 rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-semibold text-white shadow-panel"
+        >
+          {label}
+          <Tooltip.Arrow className="fill-ink" />
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
+}
+
+function NavList({
+  onNavigate,
+  collapsed = false,
+}: {
+  onNavigate?: () => void
+  collapsed?: boolean
+}) {
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-0.5">
+      {NAV_SECTIONS.map((section, index) => (
+        <div key={section.title ?? index} className="flex flex-col gap-0.5">
+          {section.title ? (
+            collapsed ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="mx-2 my-2.5 block h-px bg-white/[0.14] tight:my-1.5"
+                />
+                <p className="sr-only">{section.title}</p>
+              </>
+            ) : (
+              <p className="px-3 pb-1.5 pt-4 text-xs font-bold uppercase tracking-[0.12em] text-rail-muted short:pt-3 tight:pb-1 tight:pt-2">
+                {section.title}
+              </p>
+            )
+          ) : null}
+          {section.items.map((item) => {
+            const Icon = item.icon
+            const name = item.badge
+              ? `${item.label}, ${item.badge} waiting`
+              : item.label
+            return (
+              // The tooltip sits on a wrapper: NavLink computes its className
+              // from the active state, which the tooltip's prop merge breaks.
+              <RailTip key={item.to} label={name} show={collapsed}>
+                <div className="relative">
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={onNavigate}
+                    aria-label={collapsed ? name : undefined}
+                    className={({ isActive }) =>
+                      cn(
+                        'relative flex min-h-11 items-center gap-3 rounded-[10px] text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 short:min-h-10 tight:min-h-9',
+                        collapsed ? 'justify-center px-0' : 'px-3',
+                        isActive
+                          ? 'bg-white/[0.14] font-semibold text-white'
+                          : 'text-rail-text hover:bg-white/[0.07] hover:text-white',
+                      )
+                    }
+                  >
+                    <Icon
+                      className="size-[18px] shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    {collapsed ? (
+                      item.badge ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-1/2 top-1 ml-1.5 grid min-w-4 place-items-center rounded-full bg-alert px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-brand-deep"
+                        >
+                          {item.badge}
+                        </span>
+                      ) : null
+                    ) : (
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.badge ? (
+                          <CountBadge>{item.badge}</CountBadge>
+                        ) : null}
+                      </>
+                    )}
+                  </NavLink>
+                </div>
+              </RailTip>
+            )
+          })}
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+function SchoolFooter({ collapsed = false }: { collapsed?: boolean }) {
+  const { state } = useOnboarding()
+  const name = state.account.schoolName || 'Your school'
+  const place = [state.profile.city, state.profile.state]
+    .filter(Boolean)
+    .join(', ')
+
+  return (
+    <RailTip label={name} show={collapsed}>
+      <div
+        tabIndex={collapsed ? 0 : undefined}
+        aria-label={collapsed ? name : undefined}
+        className={cn(
+          'flex shrink-0 items-center gap-3 border-t border-white/[0.14] pt-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50',
+          collapsed ? 'justify-center px-0' : 'px-2',
+        )}
+      >
+        <SchoolMark
+          name={name}
+          logo={state.profile.logo}
+          color={state.profile.color}
+          className="bg-white! text-brand-btn! font-display"
+        />
+        {collapsed ? null : (
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-semibold text-white">
+              {name}
+            </p>
+            <p className="truncate text-[13px] text-rail-muted">
+              {place || 'Location not set'}
+            </p>
+          </div>
+        )}
+      </div>
+    </RailTip>
+  )
+}
+
+function Rail({
+  onNavigate,
+  collapsed = false,
+  onToggle,
+}: {
+  onNavigate?: () => void
+  collapsed?: boolean
+  /** Desktop only: shows the collapse button. */
+  onToggle?: () => void
+}) {
+  const header =
+    collapsed && onToggle ? (
+      // Collapsed: the logo itself is the expand button. Hovering or
+      // focusing it swaps the mark for the expand icon.
+      <RailTip label="Expand sidebar" show>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={false}
+          aria-controls="app-sidebar"
+          aria-label="Expand sidebar"
+          className="group relative grid size-11 place-items-center rounded-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+        >
+          <span className="transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
+            <Logo tone="light" compact />
+          </span>
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 grid place-items-center rounded-[11px] bg-white/10 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            <PanelLeftOpen className="size-5" />
+          </span>
+        </button>
+      </RailTip>
+    ) : (
+      <>
+        <Logo tone="light" />
+        {onToggle ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded
+            aria-controls="app-sidebar"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-rail-muted transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          >
+            <PanelLeftClose className="size-[18px]" aria-hidden="true" />
+          </button>
+        ) : null}
+      </>
+    )
+
+  return (
+    <Tooltip.Provider delayDuration={150}>
+      <div
+        className={cn(
+          'mb-2.5 flex shrink-0 items-center border-b border-white/[0.14] pb-3.5 pt-1',
+          collapsed ? 'justify-center px-0' : 'justify-between gap-2 px-2',
+        )}
+      >
+        {header}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
+        <NavList onNavigate={onNavigate} collapsed={collapsed} />
+      </div>
+      <SchoolFooter collapsed={collapsed} />
+    </Tooltip.Provider>
+  )
+}
+
+function UserMenu() {
+  const { state } = useOnboarding()
+  const navigate = useNavigate()
+  const fullName = state.account.fullName.trim() || 'School admin'
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className="flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 sm:pr-2"
+          aria-label={`Account menu for ${fullName}, Proprietor`}
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-[38px] place-items-center rounded-full bg-brand-btn text-sm font-bold text-white"
+          >
+            {initialsOf(fullName)}
+          </span>
+          <span className="hidden sm:block">
+            <span className="block max-w-[150px] truncate text-[15px] font-semibold leading-tight text-ink">
+              {fullName}
+            </span>
+            <span className="block text-xs leading-tight text-muted">
+              Proprietor
+            </span>
+          </span>
+          <ChevronDown
+            className="hidden size-3.5 text-muted sm:block"
+            aria-hidden="true"
+          />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={8}
+          className="z-50 w-60 rounded-xl border border-line bg-surface p-1.5 shadow-panel"
+        >
+          <div className="px-3 py-2">
+            <p className="truncate text-sm font-semibold text-ink">
+              {fullName}
+            </p>
+            <p className="truncate text-xs text-muted">
+              {state.account.email || 'demo@eduos.app'}
+            </p>
+          </div>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Item
+            onSelect={() => navigate('/signin')}
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#B42318] outline-none data-[highlighted]:bg-canvas"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            Sign out
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+function useTermLabel() {
+  const { state } = useOnboarding()
+  const { term, session, startDate, endDate } = state.term
+  if (!term) return 'Term not set'
+  const base = `${term} term · ${session.replace(/^(\d{4})\/\d{2}(\d{2})$/, '$1/$2')}`
+  const start = new Date(startDate).getTime()
+  const end = new Date(endDate).getTime()
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return base
+  }
+  const week = 7 * 24 * 60 * 60 * 1000
+  const total = Math.max(1, Math.ceil((end - start) / week))
+  const now = Math.min(
+    total,
+    Math.max(1, Math.ceil((Date.now() - start) / week)),
+  )
+  return `${base} · Week ${now} of ${total}`
+}
+
+/** Pages whose title lives in the top bar rather than above the page. */
+const HEADER_TITLES: Record<string, string> = { '/app/school': 'School' }
+
+export function AppShell() {
+  const { state } = useOnboarding()
+  const [collapsed, toggleCollapsed] = useCollapsedRail()
+  const [query, setQuery] = useState('')
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const termLabel = useTermLabel()
+  const current = findNavItem(pathname)
+  const headerTitle = HEADER_TITLES[pathname.replace(/\/$/, '')]
+  const offline = useOffline()
+
+  // Show the EduOS loader for a moment whenever the page changes. Query
+  // changes (search, filters) don't count. The first page is covered by the
+  // start-up splash, so it starts out ready.
+  const [readyPath, setReadyPath] = useState(pathname)
+  const pageLoading = readyPath !== pathname
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setReadyPath(pathname),
+      PAGE_LOADER_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [pathname])
+
+  // Brand tokens live on <html> so portalled dialogs, menus and toasts get
+  // the school's colour too.
+  useEffect(() => {
+    const root = document.documentElement
+    const vars = brandVars(state.profile.color) as Record<string, string>
+    for (const [name, value] of Object.entries(vars)) {
+      root.style.setProperty(name, value)
+    }
+    return () => {
+      for (const name of Object.keys(vars)) root.style.removeProperty(name)
+    }
+  }, [state.profile.color])
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const q = query.trim()
+    navigate(q ? `/app/students?q=${encodeURIComponent(q)}` : '/app/students')
+  }
+
+  return (
+    <ToastProvider>
+      <div
+        className={cn(
+          'min-h-svh bg-canvas lg:grid lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none',
+          collapsed ? 'lg:grid-cols-[76px_1fr]' : 'lg:grid-cols-[264px_1fr]',
+        )}
+      >
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-ink focus:shadow-panel"
+        >
+          Skip to content
+        </a>
+
+        {/* Pinned to the viewport: stays put while the page content scrolls. */}
+        <aside
+          id="app-sidebar"
+          className={cn(
+            'hidden min-w-0 overflow-hidden bg-brand-deep py-5 text-white lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col short:py-4 tight:py-3',
+            collapsed ? 'px-3' : 'px-4',
+          )}
+        >
+          <Rail collapsed={collapsed} onToggle={toggleCollapsed} />
+        </aside>
+
+        <div className="flex min-h-svh min-w-0 flex-col">
+          <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:px-6 sm:py-3.5 lg:px-9">
+            {/* One row on every screen: search, then term and account. Pages
+                listed in HEADER_TITLES show their title here instead (from
+                tablet up); the rest show it below. */}
+            {headerTitle ? (
+              <h1 className="hidden shrink-0 font-display text-[1.75rem] leading-none text-ink sm:block">
+                {headerTitle}
+              </h1>
+            ) : null}
+            <form
+              role="search"
+              onSubmit={search}
+              className="min-w-0 flex-1 sm:max-w-[420px]"
+            >
+              <label className="flex min-h-11 items-center gap-2.5 rounded-[10px] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+                </svg>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  aria-label="Search students, staff, receipts"
+                  placeholder="Search students, staff…"
+                  className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+                />
+              </label>
+            </form>
+
+            <div className="ml-auto flex shrink-0 items-center gap-3">
+              <span className="hidden min-h-11 items-center rounded-full border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink md:inline-flex">
+                {termLabel}
+              </span>
+              <UserMenu />
+            </div>
+          </header>
+
+          <main
+            id="main"
+            className="flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7"
+          >
+            {offline ? <OfflineState /> : null}
+            {/* Hidden, not removed, while offline so anything typed is kept. */}
+            <div hidden={offline}>
+              {pageLoading ? (
+                <EduosLoader label={`Loading ${current?.label ?? 'page'}`} />
+              ) : (
+                <Suspense fallback={<EduosLoader label="Loading page" />}>
+                  <Outlet />
+                </Suspense>
+              )}
+            </div>
+          </main>
+        </div>
+
+        <MobileNav />
+      </div>
+    </ToastProvider>
+  )
+}

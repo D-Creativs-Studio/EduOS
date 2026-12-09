@@ -1,0 +1,76 @@
+import { useId } from 'react'
+import type { CSSProperties } from 'react'
+import { cn } from '@/lib/utils'
+import { LOADER_CAP, LOADER_PENS, LOADER_SHAPES } from './eduos-loader-mark'
+
+/** The animated EduOS mark from the design's Loading board. */
+export function EduosLoaderMark({ size = 144, className }: { size?: number; className?: string }) {
+  const uid = useId().replace(/:/g, '')
+  return (
+    <svg
+      viewBox="0 0 512 512"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className={cn('block text-brand-btn', className)}
+    >
+      <defs>
+        {LOADER_PENS.map((pen, i) => (
+          <mask key={i} id={`${uid}-m${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+            <path
+              className="eduos-pen"
+              d={pen.d}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={pen.width}
+              strokeLinejoin="round"
+              strokeDasharray={`${pen.len} ${pen.len}`}
+              style={{ '--pen-len': pen.len, animationDelay: `${i * 0.1}s` } as CSSProperties}
+            />
+          </mask>
+        ))}
+      </defs>
+      {LOADER_SHAPES.map((d, i) => (
+        <path key={i} d={d} fill="currentColor" mask={`url(#${uid}-m${i})`} />
+      ))}
+      <g className="eduos-cap">
+        <path d={LOADER_CAP} fill="currentColor" fillRule="evenodd" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * Loading screen: the drawing mark over the EduOS wordmark.
+ * `fullscreen` covers the viewport (app start); otherwise it fills the
+ * content area of a page while that page loads.
+ */
+export function EduosLoader({
+  fullscreen = false,
+  label = 'Loading EduOS',
+}: {
+  fullscreen?: boolean
+  label?: string
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'flex flex-col items-center justify-center gap-[18px] p-10',
+        fullscreen ? 'fixed inset-0 z-[100] bg-white' : 'min-h-[60vh] w-full',
+      )}
+    >
+      <EduosLoaderMark size={fullscreen ? 144 : 112} />
+      <div className="text-center" aria-hidden="true">
+        <p className="font-display text-[28px] leading-none text-ink">
+          Edu<span className="text-brand-btn">OS</span>
+        </p>
+        <p className="mt-1.5 text-[13px] font-medium tracking-wide text-muted">
+          One Platform. Smarter Education.
+        </p>
+      </div>
+      <span className="sr-only">{label}</span>
+    </div>
+  )
+}

@@ -58,7 +58,7 @@ export function StudentTimelinePage() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <Link
         to="/app/students"
         className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-btn hover:underline"
@@ -67,10 +67,10 @@ export function StudentTimelinePage() {
         All students
       </Link>
 
-      <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-surface p-6">
+      <section className="flex flex-wrap items-center gap-5 phone:gap-4 rounded-2xl border border-line bg-surface p-6 phone:p-4">
         <span
           aria-hidden="true"
-          className="grid size-[72px] place-items-center rounded-full bg-[#DDF3E9] font-display text-[26px] text-[#08513A]"
+          className="grid size-[72px] place-items-center rounded-full bg-[#DDF3E9] font-display text-[1.625rem] text-[#08513A]"
         >
           {student.name.split(' ').map((w) => w[0]).join('')}
         </span>
@@ -120,8 +120,8 @@ export function StudentTimelinePage() {
         />
       </StatGrid>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <Card className="flex-[3_1_440px] gap-2 p-6">
+      <div className="flex flex-wrap items-start gap-6 phone:gap-4">
+        <Card className="flex-[3_1_440px] gap-2 p-6 phone:p-4">
           <h2 className="mb-3 font-display text-xl text-ink">Timeline</h2>
           <ol>
             {events.map((e, i) => (
@@ -132,7 +132,7 @@ export function StudentTimelinePage() {
                 </span>
                 <div className="pb-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.6px] text-ink-soft">{e.when}</p>
-                  <p className="mt-0.5 text-[15px] font-semibold">{e.title}</p>
+                  <p className="mt-0.5 text-[0.9375rem] font-semibold">{e.title}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">{e.detail}</p>
                 </div>
               </li>
@@ -141,7 +141,7 @@ export function StudentTimelinePage() {
         </Card>
 
         <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-4">
-          <Card className="p-6">
+          <Card className="p-6 phone:p-4">
             <h2 className="mb-2 font-display text-xl text-ink">Records archive</h2>
             {docs.map((d) => {
               const sent = requested.has(d.name)
@@ -149,7 +149,7 @@ export function StudentTimelinePage() {
                 <CardRow key={d.name}>
                   <div>
                     <p className="text-sm font-semibold">{d.name}</p>
-                    <p className="text-[13px] text-ink-soft">{d.meta}</p>
+                    <p className="text-[0.8125rem] text-ink-soft">{d.meta}</p>
                   </div>
                   <Button
                     size="sm"
@@ -166,7 +166,7 @@ export function StudentTimelinePage() {
               )
             })}
           </Card>
-          <p className="rounded-2xl bg-[#FCEBD4] p-5 text-sm leading-relaxed text-[#5C3205]">
+          <p className="rounded-2xl bg-[#FCEBD4] p-5 phone:p-4 text-sm leading-relaxed text-[#5C3205]">
             No trip to the school. Verified copies go straight to your email, and the school is notified.
           </p>
         </div>

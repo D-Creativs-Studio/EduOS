@@ -17,17 +17,17 @@ export function StepHeader({
   return (
     <div className="mb-7 short:mb-5 tight:mb-4">
       {icon ? (
-        <div className="mb-5 grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary short:mb-4 short:size-10">
+        <div className="mb-5 phone:mb-4 grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary short:mb-4 short:size-10">
           {icon}
         </div>
       ) : null}
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
+      <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-accent">
         {eyebrow}
       </p>
       <h1 className="mt-2.5 text-balance font-display text-[1.85rem] leading-[1.08] text-ink sm:text-[2.2rem] short:mt-2 short:text-[1.85rem] tight:text-[1.6rem]">
         {title}
       </h1>
-      <p className="mt-2.5 max-w-lg text-pretty text-[15px] leading-relaxed text-ink-soft short:mt-2 short:text-sm tight:line-clamp-2">
+      <p className="mt-2.5 max-w-lg text-pretty text-[0.9375rem] leading-relaxed text-ink-soft short:mt-2 short:text-sm tight:line-clamp-2">
         {description}
       </p>
     </div>

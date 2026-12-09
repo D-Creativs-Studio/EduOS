@@ -69,7 +69,7 @@ export function SessionStep() {
         description="EduOS groups fees, attendance and results by session and term. Start with the term your school is in now."
       />
 
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form onSubmit={submit} noValidate className="space-y-5 phone:space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             label="Academic session"
@@ -123,7 +123,7 @@ export function SessionStep() {
             className="mt-0.5 size-4 shrink-0 text-primary"
             aria-hidden="true"
           />
-          <p className="text-[13px] leading-relaxed text-ink-soft">
+          <p className="text-[0.8125rem] leading-relaxed text-ink-soft">
             Fees, reminders and report cards use these dates. When the term
             rolls over, you'll set the next one — everything stays linked to its
             own term.

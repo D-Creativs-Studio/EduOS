@@ -53,7 +53,7 @@ const STEP_ICON: Record<StepKind, LucideIcon> = {
 }
 
 const box =
-  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[15px] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
+  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
 
 /** Edits one automation. Remount (key) per automation so the draft resets. */
 export function AutomationBuilder({
@@ -117,7 +117,7 @@ export function AutomationBuilder({
   return (
     <section
       aria-label="Automation setup"
-      className="flex min-w-0 flex-col gap-5 rounded-2xl border border-line bg-surface px-5 py-5 sm:px-7 sm:py-6"
+      className="flex min-w-0 flex-col gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-5 phone:px-4 py-5 phone:py-4 sm:px-7 sm:py-6"
     >
       {/* Name and on/off */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -129,9 +129,9 @@ export function AutomationBuilder({
             id="automation-name"
             value={draft.name}
             onChange={(e) => patch({ name: e.target.value })}
-            className="-mx-2 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-0.5 font-display text-[26px] leading-tight text-ink hover:border-line focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15"
+            className="-mx-2 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-0.5 font-display text-[1.625rem] leading-tight text-ink hover:border-line focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15"
           />
-          <p className="mt-1 text-[15px] text-ink-soft">{on ? stat : 'Switched off. Nothing sends until you turn it on.'}</p>
+          <p className="mt-1 text-[0.9375rem] text-ink-soft">{on ? stat : 'Switched off. Nothing sends until you turn it on.'}</p>
         </div>
         <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink">
           <Pill tone={on ? 'brand' : 'grey'}>{on ? 'On' : 'Off'}</Pill>
@@ -180,7 +180,7 @@ export function AutomationBuilder({
             />
           ) : null}
           {draft.trigger ? (
-            <p className="text-[15px] font-semibold text-ink">{triggerSentence(draft.trigger)}</p>
+            <p className="text-[0.9375rem] font-semibold text-ink">{triggerSentence(draft.trigger)}</p>
           ) : null}
         </li>
 
@@ -209,14 +209,14 @@ export function AutomationBuilder({
             <button
               type="button"
               className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 text-[15px] font-semibold text-ink-soft transition-colors hover:border-brand-btn hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 data-[state=open]:border-brand-btn data-[state=open]:text-brand-btn',
+                'flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 text-[0.9375rem] font-semibold text-ink-soft transition-colors hover:border-brand-btn hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 data-[state=open]:border-brand-btn data-[state=open]:text-brand-btn',
                 draft.steps.length ? 'min-h-12' : 'min-h-24 flex-col gap-1',
               )}
             >
               <Plus className="size-5" aria-hidden="true" />
               {draft.steps.length ? 'Add a step' : 'Add the first step'}
               {draft.steps.length ? null : (
-                <span className="text-[13px] font-normal text-muted">What should happen when this starts?</span>
+                <span className="text-[0.8125rem] font-normal text-muted">What should happen when this starts?</span>
               )}
             </button>
           </AddStepMenu>
@@ -234,7 +234,7 @@ export function AutomationBuilder({
         </div>
       ) : null}
 
-      <p className="text-[13px] text-muted">Parent messages only send between 7am and 8pm WAT. Anything later waits until morning.</p>
+      <p className="text-[0.8125rem] text-muted">Parent messages only send between 7am and 8pm WAT. Anything later waits until morning.</p>
 
       {/* Footer */}
       <div className="flex flex-wrap items-center gap-2.5 border-t border-line-soft pt-4">
@@ -334,7 +334,7 @@ function StepCard({
             {index + 1}. {STEP_EYEBROW[step.kind]}
           </span>
           <span className="mt-0.5 block text-base font-semibold text-ink sm:truncate">{stepSummary(step)}</span>
-          {flagged ? <span className="block text-[13px] font-semibold text-[#B42318]">{problem}</span> : null}
+          {flagged ? <span className="block text-[0.8125rem] font-semibold text-[#B42318]">{problem}</span> : null}
         </button>
         <Button size="sm" variant="outline" onClick={onOpen} aria-label={`${open ? 'Close' : 'Edit'} step ${index + 1}`}>
           {open ? 'Done' : 'Edit'}
@@ -383,7 +383,7 @@ function StepEditor({ step, onChange, school }: { step: Step; onChange: (s: Step
             onValueChange={(v) => onChange({ ...step, who: v as Person })}
             options={PEOPLE.filter((p) => p.value !== 'parent')}
           />
-          <p className="text-[13px] text-muted">
+          <p className="text-[0.8125rem] text-muted">
             It shows in their Approvals. If they say no, the automation stops and whoever started it is told why.
           </p>
         </div>
@@ -478,10 +478,10 @@ function MessageEditor({
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="text-sm font-semibold text-ink">What they receive</p>
-        <div className="rounded-[14px] bg-[#E7F3E8] px-4 py-3.5 text-[15px] leading-relaxed text-ink">
+        <div className="rounded-[14px] bg-[#E7F3E8] px-4 py-3.5 text-[0.9375rem] leading-relaxed text-ink">
           {step.text.trim() ? <Rendered text={step.text} school={school} /> : <span className="text-muted">Your message shows here.</span>}
         </div>
-        <p className="text-[13px] text-muted">Highlighted words fill in for each family.</p>
+        <p className="text-[0.8125rem] text-muted">Highlighted words fill in for each family.</p>
       </div>
     </div>
   )
@@ -543,18 +543,18 @@ function TextWithTokens({
         />
       </label>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[13px] text-muted">Insert:</span>
+        <span className="text-[0.8125rem] text-muted">Insert:</span>
         {PLACEHOLDERS.map((p) => (
           <button
             key={p}
             type="button"
             onClick={() => insert(p)}
-            className="min-h-8 rounded-full bg-head px-2.5 text-[13px] font-semibold text-ink-soft hover:bg-brand-soft hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+            className="min-h-8 rounded-full bg-head px-2.5 text-[0.8125rem] font-semibold text-ink-soft hover:bg-brand-soft hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
           >
             {p}
           </button>
         ))}
-        {meta ? <span className="ml-auto text-[13px] tabular-nums text-muted">{meta}</span> : null}
+        {meta ? <span className="ml-auto text-[0.8125rem] tabular-nums text-muted">{meta}</span> : null}
       </div>
     </div>
   )
@@ -595,7 +595,7 @@ function NumberRow({
         className={cn(box, 'h-10 w-20 tabular-nums')}
       />
       <span className="font-normal text-ink-soft">{unit}</span>
-      {hint ? <span className="w-full text-[13px] font-normal text-muted">{hint}</span> : null}
+      {hint ? <span className="w-full text-[0.8125rem] font-normal text-muted">{hint}</span> : null}
     </label>
   )
 }

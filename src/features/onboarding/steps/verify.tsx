@@ -108,7 +108,7 @@ export function VerifyStep() {
         }
       />
 
-      <form onSubmit={submit} noValidate className="space-y-6">
+      <form onSubmit={submit} noValidate className="space-y-6 phone:space-y-4">
         <div
           role="group"
           aria-label="Six digit verification code"
@@ -136,7 +136,7 @@ export function VerifyStep() {
         </div>
 
         {error ? (
-          <p className="text-[13px] text-danger" role="alert">
+          <p className="text-[0.8125rem] text-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -170,7 +170,7 @@ export function VerifyStep() {
         </div>
 
         {notice ? (
-          <p className="text-[13px] text-success" role="status">
+          <p className="text-[0.8125rem] text-success" role="status">
             {notice}
           </p>
         ) : null}

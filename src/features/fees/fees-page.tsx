@@ -156,14 +156,14 @@ export function FeesPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 phone:gap-4">
         {/* Title + actions */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-[2rem] leading-tight text-ink sm:text-[2.4rem]">
               Fees
             </h1>
-            <p className="mt-1 text-[15px] text-muted">
+            <p className="mt-1 text-[0.9375rem] text-muted">
               {TERM_LABEL} · due date was {DUE_DATE_LABEL}
             </p>
           </div>
@@ -181,7 +181,7 @@ export function FeesPage() {
               </AlertDialog.Trigger>
               <AlertDialog.Portal>
                 <AlertDialog.Overlay className="animate-fade fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px]" />
-                <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-panel focus:outline-none">
+                <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none">
                   <AlertDialog.Title className="font-display text-2xl text-ink">
                     Remind {toRemind.length}{' '}
                     {toRemind.length === 1 ? 'family' : 'families'}?
@@ -192,7 +192,7 @@ export function FeesPage() {
                     WhatsApp message with their balance and how to pay. Messages
                     send between 7am and 8pm WAT.
                   </AlertDialog.Description>
-                  <div className="mt-6 flex justify-end gap-2">
+                  <div className="mt-6 phone:mt-4 flex justify-end gap-2">
                     <AlertDialog.Cancel asChild>
                       <Button variant="secondary">Cancel</Button>
                     </AlertDialog.Cancel>
@@ -227,7 +227,7 @@ export function FeesPage() {
           {tiles.map((tile) => (
             <div
               key={tile.label}
-              className="rounded-2xl border border-line bg-surface px-5 py-4"
+              className="rounded-2xl border border-line bg-surface px-5 phone:px-4 py-4"
             >
               <p className="text-sm text-muted">{tile.label}</p>
               <p
@@ -238,12 +238,12 @@ export function FeesPage() {
               >
                 {tile.value}
               </p>
-              <p className="text-[13px] text-muted">{tile.note}</p>
+              <p className="text-[0.8125rem] text-muted">{tile.note}</p>
             </div>
           ))}
         </div>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
+        <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
           {/* Families owing */}
           <Tabs.Root
             value={filter}
@@ -287,15 +287,15 @@ export function FeesPage() {
                 />
               </Tabs.Content>
             ))}
-            <p className="text-[13px] text-muted">
+            <p className="text-[0.8125rem] text-muted">
               Showing {shown.length} of{' '}
               {TERM_TOTALS.familiesOwing - recorded.cleared} families owing
             </p>
           </Tabs.Root>
 
           {/* Side column */}
-          <div className="flex min-w-0 flex-col gap-5">
-            <section className="rounded-2xl border border-line bg-surface px-6 py-5">
+          <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
+            <section className="rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4">
               <div className="mb-2 flex items-baseline justify-between">
                 <h2 className="font-display text-xl text-ink">
                   Recent payments
@@ -327,10 +327,10 @@ export function FeesPage() {
                     className="flex items-center justify-between gap-3 border-t border-[#EEEAE2] py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[15px] font-semibold text-ink">
+                      <p className="truncate text-[0.9375rem] font-semibold text-ink">
                         {p.family}
                       </p>
-                      <p className="truncate text-[13px] text-muted">
+                      <p className="truncate text-[0.8125rem] text-muted">
                         {p.meta}
                       </p>
                     </div>
@@ -342,7 +342,7 @@ export function FeesPage() {
               </ul>
             </section>
 
-            <section className="rounded-2xl border border-line bg-surface px-6 py-5">
+            <section className="rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4">
               <h2 className="mb-3 font-display text-xl text-ink">
                 Fee items this term
               </h2>
@@ -369,7 +369,7 @@ export function FeesPage() {
             What each family is billed this term, by class group.
           </DialogDescription>
           <FeeItemList />
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 phone:mt-4 flex justify-end">
             <DialogClose asChild>
               <Button variant="secondary">Close</Button>
             </DialogClose>
@@ -403,10 +403,10 @@ function DebtorTable({
 
   return (
     <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
-      <table className="w-full min-w-[720px] border-collapse text-[15px]">
+      <table className="w-full min-w-[720px] border-collapse text-[0.9375rem]">
         <thead>
-          <tr className="bg-[#F1EEE7] text-left text-[13px] text-ink-soft">
-            <th scope="col" className="px-5 py-3 font-semibold">
+          <tr className="bg-[#F1EEE7] text-left text-[0.8125rem] text-ink-soft">
+            <th scope="col" className="px-5 phone:px-4 py-3 font-semibold">
               Family
             </th>
             <th scope="col" className="px-3 py-3 font-semibold">
@@ -421,7 +421,7 @@ function DebtorTable({
             <th scope="col" className="px-3 py-3 font-semibold">
               Last reminder
             </th>
-            <th scope="col" className="px-5 py-3">
+            <th scope="col" className="px-5 phone:px-4 py-3">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -431,9 +431,9 @@ function DebtorTable({
             const sent = reminded.has(d.id)
             return (
               <tr key={d.id} className="border-t border-[#EEEAE2]">
-                <td className="px-5 py-3">
+                <td className="px-5 phone:px-4 py-3">
                   <p className="font-semibold text-ink">{d.family}</p>
-                  <p className="text-[13px] text-muted">{d.phone}</p>
+                  <p className="text-[0.8125rem] text-muted">{d.phone}</p>
                 </td>
                 <td className="px-3 py-3 text-sm text-ink-soft">
                   {d.children}
@@ -450,7 +450,7 @@ function DebtorTable({
                 <td className="px-3 py-3 text-sm text-ink-soft">
                   {sent ? 'Just now · WhatsApp' : d.lastReminder}
                 </td>
-                <td className="whitespace-nowrap px-5 py-3 text-right">
+                <td className="whitespace-nowrap px-5 phone:px-4 py-3 text-right">
                   <div className="inline-flex gap-1.5">
                     <button
                       type="button"
@@ -489,11 +489,11 @@ function FeeItemList() {
       {FEE_ITEMS.map((item) => (
         <li
           key={`${item.name}-${item.scope}`}
-          className="flex justify-between gap-3 text-[15px]"
+          className="flex justify-between gap-3 text-[0.9375rem]"
         >
           <span className="text-ink">
             {item.name}{' '}
-            <span className="text-[13px] text-muted">{item.scope}</span>
+            <span className="text-[0.8125rem] text-muted">{item.scope}</span>
           </span>
           <span className="font-semibold tabular-nums text-ink">
             {naira(item.amount)}

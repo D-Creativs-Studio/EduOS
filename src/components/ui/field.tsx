@@ -28,14 +28,14 @@ function FieldMeta({
 }) {
   if (error) {
     return (
-      <p id={id} className="text-[13px] leading-snug text-danger">
+      <p id={id} className="text-[0.8125rem] leading-snug text-danger">
         {error}
       </p>
     )
   }
   if (hint) {
     return (
-      <p id={id} className="text-[13px] leading-snug text-muted">
+      <p id={id} className="text-[0.8125rem] leading-snug text-muted">
         {hint}
       </p>
     )

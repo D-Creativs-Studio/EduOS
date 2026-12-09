@@ -72,7 +72,7 @@ function TermForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5 phone:gap-4">
       <div>
         <DialogTitle className="font-display text-2xl text-ink">Session and term</DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted">
@@ -111,7 +111,7 @@ function TermForm({ onDone }: { onDone: () => void }) {
       </div>
       <div className="flex items-start gap-3 rounded-xl bg-brand-soft p-4">
         <Info className="mt-0.5 size-4 shrink-0 text-brand-btn" aria-hidden="true" />
-        <p className="text-[13px] leading-relaxed text-ink-soft">
+        <p className="text-[0.8125rem] leading-relaxed text-ink-soft">
           When the term rolls over, set the next one here. Everything stays linked to its own term.
         </p>
       </div>

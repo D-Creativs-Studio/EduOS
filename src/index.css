@@ -6,6 +6,8 @@
 @custom-variant short (@media (min-width: 64rem) and (max-height: 800px));
 /* Scaled laptop displays (125–150% in Windows) — around 600px of height. */
 @custom-variant tight (@media (min-width: 64rem) and (max-height: 680px));
+/* Small phones (360px class): tighter padding and gaps. */
+@custom-variant phone (@media (max-width: 380px));
 
 @theme {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui,
@@ -65,6 +67,18 @@
 @layer base {
   html {
     color-scheme: light;
+  }
+
+  /* Small phones (360px class): all text is 10% smaller. Font sizes are in
+     rem, so shrinking the root does it; --spacing is raised to match so
+     padding, gaps, icons and tap targets keep their size. */
+  @media (max-width: 380px) {
+    html {
+      font-size: 90%;
+    }
+    :root {
+      --spacing: calc(0.25rem / 0.9);
+    }
   }
 
   body {

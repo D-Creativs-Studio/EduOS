@@ -98,7 +98,7 @@ export function StudentsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Students"
         subtitle={`${STUDENT_TOTALS.all} students in 18 classes · First term 2026/27`}
@@ -251,7 +251,7 @@ export function StudentsPage() {
                         >
                           {s.name}
                         </Link>
-                        <span className="block text-[13px] text-muted">
+                        <span className="block text-[0.8125rem] text-muted">
                           NLIN [NLIN]
                         </span>
                       </span>
@@ -263,8 +263,8 @@ export function StudentsPage() {
                     <span
                       className={
                         s.phone
-                          ? 'block text-[13px] text-muted'
-                          : 'block text-[13px] text-owe'
+                          ? 'block text-[0.8125rem] text-muted'
+                          : 'block text-[0.8125rem] text-owe'
                       }
                     >
                       {s.phone ?? 'No phone on file'}
@@ -330,7 +330,7 @@ export function StudentsPage() {
             }
           />
         ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-5 py-3.5 text-sm text-ink-soft">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-5 phone:px-4 py-3.5 text-sm text-ink-soft">
           <span>
             Showing {rows.length ? 1 : 0} to {rows.length} of{' '}
             {narrowed ? rows.length : STUDENT_TOTALS.all}

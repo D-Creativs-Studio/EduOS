@@ -260,7 +260,7 @@ export function StaffRegisterPage() {
     fields.every((k) => (k === 'subjects' ? !role.teaches || subjects.length > 0 : k === 'password' ? password.length >= 8 : k === 'altPhone' || k === 'accountNumber' ? true : Boolean(f[k]?.trim())))
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         eyebrow={
           <Link
@@ -274,10 +274,10 @@ export function StaffRegisterPage() {
         title={existing ? 'Edit staff record' : 'Register staff'}
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
           <Section id="personal" n={1} title="Personal details">
-            <div className="flex flex-wrap items-start gap-5">
+            <div className="flex flex-wrap items-start gap-5 phone:gap-4">
               <PhotoPicker photo={photo} onChange={setPhoto} name={`${f.firstName} ${f.surname}`} />
               <div className="grid min-w-0 flex-[1_1_320px] gap-4 sm:grid-cols-[120px_minmax(0,1fr)]">
                 <SelectField label="Title" placeholder="Title" value={f.title} onValueChange={set('title')} options={TITLES} error={errors.title} />
@@ -334,7 +334,7 @@ export function StaffRegisterPage() {
                         aria-pressed={on}
                         onClick={() => setSubjects((cur) => (on ? cur.filter((x) => x !== s) : [...cur, s]))}
                         className={cn(
-                          'min-h-9 rounded-full border px-3 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20',
+                          'min-h-9 rounded-full border px-3 text-[0.8125rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20',
                           on ? 'border-brand-btn bg-brand-soft text-brand-btn' : 'border-line-strong bg-surface text-ink-soft hover:text-ink',
                         )}
                       >
@@ -344,7 +344,7 @@ export function StaffRegisterPage() {
                     )
                   })}
                 </div>
-                {errors.subjects ? <p className="mt-2 text-[13px] text-danger">{errors.subjects}</p> : null}
+                {errors.subjects ? <p className="mt-2 text-[0.8125rem] text-danger">{errors.subjects}</p> : null}
               </fieldset>
             ) : null}
           </Section>
@@ -384,7 +384,7 @@ export function StaffRegisterPage() {
         </div>
 
         {/* Side: progress, login and submit */}
-        <div className="flex flex-col gap-5 lg:sticky lg:top-24">
+        <div className="flex flex-col gap-5 phone:gap-4 lg:sticky lg:top-24">
           <Card className="hidden gap-1 px-4 py-4 lg:flex">
             {SECTIONS.filter((s) => !existing || s.id !== 'login').map((s, i) => {
               const bad = sectionErrors(s.fields)
@@ -413,7 +413,7 @@ export function StaffRegisterPage() {
           {existing ? (
             <Card className="gap-3">
               <h2 className="font-display text-xl text-ink">Save changes</h2>
-              <p className="text-[13px] text-ink-soft">
+              <p className="text-[0.8125rem] text-ink-soft">
                 Their login stays the same. To send a new password, use “Reset password” on their profile.
               </p>
               <Button type="submit" size="lg" className="w-full">
@@ -427,7 +427,7 @@ export function StaffRegisterPage() {
           <Card id="login" className="scroll-mt-24 gap-4">
             <div>
               <h2 className="font-display text-xl text-ink">Login details</h2>
-              <p className="mt-1 text-[13px] text-ink-soft">
+              <p className="mt-1 text-[0.8125rem] text-ink-soft">
                 They sign in with their email and this one-time password, then choose their own.
               </p>
             </div>
@@ -445,7 +445,7 @@ export function StaffRegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value.replace(/\s/g, ''))}
                   aria-invalid={errors.password ? true : undefined}
-                  className="h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-3 font-mono text-[15px] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-danger"
+                  className="h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-3 font-mono text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-danger"
                 />
                 <IconButton label="Make a new password" onClick={() => setPassword(makeTempPassword())}>
                   <RefreshCw className="size-4" aria-hidden="true" />
@@ -461,16 +461,16 @@ export function StaffRegisterPage() {
                 </IconButton>
               </div>
               {errors.password ? (
-                <p className="text-[13px] text-danger">{errors.password}</p>
+                <p className="text-[0.8125rem] text-danger">{errors.password}</p>
               ) : (
-                <p className="text-[13px] text-muted">Made for you. You can type your own instead.</p>
+                <p className="text-[0.8125rem] text-muted">Made for you. You can type your own instead.</p>
               )}
             </div>
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
               <Checkbox checked={sendNow} onCheckedChange={(v) => setSendNow(v === true)} className="mt-0.5" />
               <span>
                 <span className="font-semibold">Email the login details now</span>
-                <span className="block text-[13px] text-muted">
+                <span className="block text-[0.8125rem] text-muted">
                   To {f.email.trim() || 'their email'}. They must change the password the first time they sign in.
                 </span>
               </span>
@@ -486,7 +486,7 @@ export function StaffRegisterPage() {
               )}
             </Button>
             {fullName.trim() ? (
-              <p className="-mt-1 text-center text-[13px] text-muted">
+              <p className="-mt-1 text-center text-[0.8125rem] text-muted">
                 Registering {fullName} as {role.label.toLowerCase()}
               </p>
             ) : null}
@@ -533,13 +533,13 @@ function Registered({
 }) {
   const first = String(member.details?.firstName ?? member.name)
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
-      <Card className="items-center gap-3 py-8 text-center">
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 phone:gap-4">
+      <Card className="items-center gap-3 py-8 phone:py-5 text-center">
         <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand-btn">
           <Check className="size-7" strokeWidth={3} aria-hidden="true" />
         </span>
         <h1 className="font-display text-[1.9rem] leading-tight text-ink">{member.name} is registered</h1>
-        <p className="max-w-[460px] text-[15px] text-ink-soft">
+        <p className="max-w-[460px] text-[0.9375rem] text-ink-soft">
           {sent ? (
             <>
               We emailed their login details to <strong className="text-ink">{member.email}</strong>. They’ll choose their own
@@ -573,7 +573,7 @@ function Registered({
           {sent ? 'The email they received' : 'The email they’ll receive'}
         </p>
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="border-b border-line-soft px-5 py-3 text-sm">
+          <div className="border-b border-line-soft px-5 phone:px-4 py-3 text-sm">
             <p>
               <span className="text-muted">From </span>
               {school} on EduOS &lt;no-reply@eduos.app&gt;
@@ -584,7 +584,7 @@ function Registered({
             </p>
             <p className="mt-1 font-semibold text-ink">Your {school} staff login</p>
           </div>
-          <div className="flex flex-col gap-3 px-5 py-4 text-[15px] leading-relaxed text-ink">
+          <div className="flex flex-col gap-3 px-5 phone:px-4 py-4 text-[0.9375rem] leading-relaxed text-ink">
             <p>Hello {first},</p>
             <p>
               {school} has set up your EduOS account. Use these details to sign in on your phone or computer:
@@ -604,7 +604,7 @@ function Registered({
             <p className="text-sm text-muted">If you weren’t expecting this, please tell the school office.</p>
           </div>
         </div>
-        <p className="text-[13px] text-muted">
+        <p className="text-[0.8125rem] text-muted">
           Preview build: no real email is sent. Use these details on the sign-in page to try the staff side.
         </p>
       </section>
@@ -622,7 +622,7 @@ function Section({ id, n, title, note, children }: { id: string; n: number; titl
           <span className="grid size-7 place-items-center rounded-full bg-brand-soft font-sans text-sm font-bold text-brand-btn">{n}</span>
           {title}
         </h2>
-        {note ? <p className="mt-1 text-[13px] text-muted">{note}</p> : null}
+        {note ? <p className="mt-1 text-[0.8125rem] text-muted">{note}</p> : null}
       </div>
       {children}
     </Card>

@@ -12,6 +12,7 @@ import {
 } from '@/components/app/kit'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
+import { SelectField } from '@/components/ui/select'
 import { useOnboarding } from '@/features/onboarding/state'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
@@ -106,28 +107,44 @@ export function MessagesPage() {
     setDraft('')
   }
 
+  const filterOptions = FILTERS.map((f) => ({
+    id: f.id,
+    label: f.label,
+    count: threads.filter((t) => f.id === 'all' || t.type === f.id).length,
+  }))
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Messages"
         subtitle="Announcements, parent and staff chats, and everything the workflows sent"
         actions={
-          <Button onClick={() => setComposing(true)}>New announcement</Button>
+          <>
+            {/* Phones: a dropdown beside the button instead of the chips. */}
+            <SelectField
+              label="Show"
+              className="min-w-0 flex-1 sm:hidden [&>label]:sr-only"
+              value={filter}
+              onValueChange={(v) => setFilter(v as Filter)}
+              options={filterOptions.map((f) => ({
+                value: f.id,
+                label: `${f.id === 'all' ? 'All messages' : f.label} · ${f.count}`,
+              }))}
+            />
+            <Button onClick={() => setComposing(true)}>New announcement</Button>
+          </>
         }
       />
-      <FilterChips
-        label="Filter messages"
-        value={filter}
-        onChange={setFilter}
-        options={FILTERS.map((f) => ({
-          id: f.id,
-          label: f.label,
-          count: threads.filter((t) => f.id === 'all' || t.type === f.id)
-            .length,
-        }))}
-      />
+      <div className="hidden sm:block">
+        <FilterChips
+          label="Filter messages"
+          value={filter}
+          onChange={setFilter}
+          options={filterOptions}
+        />
+      </div>
 
-      <div className="flex min-h-[560px] flex-wrap items-stretch gap-5">
+      <div className="flex min-h-[560px] flex-wrap items-stretch gap-5 phone:gap-4">
         <section
           aria-label="Conversations"
           className={cn(
@@ -166,7 +183,7 @@ export function MessagesPage() {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold',
+                    'grid size-10 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold',
                     TAG[t.type],
                   )}
                 >
@@ -176,7 +193,7 @@ export function MessagesPage() {
                   <span className="flex justify-between gap-2">
                     <span
                       className={cn(
-                        'truncate text-[15px]',
+                        'truncate text-[0.9375rem]',
                         unread ? 'font-bold' : 'font-semibold',
                       )}
                     >
@@ -189,12 +206,12 @@ export function MessagesPage() {
                       {t.when}
                     </span>
                   </span>
-                  <span className="mt-0.5 block truncate text-[13px] text-ink-soft">
+                  <span className="mt-0.5 block truncate text-[0.8125rem] text-ink-soft">
                     {fill(last.text)}
                   </span>
                   <span
                     className={cn(
-                      'mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold',
+                      'mt-1.5 inline-block rounded-full px-2 py-0.5 text-[0.6875rem] font-bold',
                       TAG[t.type],
                     )}
                   >
@@ -264,7 +281,7 @@ export function MessagesPage() {
                   </button>
                 )}
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-display text-[20px] text-ink lg:text-[22px]">
+                  <h2 className="truncate font-display text-[1.25rem] text-ink lg:text-[1.375rem]">
                     {current.title}
                   </h2>
                   <p className="mt-0.5 truncate text-sm text-muted">{current.sub}</p>
@@ -280,7 +297,7 @@ export function MessagesPage() {
               </div>
               <ol
                 aria-label="Messages in this conversation"
-                className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#FBFAF7] px-4 py-5 sm:px-6"
+                className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#FBFAF7] px-4 py-5 phone:py-4 sm:px-6"
               >
                 {current.messages.map((m, i) => (
                   <li
@@ -292,7 +309,7 @@ export function MessagesPage() {
                   >
                     <p
                       className={cn(
-                        'max-w-[78%] whitespace-pre-line rounded-[14px] px-3.5 py-3 text-[15px] leading-relaxed',
+                        'max-w-[78%] whitespace-pre-line rounded-[14px] px-3.5 py-3 text-[0.9375rem] leading-relaxed',
                         m.from === 'me'
                           ? 'bg-brand-btn text-white'
                           : 'border border-line bg-surface text-ink',
@@ -314,7 +331,7 @@ export function MessagesPage() {
                     placeholder="Write a reply"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong px-3.5 text-[15px] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+                    className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong px-3.5 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
                   />
                   <Button type="submit" disabled={!draft.trim()}>
                     Send
@@ -322,7 +339,7 @@ export function MessagesPage() {
                 </form>
               ) : null}
               {current.type === 'Automated' ? (
-                <p className="border-t border-line-soft px-6 py-3.5 text-sm text-ink-soft">
+                <p className="border-t border-line-soft px-6 phone:px-4 py-3.5 text-sm text-ink-soft">
                   Sent by the <strong>{current.flow}</strong> workflow. Replies
                   from parents come to the bursar.{' '}
                   <TextLink to="/app/workflows">Edit the workflow</TextLink>
@@ -373,7 +390,7 @@ function Composer({
         New announcement
       </h2>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[15px] font-medium">Send to</legend>
+        <legend className="mb-2 text-[0.9375rem] font-medium">Send to</legend>
         <RadioGroup.Root
           aria-label="Audience"
           value={audience}
@@ -392,8 +409,8 @@ function Composer({
         </RadioGroup.Root>
       </fieldset>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[15px] font-medium">Also send by</legend>
-        <div className="flex flex-wrap gap-4 text-[15px]">
+        <legend className="mb-2 text-[0.9375rem] font-medium">Also send by</legend>
+        <div className="flex flex-wrap gap-4 text-[0.9375rem]">
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
@@ -413,20 +430,20 @@ function Composer({
             WhatsApp
           </label>
         </div>
-        <p className="text-[13px] text-muted">
+        <p className="text-[0.8125rem] text-muted">
           Everyone always gets it in the EduOS app. SMS and WhatsApp reach
           parents who don’t open the app.
         </p>
       </fieldset>
-      <label className="flex flex-col gap-2 text-[15px] font-medium">
+      <label className="flex flex-col gap-2 text-[0.9375rem] font-medium">
         Message
         <textarea
           rows={6}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[15px] font-normal leading-relaxed outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+          className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[0.9375rem] font-normal leading-relaxed outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
         />
-        <span className="text-[13px] font-normal text-muted">
+        <span className="text-[0.8125rem] font-normal text-muted">
           {a.reach} · in the app
           {channels.length ? ` and by ${channels.join(' and ')}` : ''}
         </span>

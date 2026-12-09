@@ -39,7 +39,7 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
   const body = (
     <section
       aria-labelledby="not-found-title"
-      className="flex flex-wrap items-center gap-10 rounded-2xl border border-line bg-surface px-6 py-8 sm:px-10"
+      className="flex flex-wrap items-center gap-10 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-8 phone:py-5 sm:px-10"
     >
       <div className="flex min-w-0 flex-[3_1_480px] justify-center">
         <svg
@@ -62,20 +62,20 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
         </svg>
       </div>
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
-        <p className="text-[13px] font-bold tracking-[2px] text-alert">ERROR 404</p>
+        <p className="text-[0.8125rem] font-bold tracking-[2px] text-alert">ERROR 404</p>
         <h1 id="not-found-title" className="font-display text-[2.2rem] leading-[1.1] text-ink sm:text-[2.5rem]">
           This page skipped class
         </h1>
-        <p className="max-w-[440px] text-[17px] leading-relaxed text-ink-soft">
+        <p className="max-w-[440px] text-[1.0625rem] leading-relaxed text-ink-soft">
           We looked everywhere, even the staff room. The link may be old, or the page may have moved.
         </p>
         <div className="mt-2 flex flex-wrap gap-2.5">
-          <Button asChild className="min-h-12 px-5">
+          <Button asChild className="min-h-12 px-5 phone:px-4">
             <Link to={home}>{state.completedAt ? 'Back to dashboard' : 'Back to EduOS'}</Link>
           </Button>
           <Button
             variant="secondary"
-            className="min-h-12 px-5"
+            className="min-h-12 px-5 phone:px-4"
             disabled={reported}
             onClick={() => setReported(true)}
           >
@@ -91,8 +91,8 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
 
   if (!standalone) return body
   return (
-    <main className="min-h-svh bg-canvas px-4 py-6 sm:px-8 sm:py-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
+    <main className="min-h-svh bg-canvas px-4 py-6 phone:py-4 sm:px-8 sm:py-10">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 phone:gap-5">
         <Link to={home} className="w-fit rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20">
           <Logo />
         </Link>

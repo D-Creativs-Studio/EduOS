@@ -68,7 +68,7 @@ function ProfileForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5 phone:gap-4">
       <div>
         <DialogTitle className="font-display text-2xl text-ink">Edit school profile</DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted">

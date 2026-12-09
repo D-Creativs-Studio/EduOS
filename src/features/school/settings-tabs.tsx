@@ -16,7 +16,7 @@ import {
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
 const numberInput =
-  'h-10 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-[15px] tabular-nums focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
+  'h-10 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-[0.9375rem] tabular-nums focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
 
 /* ---------- Grading and scores ---------- */
 
@@ -43,11 +43,11 @@ export function GradingTab() {
   }
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <Card className="gap-5">
+    <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Card className="gap-5 phone:gap-4">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-[15px] font-semibold">Score split</legend>
-          <p className="-mt-1 text-[13px] text-muted">
+          <legend className="mb-1 text-[0.9375rem] font-semibold">Score split</legend>
+          <p className="-mt-1 text-[0.8125rem] text-muted">
             How the 100 marks for each subject are shared out.
           </p>
           {split.map((p, i) => (
@@ -91,7 +91,7 @@ export function GradingTab() {
             </button>
             <p
               role="status"
-              className={cn('text-[13px] font-semibold tabular-nums', total === 100 ? 'text-brand-btn' : 'text-owe')}
+              className={cn('text-[0.8125rem] font-semibold tabular-nums', total === 100 ? 'text-brand-btn' : 'text-owe')}
             >
               {total === 100 ? '✓ Adds up to 100' : `Adds up to ${total}. It must be 100.`}
             </p>
@@ -100,8 +100,8 @@ export function GradingTab() {
 
         <label className="flex items-center justify-between gap-3 border-t border-line-soft pt-4">
           <span>
-            <span className="block text-[15px] font-semibold">Pass mark</span>
-            <span className="block text-[13px] text-muted">Below this a subject shows as failed.</span>
+            <span className="block text-[0.9375rem] font-semibold">Pass mark</span>
+            <span className="block text-[0.8125rem] text-muted">Below this a subject shows as failed.</span>
           </span>
           <input
             type="number"
@@ -177,7 +177,7 @@ export function GradingTab() {
             )
           })}
         </div>
-        {bandIssue ? <p className="text-[13px] font-semibold text-owe">{bandIssue}</p> : null}
+        {bandIssue ? <p className="text-[0.8125rem] font-semibold text-owe">{bandIssue}</p> : null}
 
         <div className="mt-1 flex flex-wrap items-center gap-3 rounded-xl bg-head px-4 py-3">
           <label className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
@@ -192,7 +192,7 @@ export function GradingTab() {
               className={cn(numberInput, 'h-9 w-20')}
             />
           </label>
-          <p className="text-[15px]" aria-live="polite">
+          <p className="text-[0.9375rem]" aria-live="polite">
             <strong className="font-display text-lg">{grade?.grade ?? '—'}</strong>{' '}
             <span className="text-ink-soft">{grade?.remark}</span>{' '}
             <Pill tone={sample >= pass ? 'green' : 'red'} className="ml-1">
@@ -226,8 +226,8 @@ export function BillingTab() {
   const termTotal = BILLING.students * BILLING.perStudent
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex min-w-0 flex-col gap-5">
+    <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
         <Card className="gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -275,7 +275,7 @@ export function BillingTab() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{BILLING.card}</p>
-              <p className="text-[13px] text-muted">Charged automatically at the start of each term</p>
+              <p className="text-[0.8125rem] text-muted">Charged automatically at the start of each term</p>
             </div>
             <button
               type="button"
@@ -300,13 +300,13 @@ export function BillingTab() {
         {INVOICES.map((inv) => (
           <CardRow key={inv.id} className="py-2.5">
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold">{inv.term}</p>
-              <p className="text-[13px] text-muted">
+              <p className="truncate text-[0.9375rem] font-semibold">{inv.term}</p>
+              <p className="text-[0.8125rem] text-muted">
                 {inv.id} · {inv.students} students
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="text-[15px] font-semibold tabular-nums">{naira(inv.amount)}</span>
+              <span className="text-[0.9375rem] font-semibold tabular-nums">{naira(inv.amount)}</span>
               <Pill tone={inv.status === 'Paid' ? 'green' : 'amber'}>{inv.status}</Pill>
               <button
                 type="button"

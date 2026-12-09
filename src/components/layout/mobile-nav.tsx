@@ -22,13 +22,13 @@ const moreBadge = moreSections
   .reduce((sum, i) => sum + (i.badge ?? 0), 0)
 
 const barButton =
-  'relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
+  'relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
 
 function Badge({ count }: { count: number }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute left-1/2 top-1 ml-2 grid min-w-4 place-items-center rounded-full bg-alert px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-brand-deep"
+      className="absolute left-1/2 top-1 ml-2 grid min-w-4 place-items-center rounded-full bg-alert px-1 text-[0.625rem] font-bold leading-4 text-white ring-2 ring-brand-deep"
     >
       {count}
     </span>
@@ -133,7 +133,7 @@ export function MobileNav() {
                         aria-label={item.badge ? `${item.label}, ${item.badge} waiting` : undefined}
                         className={({ isActive }) =>
                           cn(
-                            'relative flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                            'relative flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-[0.8125rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
                             isActive ? 'bg-white text-brand-deep' : 'bg-white/[0.08] text-rail-text hover:bg-white/[0.14] hover:text-white',
                           )
                         }
@@ -143,7 +143,7 @@ export function MobileNav() {
                         {item.badge ? (
                           <span
                             aria-hidden="true"
-                            className="absolute right-2 top-2 rounded-full bg-alert px-1.5 text-[11px] font-bold leading-[18px] text-white"
+                            className="absolute right-2 top-2 rounded-full bg-alert px-1.5 text-[0.6875rem] font-bold leading-[18px] text-white"
                           >
                             {item.badge}
                           </span>
@@ -164,8 +164,8 @@ export function MobileNav() {
               className="bg-white! font-display text-brand-btn!"
             />
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold">{school}</p>
-              <p className="truncate text-[13px] text-rail-muted">{place || 'Location not set'}</p>
+              <p className="truncate text-[0.9375rem] font-semibold">{school}</p>
+              <p className="truncate text-[0.8125rem] text-rail-muted">{place || 'Location not set'}</p>
             </div>
           </div>
         </Dialog.Content>

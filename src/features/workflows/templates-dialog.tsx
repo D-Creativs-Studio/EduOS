@@ -38,11 +38,11 @@ export function TemplatesDialog({
           Templates
         </Button>
       </DialogTrigger>
-      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[min(88dvh,760px)] w-[min(94vw,880px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-0">
-        <div className="flex items-start justify-between gap-4 px-6 pt-6">
+      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[min(88dvh,760px)] w-[min(94vw,880px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-0 phone:p-0">
+        <div className="flex items-start justify-between gap-4 px-6 phone:px-4 pt-6 phone:pt-4">
           <div>
             <DialogTitle className="font-display text-2xl text-ink">Start from a template</DialogTitle>
-            <DialogDescription className="mt-1 text-[15px] text-ink-soft">
+            <DialogDescription className="mt-1 text-[0.9375rem] text-ink-soft">
               Ready-made automations Nigerian schools use most. You can change every step after.
             </DialogDescription>
           </div>
@@ -54,7 +54,7 @@ export function TemplatesDialog({
           </DialogClose>
         </div>
 
-        <ul className="grid min-h-0 gap-3 overflow-y-auto px-6 pb-6 sm:grid-cols-2">
+        <ul className="grid min-h-0 gap-3 overflow-y-auto px-6 phone:px-4 pb-6 phone:pb-4 sm:grid-cols-2">
           {STARTER_WORKFLOWS.map((t) => {
             const flow = TEMPLATE_FLOWS[t.id]
             const inUse = added.has(t.id)
@@ -67,7 +67,7 @@ export function TemplatesDialog({
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-btn">
                     <WorkflowIcon icon={t.icon} className="size-5" />
                   </span>
-                  <p className="min-w-0 flex-1 text-[17px] font-semibold text-ink">{t.name}</p>
+                  <p className="min-w-0 flex-1 text-[1.0625rem] font-semibold text-ink">{t.name}</p>
                   {t.recommended ? <Pill tone="brand">Recommended</Pill> : null}
                 </div>
                 <p className="text-sm leading-relaxed text-ink-soft">{t.summary}</p>
@@ -110,8 +110,8 @@ export function TemplatesDialog({
               className="flex size-full min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong p-4 text-center text-ink-soft transition-colors hover:border-brand-btn hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
             >
               <Plus className="size-6" aria-hidden="true" />
-              <span className="text-[15px] font-semibold">Start from scratch</span>
-              <span className="text-[13px]">Pick your own trigger and steps</span>
+              <span className="text-[0.9375rem] font-semibold">Start from scratch</span>
+              <span className="text-[0.8125rem]">Pick your own trigger and steps</span>
             </button>
           </li>
         </ul>

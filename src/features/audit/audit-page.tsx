@@ -60,7 +60,7 @@ export function AuditPage() {
   )
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Audit log"
         subtitle="Every change in EduOS, who made it and when. Entries can’t be edited or deleted."
@@ -131,7 +131,7 @@ export function AuditPage() {
                           {a.who === 'EduOS' ? (
                             <span
                               aria-hidden="true"
-                              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-btn text-[11px] font-bold text-white"
+                              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-btn text-[0.6875rem] font-bold text-white"
                             >
                               EO
                             </span>
@@ -151,7 +151,7 @@ export function AuditPage() {
                       <Td>
                         <p>{a.what}</p>
                         {a.after ? (
-                          <p className="mt-1 text-[13px] text-ink-soft">
+                          <p className="mt-1 text-[0.8125rem] text-ink-soft">
                             {a.before ? (
                               <>
                                 <del className="text-owe">{a.before}</del>{' '}
@@ -196,7 +196,7 @@ export function AuditPage() {
                     </Tr>
                     {expanded ? (
                       <tr id={`${a.id}-detail`} className="bg-canvas">
-                        <td colSpan={5} className="px-5 py-3.5">
+                        <td colSpan={5} className="px-5 phone:px-4 py-3.5">
                           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
                             <div>
                               <dt className="text-muted">Entry</dt>
@@ -252,7 +252,7 @@ export function AuditPage() {
             }
           />
         ) : null}
-        <div className="flex flex-wrap justify-between gap-2.5 border-t border-line-soft px-5 py-3.5 text-sm text-ink-soft">
+        <div className="flex flex-wrap justify-between gap-2.5 border-t border-line-soft px-5 phone:px-4 py-3.5 text-sm text-ink-soft">
           <span>Showing {rows.length} of 1,284 entries this term</span>
           <span>Kept for 7 years</span>
         </div>

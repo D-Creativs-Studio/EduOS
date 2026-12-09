@@ -63,10 +63,10 @@ export function EduosLoader({
     >
       <EduosLoaderMark size={fullscreen ? 144 : 112} />
       <div className="text-center" aria-hidden="true">
-        <p className="font-display text-[28px] leading-none text-ink">
+        <p className="font-display text-[1.75rem] leading-none text-ink">
           Edu<span className="text-brand-btn">OS</span>
         </p>
-        <p className="mt-1.5 text-[13px] font-medium tracking-wide text-muted">
+        <p className="mt-1.5 text-[0.8125rem] font-medium tracking-wide text-muted">
           One Platform. Smarter Education.
         </p>
       </div>

@@ -49,7 +49,7 @@ export function DashboardPage() {
   const termProgress = progressBetween(term.startDate, term.endDate, now)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         eyebrow={today}
         title={`${greeting}, ${firstName}`}
@@ -81,11 +81,11 @@ export function DashboardPage() {
       </StatGrid>
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
+      <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
         <Card className="gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-xl text-ink">Fees by class</h2>
-            <div className="flex gap-4 text-[13px] text-muted">
+            <div className="flex gap-4 text-[0.8125rem] text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm bg-brand-btn" />
                 Paid
@@ -120,7 +120,7 @@ export function DashboardPage() {
           </TextLink>
         </Card>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
           <Card>
             <CardHeader
               title="Needs your approval"
@@ -129,8 +129,8 @@ export function DashboardPage() {
             {APPROVALS.map((a) => (
               <CardRow key={a.title}>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold">{a.title}</p>
-                  <p className="text-[13px] text-muted">{a.meta}</p>
+                  <p className="text-[0.9375rem] font-semibold">{a.title}</p>
+                  <p className="text-[0.8125rem] text-muted">{a.meta}</p>
                 </div>
                 <Button
                   size="sm"
@@ -143,7 +143,7 @@ export function DashboardPage() {
             ))}
           </Card>
 
-          <section className="flex flex-col gap-2.5 rounded-2xl bg-brand-deep px-6 py-5 text-rail-text">
+          <section className="flex flex-col gap-2.5 rounded-2xl bg-brand-deep px-6 phone:px-4 py-5 phone:py-4 text-rail-text">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-rail-muted">
               This term
             </p>
@@ -174,7 +174,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
+      <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
         <Card>
           <CardHeader
             title="Workflows"
@@ -186,14 +186,14 @@ export function DashboardPage() {
               <CardRow key={w.id} className="gap-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-semibold">{w.name}</p>
-                  <p className="mt-0.5 text-[13px] text-ink-soft">
+                  <p className="mt-0.5 text-[0.8125rem] text-ink-soft">
                     <strong className="font-semibold text-ink">When</strong>{' '}
                     {w.trigger.charAt(0).toLowerCase() + w.trigger.slice(1)} ·{' '}
                     <strong className="font-semibold text-ink">Then</strong>{' '}
                     {w.actions.join(', ').toLowerCase()}
                   </p>
                 </div>
-                <span className="hidden whitespace-nowrap text-[13px] text-muted sm:inline">
+                <span className="hidden whitespace-nowrap text-[0.8125rem] text-muted sm:inline">
                   {on ? WORKFLOW_STATS[w.id] ?? 'On' : 'Off'}
                 </span>
                 <Switch

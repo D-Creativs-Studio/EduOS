@@ -43,7 +43,7 @@ export function ReadyStep() {
 
   return (
     <div>
-      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+      <p className="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-primary">
         <span className="grid size-7 place-items-center rounded-lg bg-primary-soft">
           <PartyPopper className="size-3.5" aria-hidden="true" />
         </span>
@@ -52,12 +52,12 @@ export function ReadyStep() {
       <h1 className="mt-3 text-balance font-display text-[1.85rem] leading-[1.08] text-ink sm:text-[2.2rem] short:mt-2">
         {firstName ? `You're set up, ${firstName}.` : "You're all set."}
       </h1>
-      <p className="mt-2.5 max-w-lg text-[15px] leading-relaxed text-ink-soft short:text-sm">
+      <p className="mt-2.5 max-w-lg text-[0.9375rem] leading-relaxed text-ink-soft short:text-sm">
         {schoolName} is ready on EduOS. Here's what we'll start with — you can
         change any of it as you go.
       </p>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line short:mt-5">
+      <dl className="mt-6 phone:mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line short:mt-5">
         <div className="col-span-2 flex items-center gap-3 bg-surface px-4 py-3">
           <SchoolMark
             name={schoolName}
@@ -75,13 +75,13 @@ export function ReadyStep() {
           </div>
         </div>
         <div className="bg-surface px-4 py-3">
-          <dt className="text-[11px] uppercase tracking-wide text-muted">Term</dt>
+          <dt className="text-[0.6875rem] uppercase tracking-wide text-muted">Term</dt>
           <dd className="mt-0.5 truncate text-sm font-semibold text-ink">
             {termLabel}
           </dd>
         </div>
         <div className="bg-surface px-4 py-3">
-          <dt className="text-[11px] uppercase tracking-wide text-muted">
+          <dt className="text-[0.6875rem] uppercase tracking-wide text-muted">
             Workflows
           </dt>
           <dd className="mt-0.5 text-sm font-semibold text-ink">
@@ -89,7 +89,7 @@ export function ReadyStep() {
           </dd>
         </div>
         <div className="col-span-2 flex items-center justify-between gap-3 bg-surface px-4 py-3">
-          <dt className="text-[11px] uppercase tracking-wide text-muted">
+          <dt className="text-[0.6875rem] uppercase tracking-wide text-muted">
             Sign-in email
           </dt>
           <dd className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink">
@@ -114,10 +114,10 @@ export function ReadyStep() {
               className="rounded-xl border border-dashed border-line-strong px-3 py-2.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-ink">{step.label}</p>
+                <p className="text-[0.8125rem] font-semibold text-ink">{step.label}</p>
                 <Badge tone="outline">Soon</Badge>
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-muted">
+              <p className="mt-1 text-[0.6875rem] leading-snug text-muted">
                 {step.detail}
               </p>
             </li>
@@ -125,7 +125,7 @@ export function ReadyStep() {
         </ul>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center short:mt-5">
+      <div className="mt-6 phone:mt-4 flex flex-col gap-3 sm:flex-row sm:items-center short:mt-5">
         <Button type="button" size="lg" onClick={enterDashboard}>
           Go to dashboard
           <ArrowRight className="size-4" aria-hidden="true" />

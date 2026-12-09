@@ -47,7 +47,7 @@ export const ReportCard = forwardRef<HTMLDivElement, { settings: ReportSettings;
     const mark = (
       <span
         className={cn(
-          'grid size-[68px] shrink-0 place-items-center overflow-hidden rounded-xl font-display text-2xl',
+          'grid size-[68px] shrink-0 place-items-center overflow-hidden rounded-xl font-display text-[24px]',
           s.header === 'banner' ? 'bg-white text-[var(--rc)]' : 'border-2 border-[var(--rc)] text-[var(--rc)]',
         )}
       >

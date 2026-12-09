@@ -42,7 +42,7 @@ export function CoverCropDialog({
 }) {
   return (
     <Dialog open={src !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[92svh] w-[min(94vw,720px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto">
+      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[92svh] w-[min(94vw,720px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 phone:gap-4 overflow-y-auto">
         <div>
           <DialogTitle className="font-display text-2xl text-ink">
             Position your cover
@@ -228,7 +228,7 @@ function Cropper({
           />
         ) : null}
       </div>
-      <p id={hintId} className="-mt-3 text-[13px] text-muted">
+      <p id={hintId} className="-mt-3 text-[0.8125rem] text-muted">
         On a keyboard, arrow keys move the photo and + / − zoom. On phones the
         sides are trimmed to fit the smaller screen.
       </p>

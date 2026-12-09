@@ -49,11 +49,11 @@ export function OnboardingLayout() {
           />
         </div>
 
-        <div className="relative flex h-full flex-col gap-8 overflow-hidden p-8 short:gap-6 short:p-7 tight:gap-5 tight:p-6 xl:p-10 xl:short:p-7">
+        <div className="relative flex h-full flex-col gap-8 phone:gap-5 overflow-hidden p-8 short:gap-6 short:p-7 tight:gap-5 tight:p-6 xl:p-10 xl:short:p-7">
           <Logo tone="light" className="shrink-0" />
 
           <div className="min-h-0 shrink-0">
-            <p className="mb-5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/40 tight:mb-3">
+            <p className="mb-5 phone:mb-4 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-white/40 tight:mb-3">
               School setup · about 4 minutes
             </p>
             <RailStepper
@@ -67,7 +67,7 @@ export function OnboardingLayout() {
             <div className="tight:hidden">
               <SchoolPreview />
             </div>
-            <p className="flex items-center justify-between text-[11px] text-white/35">
+            <p className="flex items-center justify-between text-[0.6875rem] text-white/35">
               <span>EduOS · v1.0 preview</span>
               <span>Progress saves as you go</span>
             </p>
@@ -80,14 +80,14 @@ export function OnboardingLayout() {
           kicks in as a safety net on unusually short windows. */}
       <main className="flex min-h-svh min-w-0 flex-1 flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto">
         <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/90 backdrop-blur lg:hidden">
-          <div className="flex items-center justify-between px-5 py-3.5 sm:px-8">
+          <div className="flex items-center justify-between px-5 phone:px-4 py-3.5 sm:px-8">
             <Logo />
             <span className="text-xs text-muted">School setup</span>
           </div>
           <MobileStepper current={isReady ? -1 : current} />
         </header>
 
-        <div className="flex flex-1 justify-center px-5 pb-12 pt-8 sm:px-8 lg:items-center lg:px-12 lg:py-8 short:py-6 tight:py-4">
+        <div className="flex flex-1 justify-center px-5 phone:px-4 pb-12 pt-8 phone:pt-5 sm:px-8 lg:items-center lg:px-12 lg:py-8 short:py-6 tight:py-4">
           <div
             key={pathname}
             className="animate-rise w-full max-w-[600px] tight:[&_button[role=combobox]]:h-10 tight:[&_input:not([type=checkbox])]:h-10"

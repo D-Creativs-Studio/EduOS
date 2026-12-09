@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {notice.title}
               </ToastPrimitive.Title>
               {notice.body ? (
-                <ToastPrimitive.Description className="mt-0.5 text-[13px] text-white/75">
+                <ToastPrimitive.Description className="mt-0.5 text-[0.8125rem] text-white/75">
                   {notice.body}
                 </ToastPrimitive.Description>
               ) : null}

@@ -73,7 +73,7 @@ export function WorkflowsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Workflows"
         subtitle={`${onCount} of ${list.length} switched on · parent messages send 7am to 8pm WAT`}
@@ -111,7 +111,7 @@ export function WorkflowsPage() {
           }
         />
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2.2fr)]">
+        <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2.2fr)]">
           <section aria-labelledby="mine" className="flex min-w-0 flex-col gap-3">
             <h2 id="mine" className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
               Your automations · {list.length}
@@ -136,7 +136,7 @@ export function WorkflowsPage() {
                       className="min-w-0 flex-1 rounded-md text-left text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
                     >
                       <span className="block truncate text-base font-semibold">{a.name || 'Untitled automation'}</span>
-                      <span className={cn('mt-0.5 block truncate text-[13px]', draft ? 'text-owe' : 'text-ink-soft')}>
+                      <span className={cn('mt-0.5 block truncate text-[0.8125rem]', draft ? 'text-owe' : 'text-ink-soft')}>
                         {draft
                           ? 'Draft · not set up yet'
                           : on

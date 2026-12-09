@@ -83,7 +83,7 @@ export function SchoolPage() {
   const place = [state.profile.city, state.profile.state].filter(Boolean).join(', ')
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       {/* From tablet up the title sits in the top bar (AppShell). */}
       <h1 className="font-display text-[2rem] leading-tight text-ink sm:hidden">School</h1>
 
@@ -125,7 +125,7 @@ export function SchoolPage() {
             </Button>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-end gap-5 px-7 pb-5">
+        <div className="flex flex-wrap items-end gap-5 phone:gap-4 px-7 phone:px-4 pb-5">
           <div className="relative z-[1] -mt-12 shrink-0">
             <SchoolLogo size="lg" />
             <input
@@ -155,10 +155,10 @@ export function SchoolPage() {
               <VerifiedMark />
             </p>
             {motto ? (
-              <p className="mt-0.5 text-[15px] italic text-ink-soft">{motto}</p>
+              <p className="mt-0.5 text-[0.9375rem] italic text-ink-soft">{motto}</p>
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
+          <div className="flex flex-wrap gap-2 text-[0.8125rem] font-semibold">
             {state.profile.type ? (
               <span className="rounded-full bg-head px-3 py-1.5 text-ink-soft">
                 {state.profile.type}
@@ -228,7 +228,7 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
   ]
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Card>
         <CardHeader
           title="School details"
@@ -246,7 +246,7 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
           {details.map((d) => (
             <div
               key={d.k}
-              className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-line-soft py-2.5 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)]"
+              className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-line-soft py-2.5 text-[0.9375rem] sm:grid-cols-[150px_minmax(0,1fr)]"
             >
               <dt className="text-muted">{d.k}</dt>
               <dd className="font-medium">{d.v}</dd>
@@ -255,7 +255,7 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
         </dl>
       </Card>
 
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
         <CalendarCard />
         <Card className="gap-3.5">
           <CardHeader
@@ -271,7 +271,7 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
               >
                 <p className="font-display text-xl">{l.name}</p>
                 <p className="text-sm text-ink-soft">{l.arms}</p>
-                <p className="text-[13px] text-muted">{l.count} students</p>
+                <p className="text-[0.8125rem] text-muted">{l.count} students</p>
               </div>
             ))}
           </div>
@@ -348,10 +348,10 @@ function BrandingTab() {
   }
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <Card className="gap-5">
+    <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Card className="gap-5 phone:gap-4">
         <fieldset className="flex flex-col gap-2.5">
-          <legend className="mb-2.5 text-[15px] font-semibold">Brand colour</legend>
+          <legend className="mb-2.5 text-[0.9375rem] font-semibold">Brand colour</legend>
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex gap-2">
               {SWATCHES.map((w) => {
@@ -418,7 +418,7 @@ function BrandingTab() {
           </div>
           <p
             className={cn(
-              'text-[13px]',
+              'text-[0.8125rem]',
               ratio >= 4.5 ? 'text-brand-btn' : 'text-owe',
             )}
           >
@@ -455,12 +455,12 @@ function BrandingTab() {
           <div className="relative h-16" style={{ backgroundColor: brand }}>
             <div aria-hidden="true" className={cn('absolute inset-0 bg-[length:16px_16px]', dots)} />
           </div>
-          <div className="flex items-end gap-3.5 px-5 pb-4">
+          <div className="flex items-end gap-3.5 px-5 phone:px-4 pb-4">
             <SchoolLogo size="sm" color={brand} />
             <div className="flex-1">
               <p className="font-display text-[1.2rem]">{name}</p>
               {motto ? (
-                <p className="text-[13px] italic text-ink-soft">{motto}</p>
+                <p className="text-[0.8125rem] italic text-ink-soft">{motto}</p>
               ) : null}
             </div>
             <span className="text-xs font-semibold text-muted">Parent app</span>
@@ -468,7 +468,7 @@ function BrandingTab() {
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="flex items-center gap-3.5 px-5 py-4">
+          <div className="flex items-center gap-3.5 px-5 phone:px-4 py-4">
             <span
               aria-hidden="true"
               className="grid size-[52px] place-items-center rounded-xl border-2 font-display text-[1.2rem]"
@@ -491,7 +491,7 @@ function BrandingTab() {
             <span className="text-xs font-semibold text-muted">Report card</span>
           </div>
           <p
-            className="px-5 py-2 text-center text-[13px] font-bold uppercase tracking-[0.15em] text-white"
+            className="px-5 phone:px-4 py-2 text-center text-[0.8125rem] font-bold uppercase tracking-[0.15em] text-white"
             style={{ backgroundColor: brand }}
           >
             {state.term.term || 'First'} term report · {state.term.session || '2026/27'}
@@ -507,17 +507,17 @@ function BrandingTab() {
               <span className="text-xs font-semibold text-muted">Receipt</span>
             </div>
             <div className="h-[3px] rounded-sm" style={{ backgroundColor: brand }} />
-            <div className="flex justify-between text-[13px]">
+            <div className="flex justify-between text-[0.8125rem]">
               <span>GA-2026-0420</span>
               <strong>₦50,000</strong>
             </div>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface px-4 py-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-bold">{sender}</span>
+              <span className="text-[0.8125rem] font-bold">{sender}</span>
               <span className="text-xs font-semibold text-muted">SMS</span>
             </div>
-            <p className="rounded-xl bg-head px-2.5 py-2 text-[13px] leading-snug">
+            <p className="rounded-xl bg-head px-2.5 py-2 text-[0.8125rem] leading-snug">
               Report cards for {state.term.term || 'First'} term are ready on the
               parent portal.
             </p>

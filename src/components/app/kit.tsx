@@ -25,7 +25,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow ? <p className="text-[15px] text-muted">{eyebrow}</p> : null}
+        {eyebrow ? <p className="text-[0.9375rem] text-muted">{eyebrow}</p> : null}
         <h1
           className={cn(
             'font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.5rem]',
@@ -35,11 +35,11 @@ export function PageHeader({
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1.5 text-[15px] text-muted">{subtitle}</p>
+          <p className="mt-1.5 text-[0.9375rem] text-muted">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
-        <div data-tour="page-actions" className="flex flex-wrap items-center gap-2.5">{actions}</div>
+        <div data-tour="page-actions" className="flex flex-wrap items-center gap-2.5 max-sm:w-full">{actions}</div>
       ) : null}
     </div>
   )
@@ -77,7 +77,7 @@ export function StatTile({
   noteTone?: Tone
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface px-5 py-4">
+    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface px-5 phone:px-4 py-4">
       <p className="text-sm text-muted">{label}</p>
       <p
         className={cn(
@@ -90,7 +90,7 @@ export function StatTile({
       {note ? (
         <p
           className={cn(
-            'text-[13px]',
+            'text-[0.8125rem]',
             noteTone === 'muted' ? 'text-muted' : 'font-semibold',
             noteTone !== 'muted' && toneText[noteTone],
           )}
@@ -111,7 +111,7 @@ export function Card({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col rounded-2xl border border-line bg-surface px-6 py-5',
+        'flex min-w-0 flex-col rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4',
         className,
       )}
       {...props}
@@ -369,7 +369,7 @@ export function UnderlineTabs<T extends string>({
           <Tabs.Trigger
             key={option.id}
             value={option.id}
-            className="min-h-11 shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 text-[15px] font-semibold text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-btn/40 data-[state=active]:border-brand-btn data-[state=active]:text-ink"
+            className="min-h-11 shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 text-[0.9375rem] font-semibold text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-btn/40 data-[state=active]:border-brand-btn data-[state=active]:text-ink"
           >
             {option.label}
             {option.count !== undefined ? (
@@ -403,7 +403,7 @@ export function TableCard({
       )}
     >
       <table
-        className="w-full border-collapse text-[15px]"
+        className="w-full border-collapse text-[0.9375rem]"
         style={{ minWidth }}
       >
         {children}
@@ -421,7 +421,7 @@ export function Th({
     <th
       scope="col"
       className={cn(
-        'bg-head px-3 py-3 text-left text-[13px] font-semibold text-ink-soft first:pl-5 last:pr-5',
+        'bg-head px-3 py-3 text-left text-[0.8125rem] font-semibold text-ink-soft first:pl-5 last:pr-5',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
         className,
@@ -494,7 +494,7 @@ export function Avatar({
       aria-hidden="true"
       className={cn(
         'grid shrink-0 place-items-center rounded-full font-bold',
-        size === 'sm' ? 'size-8 text-[11px]' : 'size-10 text-sm',
+        size === 'sm' ? 'size-8 text-[0.6875rem]' : 'size-10 text-sm',
         tone,
       )}
     >
@@ -533,7 +533,7 @@ export function SearchField({
       <input
         aria-label={label}
         placeholder={label}
-        className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+        className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
         {...props}
       />
     </label>
@@ -568,17 +568,17 @@ export function EmptyState({
       className={cn(
         'flex flex-col items-center gap-2.5 text-center',
         bare
-          ? 'px-5 py-8'
-          : 'rounded-2xl border border-line bg-surface px-6 pb-6 pt-7',
+          ? 'px-5 phone:px-4 py-8 phone:py-5'
+          : 'rounded-2xl border border-line bg-surface px-6 phone:px-4 pb-6 phone:pb-4 pt-7',
         className,
       )}
     >
       {illustration ? (
         <EmptyIllustration kind={illustration} className="h-auto w-[200px] max-w-full sm:w-[220px]" />
       ) : null}
-      <h2 className="mt-1.5 font-display text-[21px] leading-tight text-ink">{title}</h2>
+      <h2 className="mt-1.5 font-display text-[1.3125rem] leading-tight text-ink">{title}</h2>
       {body ? (
-        <p className="max-w-[300px] text-[15px] leading-relaxed text-ink-soft">{body}</p>
+        <p className="max-w-[300px] text-[0.9375rem] leading-relaxed text-ink-soft">{body}</p>
       ) : null}
       {action ? <div className="mt-1.5 flex flex-wrap justify-center gap-2.5">{action}</div> : null}
     </div>

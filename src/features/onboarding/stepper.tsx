@@ -28,7 +28,7 @@ export function RailStepper({ current, done, reachable }: StepperProps) {
               <span className="relative flex flex-col items-center self-stretch">
                 <span
                   className={cn(
-                    'relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold tabular-nums transition-colors',
+                    'relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[0.6875rem] font-semibold tabular-nums transition-colors',
                     isCurrent && 'bg-white text-[#08271c] shadow-[0_0_0_4px_rgb(255_255_255/0.12)]',
                     isDone && 'bg-[#7fbf9a] text-[#08271c]',
                     !isCurrent && !isDone && 'border border-white/20 text-white/50',
@@ -102,7 +102,7 @@ export function MobileStepper({ current }: { current: number }) {
   const total = ONBOARDING_STEPS.length
   const finished = current < 0
   return (
-    <div className="px-5 pb-3 sm:px-8">
+    <div className="px-5 phone:px-4 pb-3 sm:px-8">
       <div className="flex items-center justify-between gap-4 text-xs">
         <span className="font-medium text-ink-soft">
           {finished ? 'Setup complete' : `Step ${current + 1} of ${total}`}

@@ -77,7 +77,7 @@ export function ApprovalsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Approvals"
         subtitle="Everything waiting for a decision from you"
@@ -127,7 +127,7 @@ export function ApprovalsPage() {
           />
         )
       ) : (
-        <div className="flex flex-wrap items-start gap-5">
+        <div className="flex flex-wrap items-start gap-5 phone:gap-4">
           <section
             aria-label={STATUS[tab].label}
             className="min-w-0 flex-[2_1_380px] overflow-hidden rounded-2xl border border-line bg-surface"
@@ -144,7 +144,7 @@ export function ApprovalsPage() {
                     setNote('')
                   }}
                   className={cn(
-                    'flex w-full items-start gap-3.5 border-b border-line-soft px-5 py-4 text-left text-ink last:border-b-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20',
+                    'flex w-full items-start gap-3.5 border-b border-line-soft px-5 phone:px-4 py-4 text-left text-ink last:border-b-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20',
                     on
                       ? 'bg-brand-soft/60 shadow-[inset_4px_0_0_var(--brand-btn)]'
                       : 'bg-surface hover:bg-canvas',
@@ -155,11 +155,11 @@ export function ApprovalsPage() {
                     <span className="block text-base font-semibold">
                       {a.title}
                     </span>
-                    <span className="mt-0.5 block text-[13px] text-muted">
+                    <span className="mt-0.5 block text-[0.8125rem] text-muted">
                       {a.meta}
                     </span>
                   </span>
-                  <span className="whitespace-nowrap text-[13px] text-muted">
+                  <span className="whitespace-nowrap text-[0.8125rem] text-muted">
                     {a.when}
                   </span>
                 </button>
@@ -170,18 +170,18 @@ export function ApprovalsPage() {
           {current ? (
             <section
               aria-labelledby="approval-title"
-              className="flex min-w-0 flex-[3_1_520px] flex-col gap-5 rounded-2xl border border-line bg-surface px-7 py-6"
+              className="flex min-w-0 flex-[3_1_520px] flex-col gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-7 phone:px-4 py-6 phone:py-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <TypeTag type={current.type} />
                   <h2
                     id="approval-title"
-                    className="mt-2.5 font-display text-[26px] text-ink"
+                    className="mt-2.5 font-display text-[1.625rem] text-ink"
                   >
                     {current.title}
                   </h2>
-                  <p className="mt-1 text-[15px] text-ink-soft">
+                  <p className="mt-1 text-[0.9375rem] text-ink-soft">
                     {current.meta}
                   </p>
                 </div>
@@ -193,8 +193,8 @@ export function ApprovalsPage() {
               <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {current.facts.map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-canvas px-4 py-3.5">
-                    <dt className="text-[13px] text-muted">{k}</dt>
-                    <dd className="mt-1 text-[17px] font-semibold">{v}</dd>
+                    <dt className="text-[0.8125rem] text-muted">{k}</dt>
+                    <dd className="mt-1 text-[1.0625rem] font-semibold">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -213,7 +213,7 @@ export function ApprovalsPage() {
                         <span className="flex flex-col items-center">
                           <span
                             className={cn(
-                              'grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold',
+                              'grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold',
                               pending
                                 ? 'border-2 border-alert bg-surface text-[#8A3A0A]'
                                 : 'bg-brand-btn text-white',
@@ -237,10 +237,10 @@ export function ApprovalsPage() {
                           ) : null}
                         </span>
                         <span className="pb-3.5">
-                          <span className="block text-[15px] font-semibold">
+                          <span className="block text-[0.9375rem] font-semibold">
                             {who}
                           </span>
-                          <span className="block text-[13px] text-muted">
+                          <span className="block text-[0.8125rem] text-muted">
                             {what}
                           </span>
                         </span>
@@ -252,7 +252,7 @@ export function ApprovalsPage() {
 
               {current.status === 'waiting' ? (
                 <div className="flex flex-col gap-3 border-t border-line-soft pt-4">
-                  <label htmlFor={noteId} className="text-[15px] font-medium">
+                  <label htmlFor={noteId} className="text-[0.9375rem] font-medium">
                     Note{' '}
                     <span className="font-normal text-muted">
                       (optional, sent with your decision)
@@ -263,7 +263,7 @@ export function ApprovalsPage() {
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[15px] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+                    className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
                   />
                   <div className="flex flex-wrap justify-end gap-2.5">
                     <Button

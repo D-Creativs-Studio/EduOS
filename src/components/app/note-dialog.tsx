@@ -67,10 +67,10 @@ export function NoteDialog({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? 'note-error' : undefined}
               onChange={(e) => setNote(e.target.value)}
-              className="resize-none rounded-[10px] border border-line-strong bg-surface px-3.5 py-2.5 text-[15px] font-normal outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-owe"
+              className="resize-none rounded-[10px] border border-line-strong bg-surface px-3.5 py-2.5 text-[0.9375rem] font-normal outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-owe"
             />
             {error ? (
-              <span id="note-error" className="text-[13px] font-medium text-owe">
+              <span id="note-error" className="text-[0.8125rem] font-medium text-owe">
                 {error}
               </span>
             ) : null}

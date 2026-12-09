@@ -79,7 +79,7 @@ export function ResultsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Results"
         subtitle="First term 2026/27 · teacher submits, HOD approves, principal publishes"
@@ -119,7 +119,7 @@ export function ResultsPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-5">
+      <div className="flex flex-wrap items-start gap-5 phone:gap-4">
         <TableCard minWidth={380} className="min-w-0 flex-[2_1_420px]">
           <thead>
             <tr>
@@ -138,7 +138,7 @@ export function ResultsPage() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setSelected(r.cls)}
-                      className="min-h-12 w-full px-5 py-3.5 text-left text-[15px] font-semibold text-ink hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20"
+                      className="min-h-12 w-full px-5 phone:px-4 py-3.5 text-left text-[0.9375rem] font-semibold text-ink hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20"
                     >
                       {r.cls}
                     </button>
@@ -167,13 +167,13 @@ export function ResultsPage() {
 
         <section
           aria-labelledby="broadsheet-title"
-          className="flex min-w-0 flex-[3_1_520px] flex-col gap-3.5 rounded-2xl border border-line bg-surface px-6 py-5"
+          className="flex min-w-0 flex-[3_1_520px] flex-col gap-3.5 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
               <h2
                 id="broadsheet-title"
-                className="font-display text-[22px] text-ink"
+                className="font-display text-[1.375rem] text-ink"
               >
                 {current.cls} broadsheet
               </h2>
@@ -281,7 +281,7 @@ export function ResultsPage() {
           {stage === 'published' ? (
             <p
               role="status"
-              className="rounded-[10px] bg-brand-soft px-3.5 py-3 text-[15px] text-brand-btn"
+              className="rounded-[10px] bg-brand-soft px-3.5 py-3 text-[0.9375rem] text-brand-btn"
             >
               Published. Parents can now see report cards in the parent portal.
             </p>

@@ -57,7 +57,7 @@ export function AttendancePage() {
       : REGISTERS.filter(FILTERS.find((x) => x.id === f)!.test).length
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Attendance"
         subtitle="Registers close at 9:00am each school day"
@@ -108,7 +108,7 @@ export function AttendancePage() {
         />
       </StatGrid>
 
-      <div className="flex flex-wrap items-start gap-5">
+      <div className="flex flex-wrap items-start gap-5 phone:gap-4">
         <section className="flex min-w-0 flex-[3_1_600px] flex-col gap-3.5">
           <FilterChips
             label="Filter classes"
@@ -158,7 +158,7 @@ export function AttendancePage() {
                         >
                           {c.cls}
                         </Link>
-                        <span className="block text-[13px] text-muted">
+                        <span className="block text-[0.8125rem] text-muted">
                           {c.teacher}
                         </span>
                       </Td>
@@ -202,7 +202,7 @@ export function AttendancePage() {
           )}
         </section>
 
-        <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-5">
+        <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-5 phone:gap-4">
           <Card>
             <CardHeader title="Not marked yet" />
             {unmarked.length === 0 ? (
@@ -218,8 +218,8 @@ export function AttendancePage() {
               return (
                 <CardRow key={c.cls}>
                   <div>
-                    <p className="text-[15px] font-semibold">{c.cls}</p>
-                    <p className="text-[13px] text-muted">
+                    <p className="text-[0.9375rem] font-semibold">{c.cls}</p>
+                    <p className="text-[0.8125rem] text-muted">
                       {c.teacher} · form teacher
                     </p>
                   </div>
@@ -260,7 +260,7 @@ export function AttendancePage() {
                 <span className="text-right font-semibold">{v}%</span>
               </div>
             ))}
-            <p className="text-[13px] text-muted">
+            <p className="text-[0.8125rem] text-muted">
               Bars below 90% show in amber.
             </p>
           </Card>

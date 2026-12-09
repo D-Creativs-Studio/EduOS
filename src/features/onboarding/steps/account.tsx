@@ -68,7 +68,7 @@ export function AccountStep() {
         description="This account will own your school's data on EduOS. You can invite staff and set permissions once you're inside."
       />
 
-      <form onSubmit={submit} noValidate className="space-y-5 short:space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-5 phone:space-y-4 short:space-y-4">
         <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 short:gap-y-3">
           <TextField
             label="School name"
@@ -132,14 +132,14 @@ export function AccountStep() {
             />
             <label
               htmlFor="terms"
-              className="text-[13px] leading-relaxed text-ink-soft"
+              className="text-[0.8125rem] leading-relaxed text-ink-soft"
             >
               I agree to the EduOS data processing terms — the school stays the
               data controller.
             </label>
           </div>
           {errors.terms ? (
-            <p id="terms-error" className="text-[13px] text-danger">
+            <p id="terms-error" className="text-[0.8125rem] text-danger">
               {errors.terms}
             </p>
           ) : null}

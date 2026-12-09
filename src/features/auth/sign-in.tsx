@@ -77,7 +77,7 @@ export function SignInPage() {
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[1fr_minmax(0,480px)]">
       <main className="flex min-h-svh flex-col">
-        <header className="flex items-center justify-between px-5 py-5 sm:px-8">
+        <header className="flex items-center justify-between px-5 phone:px-4 py-5 phone:py-4 sm:px-8">
           <Logo />
           <Link
             to="/onboarding/account"
@@ -87,15 +87,15 @@ export function SignInPage() {
           </Link>
         </header>
 
-        <div className="flex flex-1 items-start justify-center px-5 pb-16 pt-6 sm:px-8 sm:pt-12 lg:items-center lg:pt-0">
+        <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-6 phone:pt-4 sm:px-8 sm:pt-12 lg:items-center lg:pt-0">
           <div className="w-full max-w-[420px]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
               {firstLogin ? 'First sign-in' : 'Welcome back'}
             </p>
             <h1 className="mt-3 font-display text-[1.9rem] leading-tight sm:text-[2.35rem]">
               {firstLogin ? 'Choose your password' : 'Sign in to EduOS'}
             </h1>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
               {firstLogin ? 'You’ll use it every time you sign in from now on.' : 'Pick up where your school left off.'}
             </p>
 
@@ -119,7 +119,7 @@ export function SignInPage() {
                 }}
               />
             ) : (
-            <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+            <form onSubmit={submit} noValidate className="mt-8 phone:mt-5 space-y-5 phone:space-y-4">
               <TextField
                 label="Email"
                 type="email"
@@ -152,7 +152,7 @@ export function SignInPage() {
                     checked={remember}
                     onCheckedChange={(value) => setRemember(value === true)}
                   />
-                  <label htmlFor="remember" className="text-[13px] text-ink-soft">
+                  <label htmlFor="remember" className="text-[0.8125rem] text-ink-soft">
                     Keep me signed in
                   </label>
                 </div>
@@ -170,7 +170,7 @@ export function SignInPage() {
                   <DialogTrigger asChild>
                     <button
                       type="button"
-                      className="rounded-sm text-[13px] font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+                      className="rounded-sm text-[0.8125rem] font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
                     >
                       Forgot password?
                     </button>
@@ -229,7 +229,7 @@ export function SignInPage() {
             </form>
             )}
 
-            <p className="mt-8 text-sm text-muted">
+            <p className="mt-8 phone:mt-5 text-sm text-muted">
               New to EduOS?{' '}
               <Link
                 to="/onboarding/account"
@@ -247,7 +247,7 @@ export function SignInPage() {
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,#11513a_0%,transparent_60%)]" />
           <div className="absolute -bottom-24 -left-16 size-80 rounded-full border border-white/10" />
         </div>
-        <p className="relative text-[11px] uppercase tracking-[0.22em] text-white/45">
+        <p className="relative text-[0.6875rem] uppercase tracking-[0.22em] text-white/45">
           From the team at D'Creativs
         </p>
         <blockquote className="relative">
@@ -259,7 +259,7 @@ export function SignInPage() {
             EduOS concept paper · 2026
           </footer>
         </blockquote>
-        <p className="relative flex items-center gap-2 text-[11px] text-white/40">
+        <p className="relative flex items-center gap-2 text-[0.6875rem] text-white/40">
           <span className="size-1.5 rounded-full bg-[#7fbf9a]" />
           Aba · Umuahia · South East Nigeria
         </p>
@@ -293,7 +293,7 @@ function FirstPassword({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+    <form onSubmit={submit} noValidate className="mt-8 phone:mt-5 space-y-5 phone:space-y-4">
       <div className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-ink-soft">
         Welcome, <span className="font-semibold text-ink">{first}</span>. The password we emailed only works once.
         Choose your own to finish signing in.

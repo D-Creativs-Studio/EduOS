@@ -322,10 +322,10 @@ function TourCard({
       tabIndex={-1}
       onKeyDown={trapFocus}
       style={style}
-      className="fixed z-[62] w-[min(360px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 shadow-panel transition-[top,left] max-[380px]:p-4 duration-300 ease-out focus:outline-none motion-reduce:transition-none"
+      className="fixed z-[62] w-[min(360px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 phone:p-4 shadow-panel transition-[top,left] duration-300 ease-out focus:outline-none motion-reduce:transition-none"
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-btn max-[380px]:text-[10px]">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-btn">
           {last ? 'Tour complete' : `Step ${index + 1} of ${STEPS.length - 1}`}
         </p>
         <button
@@ -338,10 +338,10 @@ function TourCard({
         </button>
       </div>
 
-      <h2 id="tour-title" className="mt-1 font-display text-[1.35rem] leading-tight text-ink max-[380px]:text-[1.15rem]">
+      <h2 id="tour-title" className="mt-1 font-display text-[1.35rem] leading-tight text-ink">
         {step.title}
       </h2>
-      <p id="tour-body" className="mt-1.5 text-sm leading-relaxed text-ink-soft max-[380px]:text-[13px]">
+      <p id="tour-body" className="mt-1.5 text-sm leading-relaxed text-ink-soft">
         {body}
       </p>
 
@@ -354,7 +354,7 @@ function TourCard({
                 <button
                   type="button"
                   onClick={() => onTask(task.to)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-line px-3 text-left text-sm font-semibold max-[380px]:min-h-10 max-[380px]:text-[13px] text-ink transition-colors hover:border-brand-btn hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-line px-3 text-left text-sm font-semibold phone:min-h-10 text-ink transition-colors hover:border-brand-btn hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-btn">
                     <Icon className="size-4" aria-hidden="true" />
@@ -385,16 +385,16 @@ function TourCard({
 
       <div className="mt-4 flex items-center justify-between gap-2">
         {index > 0 ? (
-          <Button variant="ghost" size="sm" onClick={onBack} className="max-[380px]:text-[13px]">
+          <Button variant="ghost" size="sm" onClick={onBack}>
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back
           </Button>
         ) : (
-          <Button variant="ghost" size="sm" onClick={onClose} className="max-[380px]:text-[13px]">
+          <Button variant="ghost" size="sm" onClick={onClose}>
             Skip tour
           </Button>
         )}
-        <Button size="sm" onClick={onNext} data-tour-next="" className="max-[380px]:text-[13px]">
+        <Button size="sm" onClick={onNext} data-tour-next="">
           {last ? 'Finish' : index === STEPS.length - 2 ? 'Last step' : 'Next'}
           {last ? null : <ArrowRight className="size-4" aria-hidden="true" />}
         </Button>
@@ -540,29 +540,29 @@ function WelcomeDialog({ open }: { open: boolean }) {
           event.preventDefault()
           startRef.current?.focus()
         }}
-        className="animate-pop left-1/2 top-1/2 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden p-0">
-        <div className="flex items-center gap-3 bg-brand-deep px-6 py-5 text-white max-[380px]:px-5 max-[380px]:py-4">
+        className="animate-pop left-1/2 top-1/2 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden p-0 phone:p-0">
+        <div className="flex items-center gap-3 bg-brand-deep px-6 phone:px-4 py-5 phone:py-4 text-white">
           <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-white text-[#0c5b3c]">
             <EduosMark className="size-8" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70 max-[380px]:text-[10px]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
               Welcome to EduOS
             </p>
             <p className="truncate font-semibold">{school}</p>
           </div>
         </div>
-        <div className="p-6 max-[380px]:p-5">
-          <DialogTitle className="font-display text-[1.6rem] leading-tight text-ink max-[380px]:text-[1.3rem]">
+        <div className="p-6 phone:p-4">
+          <DialogTitle className="font-display text-[1.6rem] leading-tight text-ink">
             {first ? `Let's show you around, ${first}` : "Let's show you around"}
           </DialogTitle>
-          <DialogDescription className="mt-2 text-sm leading-relaxed text-ink-soft max-[380px]:text-[13px]">
+          <DialogDescription className="mt-2 text-sm leading-relaxed text-ink-soft">
             A two-minute tour of the pages you'll use every day. You can leave
             at any time.
           </DialogDescription>
           <ul className="mt-4 flex flex-col gap-2">
             {lessons.map((l) => (
-              <li key={l.text} className="flex items-center gap-3 text-sm text-ink max-[380px]:text-[13px]">
+              <li key={l.text} className="flex items-center gap-3 text-sm text-ink">
                 <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-btn">
                   {l.icon}
                 </span>
@@ -570,13 +570,13 @@ function WelcomeDialog({ open }: { open: boolean }) {
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={() => endTour()} className="max-[380px]:h-10 max-[380px]:text-[13px]">
+          <div className="mt-6 phone:mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => endTour()} className="phone:h-10">
               Skip for now
             </Button>
             <Button
               ref={startRef}
-              className="max-[380px]:h-10 max-[380px]:text-[13px]"
+              className="phone:h-10"
               onClick={() => {
                 navigate('/app')
                 startTour()
@@ -586,7 +586,7 @@ function WelcomeDialog({ open }: { open: boolean }) {
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          <p className="mt-4 text-center text-xs text-muted sm:text-right max-[380px]:text-[11px]">
+          <p className="mt-4 text-center text-xs text-muted sm:text-right">
             You can take it later from your account menu.
           </p>
         </div>

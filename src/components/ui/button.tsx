@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: 'h-10 px-3 text-sm',
   md: 'h-11 px-4 text-sm',
-  lg: 'h-12 px-5 text-[15px]',
+  lg: 'h-12 px-5 phone:px-4 text-[0.9375rem]',
 }
 
 interface ButtonProps extends ComponentProps<'button'> {

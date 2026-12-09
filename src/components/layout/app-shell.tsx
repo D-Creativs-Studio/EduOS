@@ -70,7 +70,7 @@ function RailTip({
         <Tooltip.Content
           side="right"
           sideOffset={10}
-          className="z-50 rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-semibold text-white shadow-panel"
+          className="z-50 rounded-lg bg-ink px-2.5 py-1.5 text-[0.8125rem] font-semibold text-white shadow-panel"
         >
           {label}
           <Tooltip.Arrow className="fill-ink" />
@@ -123,7 +123,7 @@ function NavList({
                     aria-label={collapsed ? name : undefined}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex min-h-11 items-center gap-3 rounded-[10px] text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 short:min-h-10 tight:min-h-9',
+                        'relative flex min-h-11 items-center gap-3 rounded-[10px] text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 short:min-h-10 tight:min-h-9',
                         collapsed ? 'justify-center px-0' : 'px-3',
                         isActive
                           ? 'bg-white/[0.14] font-semibold text-white'
@@ -140,7 +140,7 @@ function NavList({
                       item.badge ? (
                         <span
                           aria-hidden="true"
-                          className="absolute left-1/2 top-1 ml-1.5 grid min-w-4 place-items-center rounded-full bg-alert px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-brand-deep"
+                          className="absolute left-1/2 top-1 ml-1.5 grid min-w-4 place-items-center rounded-full bg-alert px-1 text-[0.625rem] font-bold leading-4 text-white ring-2 ring-brand-deep"
                         >
                           {item.badge}
                         </span>
@@ -189,10 +189,10 @@ function SchoolFooter({ collapsed = false }: { collapsed?: boolean }) {
         />
         {collapsed ? null : (
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-semibold text-white">
+            <p className="truncate text-[0.9375rem] font-semibold text-white">
               {name}
             </p>
-            <p className="truncate text-[13px] text-rail-muted">
+            <p className="truncate text-[0.8125rem] text-rail-muted">
               {place || 'Location not set'}
             </p>
           </div>
@@ -296,7 +296,7 @@ function UserMenu() {
             {initialsOf(fullName)}
           </span>
           <span className="hidden sm:block">
-            <span className="block max-w-[150px] truncate text-[15px] font-semibold leading-tight text-ink">
+            <span className="block max-w-[150px] truncate text-[0.9375rem] font-semibold leading-tight text-ink">
               {fullName}
             </span>
             <span className="block text-xs leading-tight text-muted">
@@ -440,7 +440,7 @@ export function AppShell() {
           id="app-sidebar"
           data-tour="nav"
           className={cn(
-            'hidden min-w-0 overflow-hidden bg-brand-deep py-5 text-white lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col short:py-4 tight:py-3',
+            'hidden min-w-0 overflow-hidden bg-brand-deep py-5 phone:py-4 text-white lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col short:py-4 tight:py-3',
             collapsed ? 'px-3' : 'px-4',
           )}
         >
@@ -448,7 +448,7 @@ export function AppShell() {
         </aside>
 
         <div className="flex min-h-svh min-w-0 flex-col">
-          <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:px-6 sm:py-3.5 lg:px-9">
+          <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas/90 px-4 phone:px-3 py-3 backdrop-blur sm:px-6 sm:py-3.5 lg:px-9">
             {/* One row on every screen: search, then term and account. Pages
                 listed in HEADER_TITLES show their title here instead (from
                 tablet up); the rest show it below. */}
@@ -483,7 +483,7 @@ export function AppShell() {
                   onChange={(event) => setQuery(event.target.value)}
                   aria-label="Search students, staff, receipts"
                   placeholder="Search students, staff…"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+                  className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
                 />
               </label>
             </form>
@@ -498,7 +498,7 @@ export function AppShell() {
 
           <main
             id="main"
-            className="flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7"
+            className="flex-1 px-4 phone:px-3 pb-32 pt-6 phone:pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7"
           >
             {offline ? <OfflineState /> : null}
             {/* Hidden, not removed, while offline so anything typed is kept. */}

@@ -86,7 +86,7 @@ function PaymentForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-5 phone:space-y-4">
       <div>
         <DialogTitle className="font-display text-2xl text-ink">
           Record a payment

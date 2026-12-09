@@ -87,10 +87,10 @@ export function TakeRegisterPage() {
   )
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[15px] text-muted">
+          <p className="text-[0.9375rem] text-muted">
             Tuesday, 8 December 2026 · register closes 9:00am
           </p>
           <h1 className="mt-1.5 font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.5rem]">
@@ -128,11 +128,11 @@ export function TakeRegisterPage() {
           }
         />
       ) : (
-        <div className="flex flex-wrap items-start gap-5">
+        <div className="flex flex-wrap items-start gap-5 phone:gap-4">
           <section className="min-w-0 flex-[2_1_380px] overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-[#FBFAF7] px-5 py-4">
-              <p className="text-[15px]" aria-live="polite">
-                <strong className="font-display text-[22px]">{present}</strong>{' '}
+            <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-[#FBFAF7] px-5 phone:px-4 py-4">
+              <p className="text-[0.9375rem]" aria-live="polite">
+                <strong className="font-display text-[1.375rem]">{present}</strong>{' '}
                 <span className="text-ink-soft">
                   of {ROSTER.length} present
                 </span>{' '}
@@ -152,7 +152,7 @@ export function TakeRegisterPage() {
                 {everyone ? 'Untick all' : 'Tick all'}
               </Button>
             </div>
-            <p className="px-5 pb-1 pt-2.5 text-[13px] text-muted">
+            <p className="px-5 phone:px-4 pb-1 pt-2.5 text-[0.8125rem] text-muted">
               Everyone starts ticked. Untick anyone who is absent.
             </p>
             <ul className="px-3 pb-3 pt-1">
@@ -184,7 +184,7 @@ export function TakeRegisterPage() {
                         {name}
                       </span>
                       {off ? (
-                        <span className="text-[13px] font-semibold text-owe">
+                        <span className="text-[0.8125rem] font-semibold text-owe">
                           Absent
                         </span>
                       ) : null}
@@ -193,7 +193,7 @@ export function TakeRegisterPage() {
                 )
               })}
             </ul>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft bg-[#FBFAF7] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft bg-[#FBFAF7] px-5 phone:px-4 py-3.5">
               <span className="text-sm text-ink-soft">
                 {locked
                   ? 'Submitted at 8:02am. You can edit until 9:00am.'
@@ -225,12 +225,12 @@ export function TakeRegisterPage() {
           </section>
 
           <section className="min-w-0 flex-[3_1_520px] overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line-soft px-5 py-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line-soft px-5 phone:px-4 py-4">
               <div>
                 <h2 className="font-display text-xl text-ink">
                   Attendance sheet · Week 9
                 </h2>
-                <p className="mt-0.5 text-[13px] text-muted">
+                <p className="mt-0.5 text-[0.8125rem] text-muted">
                   Fills itself from the register. Stored in EduOS.
                 </p>
               </div>
@@ -332,7 +332,7 @@ export function TakeRegisterPage() {
                 </tbody>
               </table>
             </div>
-            <p className="border-t border-line-soft px-5 py-3 text-[13px] text-muted">
+            <p className="border-t border-line-soft px-5 phone:px-4 py-3 text-[0.8125rem] text-muted">
               P present · A absent · dash means not taken yet. The admin sees
               the same data on the Attendance page.
             </p>

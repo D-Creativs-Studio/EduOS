@@ -102,17 +102,17 @@ function Profile({ m }: { m: StaffMember }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <Link
         to="/app/staff"
-        className="inline-flex items-center gap-1.5 self-start text-[15px] font-semibold text-brand-btn hover:text-brand-deep"
+        className="inline-flex items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-brand-btn hover:text-brand-deep"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Staff
       </Link>
 
       {/* Identity */}
-      <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-surface px-6 py-5">
+      <section className="flex flex-wrap items-center gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4">
         <span className="grid h-[112px] w-[92px] shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft font-display text-3xl text-brand-btn">
           {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initialsOf(m.name)}
         </span>
@@ -121,7 +121,7 @@ function Profile({ m }: { m: StaffMember }) {
             <h1 className="font-display text-[2rem] leading-tight text-ink">{m.name}</h1>
             <Pill tone={status.tone}>{status.label}</Pill>
           </div>
-          <p className="mt-1 text-[15px] text-ink-soft">
+          <p className="mt-1 text-[0.9375rem] text-ink-soft">
             {m.role}
             {v('department') && !m.role.includes(v('department')) ? ` · ${v('department')}` : ''}
             {m.staffId ? ` · ${m.staffId}` : ''}
@@ -164,8 +164,8 @@ function Profile({ m }: { m: StaffMember }) {
       </section>
 
       {complete ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3D9B8] bg-[#FDF4E7] px-5 py-3.5">
-          <p className="text-[15px] text-[#7A4A08]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3D9B8] bg-[#FDF4E7] px-5 phone:px-4 py-3.5">
+          <p className="text-[0.9375rem] text-[#7A4A08]">
             This record was added before the registration form, so some details are missing.
           </p>
           <Button asChild size="sm" variant="secondary">
@@ -174,8 +174,8 @@ function Profile({ m }: { m: StaffMember }) {
         </div>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid min-w-0 gap-5 phone:gap-4 xl:grid-cols-2">
           <Block title="Personal details">
             <Row k="Full name" v={[v('title'), v('firstName'), v('middleName'), v('surname')].filter(Boolean).join(' ') || m.name} />
             <Row k="Gender" v={v('gender')} />
@@ -208,7 +208,7 @@ function Profile({ m }: { m: StaffMember }) {
             {subjects.length ? (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {subjects.map((s) => (
-                  <span key={s} className="rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-semibold text-brand-btn">
+                  <span key={s} className="rounded-full bg-brand-soft px-2.5 py-1 text-[0.8125rem] font-semibold text-brand-btn">
                     {s}
                   </span>
                 ))}
@@ -239,14 +239,14 @@ function Profile({ m }: { m: StaffMember }) {
         </div>
 
         {/* Side: login, access, activity */}
-        <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
+        <div className="flex min-w-0 flex-col gap-5 phone:gap-4 lg:sticky lg:top-24">
           <Card className="gap-3">
             <CardHeader className="mb-0" title="Login" />
             <div className="rounded-xl bg-head px-3.5 py-3 text-sm">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Username</p>
               <p className="mt-0.5 truncate font-semibold text-ink">{m.email ?? 'No email on file'}</p>
             </div>
-            <p className="text-[13px] text-ink-soft">
+            <p className="text-[0.8125rem] text-ink-soft">
               {m.tempPassword
                 ? m.status === 'invited'
                   ? `Login emailed ${v('loginSent') ? fmtDate(v('loginSent')) : ''}. They haven’t signed in yet.`
@@ -275,7 +275,7 @@ function Profile({ m }: { m: StaffMember }) {
               </Button>
             </div>
             {m.email ? null : (
-              <p className="text-[13px] text-owe">Add an email in “Edit details” to give them a login.</p>
+              <p className="text-[0.8125rem] text-owe">Add an email in “Edit details” to give them a login.</p>
             )}
           </Card>
 
@@ -300,7 +300,7 @@ function Profile({ m }: { m: StaffMember }) {
                     <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-btn" />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-ink">{what}</span>
-                      <span className="block text-[13px] text-muted">{fmtWhen(when)}</span>
+                      <span className="block text-[0.8125rem] text-muted">{fmtWhen(when)}</span>
                     </span>
                   </li>
                 ))}
@@ -350,7 +350,7 @@ function Profile({ m }: { m: StaffMember }) {
             works, and they’ll choose a new one when they sign in.
           </DialogDescription>
           <div className="mt-4 flex items-center gap-2 rounded-xl bg-head px-4 py-3">
-            <span className="min-w-0 flex-1 font-mono text-[17px] font-semibold text-ink">{reset}</span>
+            <span className="min-w-0 flex-1 font-mono text-[1.0625rem] font-semibold text-ink">{reset}</span>
             <button
               type="button"
               aria-label="Copy password"
@@ -363,7 +363,7 @@ function Profile({ m }: { m: StaffMember }) {
               <Copy className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-2 text-[13px] text-muted">Share it in person only if their email isn’t working.</p>
+          <p className="mt-2 text-[0.8125rem] text-muted">Share it in person only if their email isn’t working.</p>
           <DialogClose asChild>
             <Button className="mt-4 w-full">Done</Button>
           </DialogClose>
@@ -379,7 +379,7 @@ function Block({ title, note, className, children }: { title: string; note?: str
   return (
     <Card className={cn('gap-1', className)}>
       <CardHeader className="mb-0" title={title} />
-      {note ? <p className="-mt-1 mb-1 text-[13px] text-muted">{note}</p> : null}
+      {note ? <p className="-mt-1 mb-1 text-[0.8125rem] text-muted">{note}</p> : null}
       <dl>{children}</dl>
     </Card>
   )
@@ -389,11 +389,11 @@ function Row({ k, v, stack }: { k: string; v: string; stack?: boolean }) {
   return (
     <div
       className={cn(
-        'border-t border-line-soft py-2.5 text-[15px] first:border-t-0',
+        'border-t border-line-soft py-2.5 text-[0.9375rem] first:border-t-0',
         stack ? 'flex flex-col gap-0.5 sm:border-t-0' : 'grid grid-cols-[130px_minmax(0,1fr)] gap-3',
       )}
     >
-      <dt className={cn('text-muted', stack && 'text-[13px]')}>{k}</dt>
+      <dt className={cn('text-muted', stack && 'text-[0.8125rem]')}>{k}</dt>
       <dd className={cn('min-w-0 break-words font-medium', !v && 'font-normal text-muted/80')}>{v || 'Not recorded'}</dd>
     </div>
   )
@@ -402,8 +402,8 @@ function Row({ k, v, stack }: { k: string; v: string; stack?: boolean }) {
 function AccountNumber({ value }: { value: string }) {
   const [show, setShow] = useState(false)
   return (
-    <div className="flex flex-col gap-0.5 border-t border-line-soft py-2.5 text-[15px] sm:border-t-0">
-      <dt className="text-[13px] text-muted">Account number</dt>
+    <div className="flex flex-col gap-0.5 border-t border-line-soft py-2.5 text-[0.9375rem] sm:border-t-0">
+      <dt className="text-[0.8125rem] text-muted">Account number</dt>
       <dd className="flex items-center gap-2 font-medium">
         {value ? (
           <>

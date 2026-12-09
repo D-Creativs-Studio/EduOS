@@ -52,7 +52,7 @@ export function StaffPage() {
           staff.filter((s, i) => i >= STAFF.length && s.group === f).length
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Staff"
         subtitle={`${STAFF_TOTAL + extra} staff · ${invited} yet to sign in`}
@@ -145,7 +145,7 @@ export function StaffPage() {
                   </div>
                 </Td>
                 <Td>
-                  <span className="whitespace-nowrap rounded-full bg-head px-2.5 py-1 text-[13px] font-semibold text-[#2F3B35]">
+                  <span className="whitespace-nowrap rounded-full bg-head px-2.5 py-1 text-[0.8125rem] font-semibold text-[#2F3B35]">
                     {s.role}
                   </span>
                 </Td>

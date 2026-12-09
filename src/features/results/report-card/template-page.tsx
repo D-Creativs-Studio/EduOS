@@ -28,7 +28,7 @@ const PANELS: { id: Panel; label: string }[] = [
 ]
 
 const input =
-  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[15px] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
+  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
 
 export function ReportCardTemplatePage() {
   usePageTitle('Report card template')
@@ -52,7 +52,7 @@ export function ReportCardTemplatePage() {
   const patch = (p: Partial<ReportSettings>) => setS((cur) => ({ ...cur, ...p }))
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         eyebrow={
           <Link to="/app/results" className="inline-flex items-center gap-1.5 font-semibold text-brand-btn hover:text-brand-deep">
@@ -85,17 +85,17 @@ export function ReportCardTemplatePage() {
         }
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
-        <Card className="gap-4 px-0 pb-5 pt-1">
+      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
+        <Card className="gap-4 px-0 pb-5 pt-1 phone:px-0 phone:pb-5 phone:pt-1">
           <div className="px-4">
             <UnderlineTabs value={panel} onChange={setPanel} options={PANELS} label="Template settings" />
           </div>
-          <div className="flex flex-col gap-5 px-6">
+          <div className="flex flex-col gap-5 phone:gap-4 px-6 phone:px-4">
             {panel === 'design' ? <DesignPanel s={s} patch={patch} /> : null}
             {panel === 'sections' ? <SectionsPanel s={s} patch={patch} /> : null}
             {panel === 'comments' ? <CommentsPanel s={s} patch={patch} /> : null}
           </div>
-          <div className="border-t border-line-soft px-6 pt-4">
+          <div className="border-t border-line-soft px-6 phone:px-4 pt-4">
             <button
               type="button"
               onClick={() => setS(DEFAULT_SETTINGS)}
@@ -109,7 +109,7 @@ export function ReportCardTemplatePage() {
         <section aria-label="Preview" className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Live preview · A4</p>
-            <p className="text-[13px] text-ink-soft">
+            <p className="text-[0.8125rem] text-ink-soft">
               Sample: {SAMPLE.name}, {SAMPLE.className}
             </p>
           </div>
@@ -168,7 +168,7 @@ function DesignPanel({ s, patch }: PanelProps) {
   return (
     <>
       <fieldset>
-        <legend className="mb-2 text-[15px] font-semibold">Header</legend>
+        <legend className="mb-2 text-[0.9375rem] font-semibold">Header</legend>
         <div className="grid grid-cols-3 gap-2">
           {HEADERS.map((h) => {
             const on = s.header === h.id
@@ -176,7 +176,7 @@ function DesignPanel({ s, patch }: PanelProps) {
               <label
                 key={h.id}
                 className={cn(
-                  'flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 text-[13px] font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-btn/20',
+                  'flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 text-[0.8125rem] font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-btn/20',
                   on ? 'border-brand-btn bg-brand-soft text-brand-btn' : 'border-line text-ink-soft hover:border-line-strong',
                 )}
               >
@@ -190,7 +190,7 @@ function DesignPanel({ s, patch }: PanelProps) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-[15px] font-semibold">Colour</legend>
+        <legend className="mb-2 text-[0.9375rem] font-semibold">Colour</legend>
         <div className="flex flex-col gap-2">
           {(
             [
@@ -212,7 +212,7 @@ function DesignPanel({ s, patch }: PanelProps) {
               />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-ink">{label}</span>
-                <span className="block text-[13px] text-muted">{hint}</span>
+                <span className="block text-[0.8125rem] text-muted">{hint}</span>
               </span>
             </label>
           ))}
@@ -220,17 +220,17 @@ function DesignPanel({ s, patch }: PanelProps) {
       </fieldset>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-[15px] font-semibold">Report title</span>
+        <span className="text-[0.9375rem] font-semibold">Report title</span>
         <input
           value={s.title}
           maxLength={32}
           onChange={(e) => patch({ title: e.target.value })}
           className={cn(input, 'h-11')}
         />
-        <span className="text-[13px] text-muted">Shown in the bar under the school name, with the term and session.</span>
+        <span className="text-[0.8125rem] text-muted">Shown in the bar under the school name, with the term and session.</span>
       </label>
 
-      <p className="rounded-xl bg-head px-3.5 py-3 text-[13px] text-ink-soft">
+      <p className="rounded-xl bg-head px-3.5 py-3 text-[0.8125rem] text-ink-soft">
         Score columns and grades come from{' '}
         <Link to="/app/school" className="font-semibold text-brand-btn hover:text-brand-deep">
           School › Grading and scores
@@ -275,8 +275,8 @@ function SectionsPanel({ s, patch }: PanelProps) {
           {SECTIONS.filter((x) => x.group === g).map((x) => (
             <label key={x.key} className="flex cursor-pointer items-center justify-between gap-3 border-b border-line-soft py-2.5 last:border-b-0">
               <span className="min-w-0">
-                <span className="block text-[15px] font-semibold text-ink">{x.label}</span>
-                <span className="block text-[13px] text-muted">{x.hint}</span>
+                <span className="block text-[0.9375rem] font-semibold text-ink">{x.label}</span>
+                <span className="block text-[0.8125rem] text-muted">{x.hint}</span>
               </span>
               <Switch
                 checked={s.show[x.key]}
@@ -309,12 +309,12 @@ function CommentsPanel({ s, patch }: PanelProps) {
   return (
     <>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[15px] font-semibold">Principal’s name</span>
+        <span className="text-[0.9375rem] font-semibold">Principal’s name</span>
         <input value={s.principalName} onChange={(e) => patch({ principalName: e.target.value })} className={cn(input, 'h-11')} />
       </label>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[15px] font-semibold">Principal’s signature</span>
+        <span className="text-[0.9375rem] font-semibold">Principal’s signature</span>
         <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={upload} />
         {s.signature ? (
           <div className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
@@ -337,21 +337,21 @@ function CommentsPanel({ s, patch }: PanelProps) {
             Upload signature
           </Button>
         )}
-        <span className="text-[13px] text-muted">A photo of the signature on white paper works best.</span>
+        <span className="text-[0.8125rem] text-muted">A photo of the signature on white paper works best.</span>
       </div>
 
       <div className="flex flex-col gap-2.5 border-t border-line-soft pt-4">
         <label className="flex cursor-pointer items-center justify-between gap-3">
           <span>
-            <span className="block text-[15px] font-semibold">Suggest the principal’s comment</span>
-            <span className="block text-[13px] text-muted">Picked from the student’s average. The principal can still change it.</span>
+            <span className="block text-[0.9375rem] font-semibold">Suggest the principal’s comment</span>
+            <span className="block text-[0.8125rem] text-muted">Picked from the student’s average. The principal can still change it.</span>
           </span>
           <Switch checked={s.autoComment} onCheckedChange={(v) => patch({ autoComment: v })} aria-label="Suggest the principal’s comment" />
         </label>
         {s.autoComment
           ? s.comments.map((c, i) => (
               <div key={i} className="flex flex-col gap-1.5 rounded-xl border border-line-soft bg-canvas/60 p-3">
-                <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
+                <label className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink-soft">
                   Average
                   {i === s.comments.length - 1 ? (
                     <span className="text-ink">below {s.comments[i - 1]?.min ?? 100}%</span>
@@ -385,7 +385,7 @@ function CommentsPanel({ s, patch }: PanelProps) {
       </div>
 
       <label className="flex flex-col gap-1.5 border-t border-line-soft pt-4">
-        <span className="text-[15px] font-semibold">Note at the bottom</span>
+        <span className="text-[0.9375rem] font-semibold">Note at the bottom</span>
         <textarea rows={2} value={s.footer} onChange={(e) => patch({ footer: e.target.value })} className={cn(input, 'resize-y py-2 text-sm leading-relaxed')} />
       </label>
     </>

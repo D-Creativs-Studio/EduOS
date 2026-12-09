@@ -23,7 +23,7 @@ export function Logo({ tone = 'dark', compact = false, className }: LogoProps) {
       </span>
       <span
         className={cn(
-          'text-[17px] font-semibold tracking-tight',
+          'text-[1.0625rem] font-semibold tracking-tight',
           compact && 'sr-only',
           tone === 'light' ? 'text-white' : 'text-ink',
         )}

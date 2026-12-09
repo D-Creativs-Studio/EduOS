@@ -44,7 +44,7 @@ export function SchoolPreview() {
       aria-label="Your school so far"
       className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm"
     >
-      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
+      <p className="text-[0.625rem] font-medium uppercase tracking-[0.2em] text-white/40">
         Your school so far
       </p>
 

@@ -38,7 +38,7 @@ export function ClassesPage() {
   const total = classes.reduce((n, c) => n + c.students, 0)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Classes"
         subtitle={`${classes.length} arms across ${LEVELS.length} levels · ${total} students`}
@@ -74,7 +74,7 @@ export function ClassesPage() {
         ]}
       />
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
+      <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
         {shown.length === 0 ? (
           <EmptyState
             illustration="students"
@@ -98,16 +98,16 @@ export function ClassesPage() {
 
         <aside
           aria-label="Selected class"
-          className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-surface px-6 py-5 xl:sticky xl:top-24"
+          className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4 xl:sticky xl:top-24"
         >
           <div>
-            <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-muted">
+            <p className="text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-muted">
               Selected class
             </p>
             <h2 className="mt-1.5 font-display text-[1.75rem]">
               {detail.name}
             </h2>
-            <p className="mt-1 text-[15px] text-ink-soft">
+            <p className="mt-1 text-[0.9375rem] text-ink-soft">
               {detail.students} students · Form teacher {detail.teacher}
             </p>
           </div>
@@ -145,7 +145,7 @@ export function ClassesPage() {
               {SUBJECTS.map((s) => (
                 <li
                   key={s.subject}
-                  className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-[15px]"
+                  className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-[0.9375rem]"
                 >
                   <span>{s.subject}</span>
                   <span className={s.teacher ? 'text-ink-soft' : 'text-owe'}>
@@ -187,7 +187,7 @@ function ClassCard({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        'flex flex-col gap-3 rounded-2xl bg-surface px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20',
+        'flex flex-col gap-3 rounded-2xl bg-surface px-5 phone:px-4 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20',
         selected
           ? 'border-2 border-brand-btn'
           : 'border border-line hover:border-line-strong',
@@ -198,12 +198,12 @@ function ClassCard({
         <span className="text-sm text-muted">{arm.students} students</span>
       </span>
       <span className="text-sm text-ink-soft">Form teacher: {arm.teacher}</span>
-      <span className="grid w-full grid-cols-3 gap-2 text-[13px]">
+      <span className="grid w-full grid-cols-3 gap-2 text-[0.8125rem]">
         <span>
           <span className="block text-muted">Today</span>
           <span
             className={cn(
-              'block text-[15px] font-bold',
+              'block text-[0.9375rem] font-bold',
               unmarked ? 'text-owe' : 'text-brand-btn',
             )}
           >
@@ -212,13 +212,13 @@ function ClassCard({
         </span>
         <span>
           <span className="block text-muted">Fees paid</span>
-          <span className="block text-[15px] font-bold">{arm.feesPaid}</span>
+          <span className="block text-[0.9375rem] font-bold">{arm.feesPaid}</span>
         </span>
         <span>
           <span className="block text-muted">Results</span>
           <span
             className={cn(
-              'block text-[15px] font-bold',
+              'block text-[0.9375rem] font-bold',
               resultTone[arm.results],
             )}
           >
@@ -269,7 +269,7 @@ function AddClassDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2">
-        <form onSubmit={submit} noValidate className="space-y-5">
+        <form onSubmit={submit} noValidate className="space-y-5 phone:space-y-4">
           <div>
             <DialogTitle className="font-display text-2xl">
               Add a class

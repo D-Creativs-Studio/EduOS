@@ -31,7 +31,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative max-w-sm">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/45">
+          <p className="text-[0.6875rem] uppercase tracking-[0.22em] text-white/45">
             Built for Nigerian private schools
           </p>
           <h2 className="mt-5 font-display text-[2.6rem] leading-[1.04] text-white xl:text-[3rem]">
@@ -44,7 +44,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             not the other way round.
           </p>
 
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-8 phone:mt-5 space-y-3">
             {highlights.map((item) => (
               <li
                 key={item}
@@ -59,7 +59,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
 
-        <div className="relative flex items-center justify-between gap-4 text-[11px] text-white/40">
+        <div className="relative flex items-center justify-between gap-4 text-[0.6875rem] text-white/40">
           <span>EduOS · v1.0 preview</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-[#7fbf9a]" />
@@ -69,11 +69,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex min-h-svh flex-col">
-        <header className="flex items-center justify-between border-b border-line/70 px-5 py-4 lg:hidden">
+        <header className="flex items-center justify-between border-b border-line/70 px-5 phone:px-4 py-4 lg:hidden">
           <Logo />
           <span className="text-xs text-muted">School setup</span>
         </header>
-        <div className="flex flex-1 items-start justify-center px-5 pb-16 pt-8 sm:px-8 lg:items-center lg:py-14">
+        <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-8 phone:pt-5 sm:px-8 lg:items-center lg:py-14">
           <div className="w-full max-w-[560px]">{children}</div>
         </div>
       </main>

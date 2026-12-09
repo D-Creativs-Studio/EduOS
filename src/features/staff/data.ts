@@ -8,8 +8,16 @@ export interface StaffMember {
   role: string
   classes: string
   contact: string
+  /** 'invited' = registered, login details sent, not signed in yet. */
   status: StaffStatus
   group: StaffGroup
+  /** Set for staff registered in EduOS (see register-page). */
+  id?: string
+  email?: string
+  staffId?: string
+  /** Demo only: the one-time password emailed to them. */
+  tempPassword?: string
+  details?: Record<string, string | string[]>
 }
 
 /** Whole-school counts; the table below shows a sample. */

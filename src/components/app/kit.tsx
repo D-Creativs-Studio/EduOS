@@ -39,7 +39,7 @@ export function PageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
+        <div data-tour="page-actions" className="flex flex-wrap items-center gap-2.5">{actions}</div>
       ) : null}
     </div>
   )

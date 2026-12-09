@@ -4,6 +4,8 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import {
   ChevronDown,
+  Compass,
+  KeyRound,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -14,10 +16,13 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { SchoolMark } from '@/components/brand/school-mark'
+import { ChangePasswordDialog } from '@/components/app/change-password-dialog'
 import { CountBadge, initialsOf } from '@/components/app/kit'
 import { OfflineState, useOffline } from '@/components/app/offline-state'
 import { ToastProvider } from '@/components/app/toast'
 import { useOnboarding } from '@/features/onboarding/state'
+import { ProductTour } from '@/features/tour/tour'
+import { startTour } from '@/features/tour/store'
 import { brandVars } from '@/lib/brand'
 import { NAV_SECTIONS, findNavItem } from '@/lib/nav'
 import { cn } from '@/lib/utils'
@@ -272,8 +277,11 @@ function UserMenu() {
   const { state } = useOnboarding()
   const navigate = useNavigate()
   const fullName = state.account.fullName.trim() || 'School admin'
+  const [changing, setChanging] = useState(false)
 
   return (
+    <>
+    <ChangePasswordDialog open={changing} onOpenChange={setChanging} />
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button
@@ -317,6 +325,23 @@ function UserMenu() {
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item
+            onSelect={() => {
+              navigate('/app')
+              startTour()
+            }}
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
+          >
+            <Compass className="size-4" aria-hidden="true" />
+            Take the tour
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => setChanging(true)}
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
+          >
+            <KeyRound className="size-4" aria-hidden="true" />
+            Change password
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
             onSelect={() => navigate('/signin')}
             className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#B42318] outline-none data-[highlighted]:bg-canvas"
           >
@@ -326,6 +351,7 @@ function UserMenu() {
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
+    </>
   )
 }
 
@@ -412,6 +438,7 @@ export function AppShell() {
         {/* Pinned to the viewport: stays put while the page content scrolls. */}
         <aside
           id="app-sidebar"
+          data-tour="nav"
           className={cn(
             'hidden min-w-0 overflow-hidden bg-brand-deep py-5 text-white lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col short:py-4 tight:py-3',
             collapsed ? 'px-3' : 'px-4',
@@ -432,6 +459,7 @@ export function AppShell() {
             ) : null}
             <form
               role="search"
+              data-tour="search"
               onSubmit={search}
               className="min-w-0 flex-1 sm:max-w-[420px]"
             >
@@ -460,7 +488,7 @@ export function AppShell() {
               </label>
             </form>
 
-            <div className="ml-auto flex shrink-0 items-center gap-3">
+            <div data-tour="account" className="ml-auto flex shrink-0 items-center gap-3">
               <span className="hidden min-h-11 items-center rounded-full border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink md:inline-flex">
                 {termLabel}
               </span>
@@ -487,6 +515,7 @@ export function AppShell() {
         </div>
 
         <MobileNav />
+        {offline ? null : <ProductTour />}
       </div>
     </ToastProvider>
   )

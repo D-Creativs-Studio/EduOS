@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Avatar,
   FilterChips,
@@ -13,35 +13,27 @@ import {
 import { RowMenu } from '@/components/app/row-menu'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { TextField } from '@/components/ui/field'
-import { SelectField } from '@/components/ui/select'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
 import { ROLE_COUNTS, STAFF, STAFF_TOTAL } from './data'
-import type { StaffGroup, StaffMember } from './data'
+import type { StaffGroup } from './data'
+import { removeStaff, useStaff } from './store'
 
 type Filter = 'all' | StaffGroup | 'invited'
 
 const STATUS = {
   active: { label: 'Active', tone: 'text-brand-btn bg-brand-btn' },
   leave: { label: 'On leave to 12 Dec', tone: 'text-[#7A5200] bg-[#7A5200]' },
-  invited: { label: 'Invite sent', tone: 'text-[#8A3A0A] bg-[#8A3A0A]' },
+  invited: { label: 'Login sent · not signed in yet', tone: 'text-[#8A3A0A] bg-[#8A3A0A]' },
 } as const
 
 export function StaffPage() {
   usePageTitle('Staff')
   const notify = useNotify()
-  const [staff, setStaff] = useState(STAFF)
+  const staff = useStaff()
+  const navigate = useNavigate()
   const [filter, setFilter] = useState<Filter>('all')
   const [resent, setResent] = useState<Set<string>>(() => new Set())
-  const [inviting, setInviting] = useState(false)
 
   const invited = staff.filter((s) => s.status === 'invited').length
   const extra = staff.length - STAFF.length
@@ -63,11 +55,13 @@ export function StaffPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Staff"
-        subtitle={`${STAFF_TOTAL + extra} staff · ${invited} ${invited === 1 ? 'invite' : 'invites'} waiting`}
+        subtitle={`${STAFF_TOTAL + extra} staff · ${invited} yet to sign in`}
         actions={
           <>
             <Button variant="secondary">Upload staff list</Button>
-            <Button onClick={() => setInviting(true)}>Invite staff</Button>
+            <Button asChild>
+              <Link to="/app/staff/register">Register staff</Link>
+            </Button>
           </>
         }
       />
@@ -78,7 +72,7 @@ export function StaffPage() {
           { n: 4, label: 'Heads of department' },
           { n: ROLE_COUNTS.teacher, label: 'Teachers' },
           { n: ROLE_COUNTS.admin, label: 'Bursary' },
-          { n: invited, label: 'Invites waiting' },
+          { n: invited, label: 'Yet to sign in' },
         ].map((r) => (
           <div
             key={r.label}
@@ -99,7 +93,7 @@ export function StaffPage() {
           { id: 'lead', label: 'Leadership and HODs', count: countFor('lead') },
           { id: 'teacher', label: 'Teachers', count: countFor('teacher') },
           { id: 'admin', label: 'Admin and bursary', count: countFor('admin') },
-          { id: 'invited', label: 'Invites waiting', count: invited },
+          { id: 'invited', label: 'Yet to sign in', count: invited },
         ]}
       />
 
@@ -108,16 +102,18 @@ export function StaffPage() {
           illustration="search"
           title={
             filter === 'invited'
-              ? 'No invites waiting'
+              ? 'Everyone has signed in'
               : 'No staff in this group'
           }
           body={
             filter === 'invited'
-              ? 'Everyone you invited has joined. Invite more staff any time.'
-              : 'Invite staff and give them this role.'
+              ? 'All registered staff have signed in and set their own password.'
+              : 'Register staff and give them this role.'
           }
           action={
-            <Button onClick={() => setInviting(true)}>Invite staff</Button>
+            <Button asChild>
+              <Link to="/app/staff/register">Register staff</Link>
+            </Button>
           }
         />
       ) : (
@@ -136,11 +132,16 @@ export function StaffPage() {
           </thead>
           <tbody>
             {shown.map((s) => (
-              <Tr key={s.name}>
+              <Tr key={s.id ?? s.name}>
                 <Td>
                   <div className="flex items-center gap-3">
                     <Avatar name={s.name} />
-                    <span className="font-semibold">{s.name}</span>
+                    <Link
+                      to={`/app/staff/${s.id}`}
+                      className="font-semibold text-ink underline-offset-4 hover:text-brand-btn hover:underline"
+                    >
+                      {s.name}
+                    </Link>
                   </div>
                 </Td>
                 <Td>
@@ -185,30 +186,27 @@ export function StaffPage() {
                         onClick={() => {
                           setResent((cur) => new Set(cur).add(s.name))
                           notify(
-                            'Invite sent again',
-                            `${s.name} · ${s.contact}`,
+                            'Login details sent again',
+                            `${s.name} · ${s.email ?? s.contact}`,
                           )
                         }}
                       >
-                        {resent.has(s.name) ? 'Sent' : 'Resend'}
+                        {resent.has(s.name) ? 'Sent' : 'Resend login'}
                       </Button>
                     ) : null}
                     <RowMenu
                       label={`More actions for ${s.name}`}
                       actions={[
-                        { label: 'View profile', onSelect: () => {} },
-                        { label: 'Change role', onSelect: () => {} },
-                        { label: 'Assign classes', onSelect: () => {} },
+                        { label: 'View profile', onSelect: () => navigate(`/app/staff/${s.id}`) },
+                        { label: 'Edit details', onSelect: () => navigate(`/app/staff/${s.id}/edit`) },
                         ...(s.status === 'invited'
                           ? [
                               {
-                                label: 'Cancel invite',
+                                label: 'Remove and cancel login',
                                 danger: true,
                                 onSelect: () => {
-                                  setStaff((cur) =>
-                                    cur.filter((x) => x.name !== s.name),
-                                  )
-                                  notify('Invite cancelled', s.name)
+                                  removeStaff(s.id ?? s.name)
+                                  notify('Removed', `${s.name} can no longer sign in.`)
                                 },
                               },
                             ]
@@ -223,108 +221,6 @@ export function StaffPage() {
         </TableCard>
       )}
 
-      <InviteDialog
-        open={inviting}
-        onOpenChange={setInviting}
-        onInvite={(member) => {
-          setStaff((cur) => [...cur, member])
-          notify(
-            'Invite sent',
-            `${member.name} will get a link at ${member.contact}.`,
-          )
-        }}
-      />
     </div>
-  )
-}
-
-const ROLES: { value: string; label: string; group: StaffGroup }[] = [
-  { value: 'Teacher', label: 'Teacher', group: 'teacher' },
-  { value: 'HOD', label: 'Head of department', group: 'lead' },
-  { value: 'Bursar', label: 'Bursar', group: 'admin' },
-  { value: 'Principal', label: 'Principal', group: 'lead' },
-]
-
-function InviteDialog({
-  open,
-  onOpenChange,
-  onInvite,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onInvite: (member: StaffMember) => void
-}) {
-  const [name, setName] = useState('')
-  const [contact, setContact] = useState('')
-  const [role, setRole] = useState('Teacher')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next: Record<string, string> = {}
-    if (!name.trim()) next.name = 'Enter their name.'
-    if (!/@|\d{7,}/.test(contact.replace(/\s/g, ''))) {
-      next.contact = 'Enter an email address or phone number.'
-    }
-    setErrors(next)
-    if (Object.keys(next).length) return
-    const r = ROLES.find((x) => x.value === role)!
-    onInvite({
-      name: name.trim(),
-      role: r.value,
-      classes: 'Not assigned yet',
-      contact: contact.trim(),
-      status: 'invited',
-      group: r.group,
-    })
-    setName('')
-    setContact('')
-    onOpenChange(false)
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2">
-        <form onSubmit={submit} noValidate className="space-y-5">
-          <div>
-            <DialogTitle className="font-display text-2xl">
-              Invite staff
-            </DialogTitle>
-            <DialogDescription className="mt-1 text-sm text-muted">
-              They’ll get a link to set a password and join Grace Academy on
-              EduOS.
-            </DialogDescription>
-          </div>
-          <TextField
-            label="Full name"
-            placeholder="e.g. Mrs. Okonkwo"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            error={errors.name}
-          />
-          <TextField
-            label="Email or phone"
-            placeholder="name@school.ng or 0803…"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-            error={errors.contact}
-          />
-          <SelectField
-            label="Role"
-            value={role}
-            onValueChange={setRole}
-            options={ROLES}
-          />
-          <div className="flex justify-end gap-2">
-            <DialogClose asChild>
-              <Button type="button" variant="secondary">
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button type="submit">Send invite</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
   )
 }

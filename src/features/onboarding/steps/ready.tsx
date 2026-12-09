@@ -4,6 +4,7 @@ import { SchoolMark } from '@/components/brand/school-mark'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { STARTER_WORKFLOWS } from '@/lib/workflows'
+import { offerTour } from '@/features/tour/store'
 import { useOnboarding } from '../state'
 
 const nextSteps = [
@@ -36,6 +37,7 @@ export function ReadyStep() {
 
   function enterDashboard() {
     complete()
+    offerTour()
     navigate('/app')
   }
 

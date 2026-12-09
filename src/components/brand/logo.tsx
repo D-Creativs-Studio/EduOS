@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { EduosMark } from './eduos-mark'
 
 interface LogoProps {
   tone?: 'dark' | 'light'
@@ -13,15 +14,12 @@ export function Logo({ tone = 'dark', compact = false, className }: LogoProps) {
       <span
         className={cn(
           'grid size-9 place-items-center rounded-[11px]',
-          tone === 'light' ? 'bg-white text-[#0c5b3c]' : 'bg-primary text-white',
+          // The EduOS green mark on a white tile, as on the loading screen.
+          tone === 'light' ? 'bg-white text-[#0c5b3c]' : 'bg-white text-[#0c5b3c] ring-1 ring-line',
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24" className="size-5" fill="none">
-          <rect x="5" y="14" width="3" height="6" rx="1.5" fill="currentColor" opacity="0.55" />
-          <rect x="10.5" y="10" width="3" height="10" rx="1.5" fill="currentColor" opacity="0.8" />
-          <rect x="16" y="5" width="3" height="15" rx="1.5" fill="currentColor" />
-        </svg>
+        <EduosMark className="size-[30px]" />
       </span>
       <span
         className={cn(

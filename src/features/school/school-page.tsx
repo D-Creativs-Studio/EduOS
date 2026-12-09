@@ -174,7 +174,7 @@ export function SchoolPage() {
             </span>
           </div>
         </div>
-        <div className="border-t border-line-soft px-1 sm:px-5">
+        <div data-tour="school-tabs" className="border-t border-line-soft px-1 sm:px-5">
           <UnderlineTabs
             value={tab}
             onChange={setTab}

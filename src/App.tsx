@@ -56,6 +56,16 @@ const ReportCardTemplatePage = lazy(() =>
     default: m.ReportCardTemplatePage,
   })),
 )
+const StaffProfilePage = lazy(() =>
+  import('@/features/staff/profile-page').then((m) => ({
+    default: m.StaffProfilePage,
+  })),
+)
+const StaffRegisterPage = lazy(() =>
+  import('@/features/staff/register-page').then((m) => ({
+    default: m.StaffRegisterPage,
+  })),
+)
 const ResultsPage = lazy(() =>
   import('@/features/results/results-page').then((m) => ({
     default: m.ResultsPage,
@@ -127,6 +137,9 @@ function App() {
               <Route path="students" element={<StudentsPage />} />
               <Route path="students/:id" element={<StudentTimelinePage />} />
               <Route path="staff" element={<StaffPage />} />
+              <Route path="staff/register" element={<StaffRegisterPage key="new" />} />
+              <Route path="staff/:id" element={<StaffProfilePage />} />
+              <Route path="staff/:id/edit" element={<StaffRegisterPage key="edit" />} />
               <Route path="classes" element={<ClassesPage />} />
               <Route path="attendance" element={<AttendancePage />} />
               <Route path="attendance/take" element={<TakeRegisterPage />} />

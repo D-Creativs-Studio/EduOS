@@ -13,7 +13,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { passwordProblem } from '@/lib/password'
 import { PasswordField, TextField } from '@/components/ui/field'
+import type { StaffMember } from '@/features/staff/data'
+import { findByEmail, updateStaff } from '@/features/staff/store'
 import { usePageTitle } from '@/lib/use-page-title'
 
 export function SignInPage() {
@@ -27,6 +30,8 @@ export function SignInPage() {
   const [resetOpen, setResetOpen] = useState(false)
   const [resetEmail, setResetEmail] = useState('')
   const [resetSent, setResetSent] = useState(false)
+  /** Staff signing in for the first time with the emailed password. */
+  const [firstLogin, setFirstLogin] = useState<StaffMember | null>(null)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -45,6 +50,21 @@ export function SignInPage() {
       return
     }
 
+    // Registered staff who haven't signed in yet must use the emailed
+    // one-time password, then choose their own.
+    const member = findByEmail(email)
+    if (member?.tempPassword) {
+      if (password !== member.tempPassword) {
+        setErrors({ password: 'That isn’t the one-time password we emailed you. Check the email from EduOS.' })
+        return
+      }
+      setFirstLogin(member)
+      return
+    }
+
+    if (member?.id) {
+      updateStaff(member.id, { details: { ...member.details, lastSignIn: new Date().toISOString() } })
+    }
     navigate('/app')
   }
 
@@ -70,15 +90,35 @@ export function SignInPage() {
         <div className="flex flex-1 items-start justify-center px-5 pb-16 pt-6 sm:px-8 sm:pt-12 lg:items-center lg:pt-0">
           <div className="w-full max-w-[420px]">
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
-              Welcome back
+              {firstLogin ? 'First sign-in' : 'Welcome back'}
             </p>
             <h1 className="mt-3 font-display text-[1.9rem] leading-tight sm:text-[2.35rem]">
-              Sign in to EduOS
+              {firstLogin ? 'Choose your password' : 'Sign in to EduOS'}
             </h1>
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-              Pick up where your school left off.
+              {firstLogin ? 'You’ll use it every time you sign in from now on.' : 'Pick up where your school left off.'}
             </p>
 
+            {firstLogin ? (
+              <FirstPassword
+                member={firstLogin}
+                oldPassword={password}
+                onDone={() => {
+                  const now = new Date().toISOString()
+                  updateStaff(firstLogin.id ?? firstLogin.name, {
+                    status: firstLogin.status === 'invited' ? 'active' : firstLogin.status,
+                    tempPassword: undefined,
+                    details: {
+                      ...firstLogin.details,
+                      firstSignIn: firstLogin.details?.firstSignIn || now,
+                      lastSignIn: now,
+                      passwordSet: now,
+                    },
+                  })
+                  navigate('/app')
+                }}
+              />
+            ) : (
             <form onSubmit={submit} noValidate className="mt-8 space-y-5">
               <TextField
                 label="Email"
@@ -187,6 +227,7 @@ export function SignInPage() {
                 Preview build — any valid email and password will sign you in.
               </p>
             </form>
+            )}
 
             <p className="mt-8 text-sm text-muted">
               New to EduOS?{' '}
@@ -224,5 +265,59 @@ export function SignInPage() {
         </p>
       </aside>
     </div>
+  )
+}
+
+function FirstPassword({
+  member,
+  oldPassword,
+  onDone,
+}: {
+  member: StaffMember
+  oldPassword: string
+  onDone: () => void
+}) {
+  const [next, setNext] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const first = String(member.details?.firstName ?? member.name)
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const err: Record<string, string> = {}
+    const p = passwordProblem(next, oldPassword)
+    if (p) err.next = p
+    if (confirm !== next) err.confirm = 'The two passwords don’t match.'
+    setErrors(err)
+    if (!Object.keys(err).length) onDone()
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+      <div className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-ink-soft">
+        Welcome, <span className="font-semibold text-ink">{first}</span>. The password we emailed only works once.
+        Choose your own to finish signing in.
+      </div>
+      <PasswordField
+        label="New password"
+        autoComplete="new-password"
+        hint="At least 8 characters, with letters and numbers."
+        value={next}
+        onChange={(e) => setNext(e.target.value)}
+        error={errors.next}
+        autoFocus
+      />
+      <PasswordField
+        label="Type it again"
+        autoComplete="new-password"
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+        error={errors.confirm}
+      />
+      <Button type="submit" size="lg" className="w-full">
+        Save password and continue
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Button>
+    </form>
   )
 }

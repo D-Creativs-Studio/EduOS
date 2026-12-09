@@ -67,6 +67,7 @@ export function DashboardPage() {
         }
       />
 
+      <div data-tour="overview-stats">
       <StatGrid>
         {KPIS.map((k) => (
           <StatTile
@@ -78,6 +79,7 @@ export function DashboardPage() {
           />
         ))}
       </StatGrid>
+      </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
         <Card className="gap-4">

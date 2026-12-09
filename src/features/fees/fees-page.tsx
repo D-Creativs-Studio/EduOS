@@ -167,7 +167,7 @@ export function FeesPage() {
               {TERM_LABEL} · due date was {DUE_DATE_LABEL}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div data-tour="page-actions" className="flex flex-wrap gap-2.5">
             <Button variant="secondary" onClick={() => setItemsOpen(true)}>
               Fee items
             </Button>

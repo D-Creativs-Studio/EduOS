@@ -73,7 +73,7 @@ export function MobileNav() {
         className="fixed inset-x-3 z-40 mx-auto max-w-[520px] lg:hidden"
         style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
       >
-        <div className="flex items-center gap-1 rounded-full bg-brand-deep p-1.5 shadow-[0_10px_30px_rgba(13,40,30,0.28)]">
+        <div data-tour="nav" className="flex items-center gap-1 rounded-full bg-brand-deep p-1.5 shadow-[0_10px_30px_rgba(13,40,30,0.28)]">
           {primaryItems.map((item) => (
             <BarLink key={item.to} item={item} />
           ))}

@@ -6,6 +6,7 @@ import { useNotify } from '@/components/app/toast'
 import { VERIFICATION_PATH } from '@/components/app/verification-lock'
 import { findNavItem, shellTitle } from '@/lib/nav'
 import { lockPageScroll } from '@/lib/scroll-lock'
+import { cleanInput, looksLikeAttack } from '@/lib/safe-input'
 import { readScreen } from './screen'
 import { useRoster } from '@/features/classes/roster'
 import { useOnboarding } from '@/features/onboarding/state'
@@ -326,6 +327,9 @@ const ATTACH_BUTTONS: { picker: Picker; title: string; icon: typeof ImageIcon; t
  * asks in plain English; the assistant answers from the school's data and
  * makes changes after they confirm.
  */
+/** Longest message EduOS AI accepts (the server allows the same). */
+const MAX_MESSAGE = 1_000
+
 /** Below desktop width (64rem) the assistant opens full screen. */
 const FULL_SCREEN_QUERY = '(max-width: 63.999rem)'
 function useFullScreenPanel() {
@@ -427,9 +431,22 @@ export function Assistant() {
   }
 
   function ask(text: string) {
-    const q = text.trim()
+    const q = cleanInput(text, MAX_MESSAGE).trim()
     const sent = text === draft ? files : []
     if ((!q && !sent.length) || thinking) return
+    if (looksLikeAttack(q)) {
+      // Plainly an attack (SQL or script injection and the like): answer
+      // here and send nothing to the server.
+      push({ role: 'user', text: q })
+      push({
+        role: 'assistant',
+        reply: {
+          text: 'I can’t send that. It looks like code meant to attack a system (for example SQL or script injection), so I’ve left it out. Ask me in plain words and I’ll help.',
+        },
+      })
+      setDraft('')
+      return
+    }
     push({ role: 'user', text: q || undefined, attachments: sent.length ? sent : undefined })
     setDraft('')
     if (sent.length) setFiles([])
@@ -712,6 +729,7 @@ export function Assistant() {
                 onKeyDown={onKeyDown}
                 onPaste={onPaste}
                 aria-label="Message EduOS AI"
+                maxLength={MAX_MESSAGE}
                 placeholder={dragging ? 'Drop to attach' : 'Ask or tell EduOS what to do…'}
                 className="hover-scroll block max-h-[8.75rem] min-h-7 w-full resize-none overflow-y-hidden bg-transparent px-2.5 pb-1 pt-1.5 text-[0.9375rem] leading-6 text-ink outline-none placeholder:text-muted"
               />

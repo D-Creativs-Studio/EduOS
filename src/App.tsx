@@ -9,6 +9,7 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { PhoneNotice } from '@/components/app/device-gate'
+import { RouteError } from '@/components/app/route-error'
 import { useIsPhone } from '@/lib/use-is-phone'
 import { EduosLoader } from '@/components/brand/eduos-loader'
 import { SPLASH_MS } from '@/lib/loading'
@@ -137,7 +138,7 @@ function RootLayout() {
 
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<RootLayout />}>
+    <Route element={<RootLayout />} errorElement={<RouteError />}>
       <Route path="/" element={<LandingPage />} />
 
       <Route path="/onboarding/new" element={<StartSetup />} />

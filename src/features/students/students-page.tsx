@@ -21,6 +21,7 @@ import { SelectField } from '@/components/ui/select'
 import { useRoster } from '@/features/classes/roster'
 import { usePageTitle } from '@/lib/use-page-title'
 import { CLASSES } from '@/features/classes/data'
+import { cleanInput, looksLikeAttack } from '@/lib/safe-input'
 import { STUDENTS, STUDENT_TOTALS } from './data'
 import type { FeeStatus, Student } from './data'
 
@@ -58,7 +59,9 @@ export function StudentsPage() {
   const navigate = useNavigate()
   const notify = useNotify()
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
+  // The search can arrive in the link (?q=…): clean it the same way as typing.
+  const rawQuery = cleanInput(params.get('q') ?? '', 100)
+  const query = looksLikeAttack(rawQuery) ? '' : rawQuery
   const [filter, setFilter] = useState<Filter>('all')
   const [cls, setCls] = useState('all')
   const [sort, setSort] = useState<Sort>('name')

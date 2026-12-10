@@ -21,7 +21,8 @@ import { Logo } from '@/components/brand/logo'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { SchoolMark } from '@/components/brand/school-mark'
 import { ChangePasswordDialog } from '@/components/app/change-password-dialog'
-import { CountBadge, initialsOf } from '@/components/app/kit'
+import { CountBadge, SearchField, initialsOf } from '@/components/app/kit'
+import { cleanInput, looksLikeAttack } from '@/lib/safe-input'
 import { OfflineState, useOffline } from '@/components/app/offline-state'
 import { ToastProvider } from '@/components/app/toast'
 import { useOnboarding } from '@/features/onboarding/state'
@@ -466,7 +467,8 @@ export function AppShell() {
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const q = query.trim()
+    const q = cleanInput(query, 100).trim()
+    if (looksLikeAttack(q)) return
     navigate(q ? `/app/students?q=${encodeURIComponent(q)}` : '/app/students')
   }
 
@@ -518,29 +520,12 @@ export function AppShell() {
               onSubmit={search}
               className="min-w-0 flex-1 sm:max-w-[26.25rem]"
             >
-              <label className="flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="M20 20l-4-4" />
-                </svg>
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  aria-label="Search students, staff, receipts"
-                  placeholder="Search students, staff…"
-                  className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
-                />
-              </label>
+              <SearchField
+                label="Search students, staff, receipts"
+                placeholder="Search students, staff…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
             </form>
 
             <div data-tour="account" className="ml-auto flex shrink-0 items-center gap-3">

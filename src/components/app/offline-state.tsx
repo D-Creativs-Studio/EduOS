@@ -1,7 +1,8 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { EmptyState } from '@/components/app/kit'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
+import { checkConnection } from '@/lib/connection'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('online', onChange)
@@ -24,6 +25,7 @@ export function useOffline() {
 /** Shown in place of the page while offline (design: "You're offline"). */
 export function OfflineState() {
   const notify = useNotify()
+  const [checking, setChecking] = useState(false)
   return (
     <EmptyState
       illustration="offline"
@@ -31,13 +33,17 @@ export function OfflineState() {
       body="We’ll keep what you entered and save it once you’re back online."
       action={
         <Button
-          onClick={() => {
-            // Back online: re-check so the page comes back as it was.
-            if (navigator.onLine) window.dispatchEvent(new Event('online'))
+          disabled={checking}
+          onClick={async () => {
+            // Check EduOS can really be reached, not just that Wi-Fi is on.
+            setChecking(true)
+            const ok = await checkConnection()
+            setChecking(false)
+            if (ok) window.dispatchEvent(new Event('online'))
             else notify('Still offline', 'Check your data or Wi-Fi, then try again.')
           }}
         >
-          Try again
+          {checking ? 'Checking…' : 'Try again'}
         </Button>
       }
     />

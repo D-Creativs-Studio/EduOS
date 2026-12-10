@@ -1,7 +1,7 @@
-import { ArrowLeft, Search, UserPlus } from 'lucide-react'
+import { ArrowLeft, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Avatar, EmptyState, PageHeader } from '@/components/app/kit'
+import { Avatar, EmptyState, PageHeader, SearchField } from '@/components/app/kit'
 import { RowMenu } from '@/components/app/row-menu'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
@@ -100,17 +100,12 @@ export function ClassRegisterPage() {
       ) : (
         <section aria-label={`Students in ${cls}`} className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="border-b border-line-soft p-3">
-            <label className="flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
-              <Search className="size-4 shrink-0" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label={`Search ${cls}`}
-                placeholder={`Search ${members.length} students or parents`}
-                className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
-              />
-            </label>
+            <SearchField
+              label={`Search ${cls}`}
+              placeholder={`Search ${members.length} students or parents`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
           {shown.length === 0 ? (
             <p className="px-5 py-8 text-center text-[0.9375rem] text-muted">No one in {cls} matches “{query}”.</p>
@@ -234,17 +229,12 @@ function AssignDialog({
           </DialogDescription>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
-          <label className="flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
-            <Search className="size-4 shrink-0" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search students"
-              placeholder="Search by name or parent"
-              className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
-            />
-          </label>
+          <SearchField
+            label="Search students"
+            placeholder="Search by name or parent"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <SelectField
             label="Show"
             className="[&>label]:sr-only"

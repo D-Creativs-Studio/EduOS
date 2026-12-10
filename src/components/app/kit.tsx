@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { shellTitle } from '@/lib/nav'
+import { BLOCKED_SEARCH, cleanInput, looksLikeAttack } from '@/lib/safe-input'
 import { cn } from '@/lib/utils'
 import { EmptyIllustration } from './empty-illustrations'
 import type { EmptyKind } from './empty-illustrations'
@@ -510,15 +511,22 @@ export function Avatar({
 
 /* ---------- Search ---------- */
 
+/** Longest search anyone needs; longer input is cut. */
+const SEARCH_MAX = 100
+
 export function SearchField({
   label,
   className,
+  onChange,
+  maxLength = SEARCH_MAX,
   ...props
 }: ComponentProps<'input'> & { label: string }) {
+  const [blocked, setBlocked] = useState(false)
   return (
     <label
       className={cn(
-        'flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15',
+        'relative flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15',
+        blocked && 'border-danger focus-within:border-danger focus-within:ring-danger/15',
         className,
       )}
     >
@@ -536,11 +544,30 @@ export function SearchField({
         <path d="M20 20l-4-4" />
       </svg>
       <input
+        type="search"
         aria-label={label}
         placeholder={label}
+        maxLength={maxLength}
+        aria-invalid={blocked || undefined}
         className="min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink outline-none placeholder:text-muted"
         {...props}
+        onChange={(event) => {
+          // Strip invisible characters; clear anything that is plainly an attack.
+          const clean = cleanInput(event.target.value, maxLength)
+          const attack = looksLikeAttack(clean)
+          setBlocked(attack)
+          event.target.value = attack ? '' : clean
+          onChange?.(event)
+        }}
       />
+      {blocked ? (
+        <span
+          role="alert"
+          className="absolute left-0 top-full z-10 mt-1 rounded-lg bg-danger px-2.5 py-1 text-xs font-semibold text-white shadow-panel"
+        >
+          {BLOCKED_SEARCH}
+        </span>
+      ) : null}
     </label>
   )
 }

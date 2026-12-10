@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+# The signed-in app and setup flow are private to each school.
+Disallow: /app
+Disallow: /onboarding
+Disallow: /signin
+
+Sitemap: https://eduos-self.vercel.app/sitemap.xml

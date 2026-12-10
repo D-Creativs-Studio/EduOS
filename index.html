@@ -1,23 +1,84 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-NG">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>EduOS — the operating system for Nigerian schools</title>
     <meta
       name="description"
       content="EduOS is the no-code operating system for Nigerian private schools: students, staff, fees, results and parent messages in one place, with workflows that run themselves."
     />
+    <link rel="canonical" href="https://eduos-self.vercel.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#08271c" />
+
+    <!-- Icons and install -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Link previews: WhatsApp, Telegram, Instagram, Facebook, LinkedIn (Open Graph).
+         The image must be an absolute URL, PNG or JPG, under 600 KB for WhatsApp. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EduOS" />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:url" content="https://eduos-self.vercel.app/" />
     <meta property="og:title" content="EduOS — the operating system for Nigerian schools" />
     <meta
       property="og:description"
       content="Fees, results, attendance and parent messages in one place, with no-code workflows that run themselves."
     />
-    <meta name="twitter:card" content="summary" />
-    <title>EduOS — the operating system for Nigerian schools</title>
+    <meta property="og:image" content="https://eduos-self.vercel.app/og-image.png" />
+    <meta property="og:image:secure_url" content="https://eduos-self.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EduOS — the operating system for Nigerian schools" />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EduOS — the operating system for Nigerian schools" />
+    <meta
+      name="twitter:description"
+      content="Fees, results, attendance and parent messages in one place, with no-code workflows that run themselves."
+    />
+    <meta name="twitter:image" content="https://eduos-self.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="EduOS — the operating system for Nigerian schools" />
+
+    <!-- Search: what EduOS is, for Google's rich results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://eduos-self.vercel.app/#org",
+            "name": "EduOS",
+            "url": "https://eduos-self.vercel.app/",
+            "logo": "https://eduos-self.vercel.app/icon-512.png",
+            "areaServed": "NG"
+          },
+          {
+            "@type": "WebSite",
+            "name": "EduOS",
+            "url": "https://eduos-self.vercel.app/",
+            "inLanguage": "en-NG",
+            "publisher": { "@id": "https://eduos-self.vercel.app/#org" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "EduOS",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web, Android, iOS",
+            "url": "https://eduos-self.vercel.app/",
+            "image": "https://eduos-self.vercel.app/og-image.png",
+            "description": "The no-code operating system for Nigerian private schools: students, staff, fees, results and parent messages in one place, with workflows that run themselves.",
+            "publisher": { "@id": "https://eduos-self.vercel.app/#org" }
+          }
+        ]
+      }
+    </script>
     <!-- Apply the saved theme before anything paints (see src/lib/theme.ts). -->
     <script>
       try {

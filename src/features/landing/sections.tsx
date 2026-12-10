@@ -127,18 +127,18 @@ export function HowItWorks() {
           lead="No installation, no training week, no IT person. Set up from your phone in about ten minutes."
         />
 
-        <ol className="relative mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="relative mt-16 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-5 lg:grid-cols-4">
           <span
             aria-hidden="true"
             className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-line-strong to-transparent lg:block"
           />
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 110} className="relative">
-              <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-line bg-canvas font-display text-xl text-brand-btn shadow-card">
+              <span className="relative z-10 grid size-11 place-items-center rounded-xl border border-line bg-canvas font-display text-lg text-brand-btn shadow-card sm:size-14 sm:rounded-2xl sm:text-xl">
                 {s.n}
               </span>
-              <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.body}</p>
+              <h3 className="mt-3.5 text-[0.9375rem] font-semibold leading-snug tracking-tight text-ink sm:mt-5 sm:text-lg">{s.title}</h3>
+              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft sm:mt-2 sm:text-sm">{s.body}</p>
             </Reveal>
           ))}
         </ol>

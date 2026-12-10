@@ -167,25 +167,48 @@ function Column({
   title,
   body,
   hint,
+  half = false,
 }: {
   art: ReactNode
   title: string
   body: string
   hint?: string
+  /** Phones: one of the two side-by-side tiles (the third spans both). */
+  half?: boolean
 }) {
   return (
-    <div className="flex flex-col bg-surface">
-      <div className="lp-dots relative flex h-[19rem] items-center justify-center border-b border-line bg-canvas px-6">
-        {art}
+    <div className={cn('flex flex-col bg-surface', !half && 'col-span-2 md:col-span-1')}>
+      <div
+        className={cn(
+          'lp-dots relative flex items-center justify-center border-b border-line bg-canvas md:h-[19rem] md:px-6',
+          half ? 'h-[13.5rem] px-3 sm:h-[17rem] sm:px-5' : 'h-[15rem] px-6 sm:h-[17rem]',
+        )}
+      >
+        {/* Half-width tiles on phones are ~170px: draw the art smaller there. */}
+        <div className={cn('flex w-full justify-center', half && 'max-sm:[zoom:0.72]')}>{art}</div>
         {hint ? (
           <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.6875rem] text-muted">
             {hint}
           </span>
         ) : null}
       </div>
-      <div className="p-6 sm:p-7">
-        <h3 className="text-lg font-semibold tracking-tight text-ink">{title}</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{body}</p>
+      <div className={cn(half ? 'p-4 sm:p-6 md:p-7' : 'p-6 sm:p-7')}>
+        <h3
+          className={cn(
+            'font-semibold tracking-tight text-ink',
+            half ? 'text-[0.9375rem] leading-snug sm:text-lg' : 'text-lg',
+          )}
+        >
+          {title}
+        </h3>
+        <p
+          className={cn(
+            'mt-1.5 leading-relaxed text-ink-soft',
+            half ? 'text-[0.8125rem] sm:text-sm' : 'text-sm',
+          )}
+        >
+          {body}
+        </p>
       </div>
     </div>
   )
@@ -206,14 +229,16 @@ export function Trust() {
         </Reveal>
 
         <Reveal delay={80} className="mt-12">
-          <div className="grid gap-px overflow-hidden rounded-[2rem] border border-line bg-line shadow-card md:grid-cols-3">
+          <div className="grid gap-px overflow-hidden rounded-[2rem] border border-line bg-line shadow-card grid-cols-2 md:grid-cols-3">
             <Column
+              half
               art={<PhoneArt />}
               hint="Tap a name"
               title="Made for phones first"
               body="Every screen works on a small Android phone, so registers and scores are done in class, not at the office laptop."
             />
             <Column
+              half
               art={<BrandArt />}
               title="In your school’s colours"
               body="Your logo, colour and motto on the dashboard, report cards and every message parents receive."

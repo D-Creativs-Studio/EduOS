@@ -29,7 +29,7 @@ export function RailStepper({ current, done, reachable }: StepperProps) {
                 <span
                   className={cn(
                     'relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[0.6875rem] font-semibold tabular-nums transition-colors',
-                    isCurrent && 'bg-white text-[#08271c] shadow-[0_0_0_4px_rgb(255_255_255/0.12)]',
+                    isCurrent && 'bg-white text-[#08271c] shadow-[0_0_0_0.25rem_rgb(255_255_255/0.12)]',
                     isDone && 'bg-[#7fbf9a] text-[#08271c]',
                     !isCurrent && !isDone && 'border border-white/20 text-white/50',
                   )}

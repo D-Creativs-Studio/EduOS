@@ -76,7 +76,7 @@ export function StaffPage() {
         ].map((r) => (
           <div
             key={r.label}
-            className="rounded-2xl border border-line bg-surface px-[18px] py-4"
+            className="rounded-2xl border border-line bg-surface px-[1.125rem] py-4"
           >
             <p className="font-display text-[1.75rem] tabular-nums">{r.n}</p>
             <p className="text-sm text-ink-soft">{r.label}</p>

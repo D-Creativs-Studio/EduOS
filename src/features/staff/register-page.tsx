@@ -14,7 +14,7 @@ import { NIGERIAN_STATES } from '@/lib/nigeria'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
 import type { StaffGroup, StaffMember } from './data'
-import { addStaff, findByEmail, getMember, makeTempPassword, nextStaffId, updateStaff } from './store'
+import { addStaff, claimStaffId, findByEmail, getMember, makeTempPassword, peekStaffId, updateStaff } from './store'
 
 /* ---------- Options ---------- */
 
@@ -58,7 +58,7 @@ const INITIAL: F = {
 const SECTIONS = [
   { id: 'personal', label: 'Personal details', fields: ['title', 'firstName', 'surname', 'gender', 'dob', 'stateOfOrigin'] },
   { id: 'contact', label: 'Contact', fields: ['email', 'phone', 'address', 'altPhone'] },
-  { id: 'employment', label: 'Role and classes', fields: ['staffId', 'role', 'employment', 'startDate', 'subjects'] },
+  { id: 'employment', label: 'Role and classes', fields: ['role', 'employment', 'startDate', 'subjects'] },
   { id: 'qualifications', label: 'Qualifications', fields: ['qualification', 'course', 'institution', 'gradYear'] },
   { id: 'kin', label: 'Next of kin', fields: ['nokName', 'nokRelationship', 'nokPhone'] },
   { id: 'bank', label: 'Salary account', fields: ['accountNumber'] },
@@ -69,7 +69,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^(\+?234|0)[789][01]\d{8}$/
 
 /** New registrations need everything; edits to an existing record only the basics. */
-const CORE = new Set(['firstName', 'surname', 'staffId'])
+const CORE = new Set(['firstName', 'surname'])
 
 function validate(f: F, subjects: string[], password: string | null, selfId?: string): Record<string, string> {
   const e: Record<string, string> = {}
@@ -92,7 +92,6 @@ function validate(f: F, subjects: string[], password: string | null, selfId?: st
   if (!PHONE.test(f.phone.replace(/[\s-]/g, ''))) e.phone = 'Enter a Nigerian number, e.g. 0803 555 0100.'
   if (f.altPhone.trim() && !PHONE.test(f.altPhone.replace(/[\s-]/g, ''))) e.altPhone = 'Check this number.'
   need('address', 'Enter their home address.')
-  need('staffId', 'Enter a staff ID.')
   need('employment', 'Choose one.')
   need('startDate', 'Enter the date they started.')
   if (!editing && ROLES.find((r) => r.value === f.role)?.teaches && subjects.length === 0) e.subjects = 'Pick at least one subject they teach.'
@@ -145,9 +144,8 @@ export function StaffRegisterPage() {
   const navigate = useNavigate()
   const { state } = useOnboarding()
   const school = state.account.schoolName || 'Your school'
-  const prefix = school.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'SCH'
 
-  const [f, setF] = useState<F>(() => (existing ? formFrom(existing) : { ...INITIAL, staffId: nextStaffId(prefix) }))
+  const [f, setF] = useState<F>(() => (existing ? formFrom(existing) : INITIAL))
   const [subjects, setSubjects] = useState<string[]>(() =>
     Array.isArray(existing?.details?.subjects) ? (existing.details.subjects as string[]) : [],
   )
@@ -192,7 +190,6 @@ export function StaffRegisterPage() {
           : role.value === 'Bursar' ? 'Fees and receipts' : 'Whole school',
         contact: email,
         email,
-        staffId: f.staffId.trim(),
         group: role.group,
         details: { ...existing.details, ...f, subjects, photo: photo ?? '', updatedAt: new Date().toISOString() },
       })
@@ -200,6 +197,7 @@ export function StaffRegisterPage() {
       navigate(`/app/staff/${existing.id}`)
       return
     }
+    const staffId = claimStaffId()
     const member: StaffMember = {
       id: `stf-${Date.now()}`,
       name: `${f.title} ${f.firstName} ${f.surname}`.trim(),
@@ -209,12 +207,13 @@ export function StaffRegisterPage() {
         : role.value === 'Bursar' ? 'Fees and receipts' : 'Whole school',
       contact: f.email.trim(),
       email: f.email.trim(),
-      staffId: f.staffId.trim(),
+      staffId,
       status: 'invited',
       group: role.group,
       tempPassword: password,
       details: {
         ...f,
+        staffId,
         subjects,
         photo: photo ?? '',
         registeredAt: new Date().toISOString(),
@@ -243,7 +242,7 @@ export function StaffRegisterPage() {
           notify('Login details sent', done.email)
         }}
         onAnother={() => {
-          setF({ ...INITIAL, staffId: nextStaffId(prefix) })
+          setF(INITIAL)
           setSubjects([])
           setPhoto(null)
           setPassword(makeTempPassword())
@@ -274,12 +273,12 @@ export function StaffRegisterPage() {
         title={existing ? 'Edit staff record' : 'Register staff'}
       />
 
-      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-5 phone:gap-4">
           <Section id="personal" n={1} title="Personal details">
             <div className="flex flex-wrap items-start gap-5 phone:gap-4">
               <PhotoPicker photo={photo} onChange={setPhoto} name={`${f.firstName} ${f.surname}`} />
-              <div className="grid min-w-0 flex-[1_1_320px] gap-4 sm:grid-cols-[120px_minmax(0,1fr)]">
+              <div className="grid min-w-0 flex-[1_1_20rem] gap-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
                 <SelectField label="Title" placeholder="Title" value={f.title} onValueChange={set('title')} options={TITLES} error={errors.title} />
                 <TextField label="First name" autoComplete="off" {...input('firstName')} />
                 <TextField label="Middle name" optional className="sm:col-span-2" {...input('middleName')} />
@@ -307,7 +306,14 @@ export function StaffRegisterPage() {
 
           <Section id="employment" n={3} title="Role and classes">
             <Grid>
-              <TextField label="Staff ID" hint="Made for you. Change it if you use your own numbers." {...input('staffId')} />
+              <TextField
+                label="Staff ID"
+                value={existing?.staffId ?? peekStaffId()}
+                readOnly
+                aria-readonly="true"
+                className="[&_input]:bg-head [&_input]:font-mono [&_input]:text-ink-soft"
+                hint="Assigned by EduOS. It starts with your school's code, so no two schools share one."
+              />
               <SelectField label="Role" value={f.role} onValueChange={set('role')} options={ROLES} hint={accessNote(f.role)} />
               {role.teaches ? (
                 <SelectField label="Department" placeholder="Optional" value={f.department} onValueChange={set('department')} options={DEPARTMENTS} />
@@ -445,7 +451,7 @@ export function StaffRegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value.replace(/\s/g, ''))}
                   aria-invalid={errors.password ? true : undefined}
-                  className="h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-3 font-mono text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-danger"
+                  className="h-11 min-w-0 flex-1 rounded-[0.625rem] border border-line-strong bg-surface px-3 font-mono text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-danger"
                 />
                 <IconButton label="Make a new password" onClick={() => setPassword(makeTempPassword())}>
                   <RefreshCw className="size-4" aria-hidden="true" />
@@ -532,14 +538,15 @@ function Registered({
   onList: () => void
 }) {
   const first = String(member.details?.firstName ?? member.name)
+  const schoolId = useOnboarding().state.schoolId
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 phone:gap-4">
+    <div className="mx-auto flex w-full max-w-[47.5rem] flex-col gap-5 phone:gap-4">
       <Card className="items-center gap-3 py-8 phone:py-5 text-center">
         <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand-btn">
           <Check className="size-7" strokeWidth={3} aria-hidden="true" />
         </span>
         <h1 className="font-display text-[1.9rem] leading-tight text-ink">{member.name} is registered</h1>
-        <p className="max-w-[460px] text-[0.9375rem] text-ink-soft">
+        <p className="max-w-[28.75rem] text-[0.9375rem] text-ink-soft">
           {sent ? (
             <>
               We emailed their login details to <strong className="text-ink">{member.email}</strong>. They’ll choose their own
@@ -589,7 +596,11 @@ function Registered({
             <p>
               {school} has set up your EduOS account. Use these details to sign in on your phone or computer:
             </p>
-            <dl className="grid gap-1 rounded-xl bg-head px-4 py-3 text-sm sm:grid-cols-[150px_minmax(0,1fr)]">
+            <dl className="grid gap-1 rounded-xl bg-head px-4 py-3 text-sm sm:grid-cols-[9.375rem_minmax(0,1fr)]">
+              <dt className="text-muted">School ID</dt>
+              <dd className="font-mono font-semibold">{schoolId}</dd>
+              <dt className="text-muted">Staff ID</dt>
+              <dd className="font-mono font-semibold">{member.staffId}</dd>
               <dt className="text-muted">Sign-in page</dt>
               <dd className="font-semibold">{window.location.origin}/signin</dd>
               <dt className="text-muted">Email</dt>
@@ -640,7 +651,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-line-strong bg-surface text-ink-soft hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+      className="grid size-11 shrink-0 place-items-center rounded-[0.625rem] border border-line-strong bg-surface text-ink-soft hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
     >
       {children}
     </button>
@@ -669,7 +680,7 @@ function PhotoPicker({ photo, onChange, name }: { photo: string | null; onChange
           type="button"
           onClick={() => ref.current?.click()}
           aria-label={photo ? 'Change passport photo' : 'Add passport photo'}
-          className="grid h-[120px] w-[100px] place-items-center overflow-hidden rounded-xl border-2 border-dashed border-line-strong bg-canvas text-muted hover:border-brand-btn hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+          className="grid h-[7.5rem] w-[6.25rem] place-items-center overflow-hidden rounded-xl border-2 border-dashed border-line-strong bg-canvas text-muted hover:border-brand-btn hover:text-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
         >
           {photo ? (
             <img src={photo} alt="" className="size-full object-cover" />

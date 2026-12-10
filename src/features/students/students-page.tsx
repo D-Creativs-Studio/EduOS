@@ -18,6 +18,7 @@ import { RowMenu } from '@/components/app/row-menu'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/select'
+import { useRoster } from '@/features/classes/roster'
 import { usePageTitle } from '@/lib/use-page-title'
 import { STUDENTS, STUDENT_TOTALS } from './data'
 import type { FeeStatus, Student } from './data'
@@ -62,12 +63,18 @@ export function StudentsPage() {
   const [sort, setSort] = useState<Sort>('name')
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
 
-  const classes = [...new Set(STUDENTS.map((s) => s.cls))].sort()
+  // Class comes from the class registers (students can be moved there).
+  const roster = useRoster()
+  const students = useMemo(
+    () => STUDENTS.map((s) => ({ ...s, cls: roster.find((p) => p.id === s.id)?.cls ?? s.cls })),
+    [roster],
+  )
+  const classes = [...new Set(students.map((s) => s.cls).filter(Boolean))].sort()
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     const test = FILTERS.find((f) => f.id === filter)!.test
-    return STUDENTS.filter(
+    return students.filter(
       (s) =>
         test(s) &&
         (cls === 'all' || s.cls === cls) &&
@@ -82,7 +89,7 @@ export function StudentsPage() {
       if (sort === 'attendance') return b.attendance - a.attendance
       return a.name.localeCompare(b.name)
     })
-  }, [query, filter, cls, sort])
+  }, [query, filter, cls, sort, students])
 
   const allPicked = rows.length > 0 && rows.every((r) => picked.has(r.id))
   const somePicked = rows.some((r) => picked.has(r.id))
@@ -257,7 +264,7 @@ export function StudentsPage() {
                       </span>
                     </div>
                   </Td>
-                  <Td className="whitespace-nowrap">{s.cls}</Td>
+                  <Td className="whitespace-nowrap">{s.cls || <span className="text-warning">No class yet</span>}</Td>
                   <Td>
                     <span className="block">{s.parent}</span>
                     <span
@@ -363,7 +370,7 @@ function Tick({
       aria-label={label}
       checked={checked}
       onCheckedChange={(v) => onChange(v === true)}
-      className="grid size-[18px] place-items-center rounded-[5px] border-2 border-line-strong bg-surface data-[state=checked]:border-brand-btn data-[state=checked]:bg-brand-btn data-[state=indeterminate]:border-brand-btn data-[state=indeterminate]:bg-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+      className="grid size-[1.125rem] place-items-center rounded-[0.3125rem] border-2 border-line-strong bg-surface data-[state=checked]:border-brand-btn data-[state=checked]:bg-brand-btn data-[state=indeterminate]:border-brand-btn data-[state=indeterminate]:bg-brand-btn focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
     >
       <Checkbox.Indicator className="text-white">
         {checked === 'indeterminate' ? (

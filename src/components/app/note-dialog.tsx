@@ -50,7 +50,7 @@ export function NoteDialog({
         onOpenChange(next)
       }}
     >
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
             <DialogTitle className="font-display text-2xl">{title}</DialogTitle>
@@ -67,7 +67,7 @@ export function NoteDialog({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? 'note-error' : undefined}
               onChange={(e) => setNote(e.target.value)}
-              className="resize-none rounded-[10px] border border-line-strong bg-surface px-3.5 py-2.5 text-[0.9375rem] font-normal outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-owe"
+              className="resize-none rounded-[0.625rem] border border-line-strong bg-surface px-3.5 py-2.5 text-[0.9375rem] font-normal outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15 aria-invalid:border-owe"
             />
             {error ? (
               <span id="note-error" className="text-[0.8125rem] font-medium text-owe">

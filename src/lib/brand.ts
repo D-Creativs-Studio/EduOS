@@ -33,16 +33,26 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
  * - `--brand-btn`: the colour, darkened until white text on it passes 4.6:1
  * - `--brand-deep`: a darker shade for hover states and dark surfaces
  * - `--brand-soft`: a light tint for selected rows and soft backgrounds
+ *   (a deep tint in dark mode)
+ * - `--brand-fg`: the colour for brand text and links; in dark mode it is
+ *   lightened until it reads clearly on the dark cards
  */
-export function brandVars(color: string | undefined): CSSProperties {
+export function brandVars(color: string | undefined, dark = false): CSSProperties {
   const pick = color && /^#[0-9a-f]{6}$/i.test(color) ? color : DEFAULT_BRAND
   let btn = toRgb(pick)
   for (let n = 0; n < 20 && 1.05 / (luminance(btn) + 0.05) < 4.6; n++) {
     btn = mix(btn, [0, 0, 0], 0.08)
   }
+  // Dark cards are #161D1A; brand text on them needs 4.6:1 too.
+  const card: Rgb = [22, 29, 26]
+  let fg = btn
+  for (let n = 0; n < 30 && (luminance(fg) + 0.05) / (luminance(card) + 0.05) < 4.6; n++) {
+    fg = mix(fg, [255, 255, 255], 0.1)
+  }
   return {
     '--brand-btn': toHex(btn),
     '--brand-deep': toHex(mix(btn, [0, 0, 0], 0.32)),
-    '--brand-soft': toHex(mix(btn, [255, 255, 255], 0.9)),
+    '--brand-soft': dark ? toHex(mix(btn, card, 0.72)) : toHex(mix(btn, [255, 255, 255], 0.9)),
+    '--brand-fg': dark ? toHex(fg) : toHex(btn),
   } as CSSProperties
 }

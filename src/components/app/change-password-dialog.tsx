@@ -8,7 +8,7 @@ import { passwordProblem } from '@/lib/password'
 export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2">
         {open ? <Form onDone={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>

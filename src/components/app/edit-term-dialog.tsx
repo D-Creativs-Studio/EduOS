@@ -29,7 +29,7 @@ export function EditTermDialog({ trigger }: { trigger: ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,35rem)] -translate-x-1/2 -translate-y-1/2">
         {/* Remount each time so the form starts from the saved term. */}
         {open ? <TermForm onDone={() => setOpen(false)} /> : null}
       </DialogContent>

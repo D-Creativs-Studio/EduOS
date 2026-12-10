@@ -57,3 +57,14 @@ export function findNavItem(pathname: string): NavItem {
     )[0] ?? ALL[0]
   )
 }
+
+/**
+ * The page name the top bar shows for this path: top-level pages only (a
+ * class register or staff profile keeps its own heading). Pages hide their
+ * own matching heading from tablet up so the name isn't shown twice.
+ */
+export function shellTitle(pathname: string): string | undefined {
+  const path = pathname.replace(/\/$/, '') || '/app'
+  const item = findNavItem(path)
+  return item.to === path ? item.label : undefined
+}

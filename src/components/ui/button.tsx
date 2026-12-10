@@ -41,7 +41,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 disabled:pointer-events-none disabled:opacity-55',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[0.625rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 disabled:pointer-events-none disabled:opacity-55',
     variants[variant],
     sizes[size],
     className,

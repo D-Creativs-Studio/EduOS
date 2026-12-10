@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 
 const sizes = {
   sm: 'size-8 rounded-lg text-[0.6875rem]',
-  md: 'size-10 rounded-[10px] text-xs',
+  md: 'size-10 rounded-[0.625rem] text-xs',
   lg: 'size-12 rounded-xl text-sm',
 } as const
 

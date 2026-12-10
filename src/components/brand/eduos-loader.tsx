@@ -57,8 +57,8 @@ export function EduosLoader({
       role="status"
       aria-live="polite"
       className={cn(
-        'flex flex-col items-center justify-center gap-[18px] p-10',
-        fullscreen ? 'fixed inset-0 z-[100] bg-white' : 'min-h-[60vh] w-full',
+        'flex flex-col items-center justify-center gap-[1.125rem] p-10',
+        fullscreen ? 'fixed inset-0 z-[100] bg-white dark:bg-canvas' : 'min-h-[60vh] w-full',
       )}
     >
       <EduosLoaderMark size={fullscreen ? 144 : 112} />

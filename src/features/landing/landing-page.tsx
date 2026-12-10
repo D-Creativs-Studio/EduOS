@@ -1,0 +1,49 @@
+import { usePageTitle } from '@/lib/use-page-title'
+import { useOnboarding } from '@/features/onboarding/state'
+import { Features } from './features'
+import { Hero } from './hero'
+import { LandingNav } from './nav'
+import {
+  Faq,
+  FinalCta,
+  Footer,
+  HowItWorks,
+  ModuleStrip,
+  Roles,
+  Stats,
+  Trust,
+} from './sections'
+import { Workflows } from './workflows'
+import './landing.css'
+
+/** Public marketing page at "/": what EduOS is and why a school would use it. */
+export function LandingPage() {
+  usePageTitle('The operating system for Nigerian schools')
+  const { state } = useOnboarding()
+  const signedUp = Boolean(state.completedAt)
+
+  return (
+    <div className="min-h-svh overflow-x-clip bg-canvas [scroll-behavior:smooth]">
+      <a
+        href="#features"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <LandingNav signedUp={signedUp} />
+      <main>
+        <Hero signedUp={signedUp} />
+        <ModuleStrip />
+        <Features />
+        <Stats />
+        <Workflows />
+        <HowItWorks />
+        <Roles />
+        <Trust />
+        <Faq />
+        <FinalCta signedUp={signedUp} />
+      </main>
+      <Footer />
+    </div>
+  )
+}

@@ -160,10 +160,10 @@ export function FeesPage() {
         {/* Title + actions */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-[2rem] leading-tight text-ink sm:text-[2.4rem]">
+            <h1 className="font-display text-[2rem] leading-tight text-ink sm:hidden sm:text-[2.4rem]">
               Fees
             </h1>
-            <p className="mt-1 text-[0.9375rem] text-muted">
+            <p className="mt-1 text-[0.9375rem] text-muted sm:mt-0">
               {TERM_LABEL} · due date was {DUE_DATE_LABEL}
             </p>
           </div>
@@ -180,8 +180,8 @@ export function FeesPage() {
                 </Button>
               </AlertDialog.Trigger>
               <AlertDialog.Portal>
-                <AlertDialog.Overlay className="animate-fade fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px]" />
-                <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none">
+                <AlertDialog.Overlay className="animate-fade fixed inset-0 z-50 bg-scrim/35 backdrop-blur-[0.125rem]" />
+                <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none">
                   <AlertDialog.Title className="font-display text-2xl text-ink">
                     Remind {toRemind.length}{' '}
                     {toRemind.length === 1 ? 'family' : 'families'}?
@@ -243,7 +243,7 @@ export function FeesPage() {
           ))}
         </div>
 
-        <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
+        <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(18.75rem,2fr)]">
           {/* Families owing */}
           <Tabs.Root
             value={filter}
@@ -361,7 +361,7 @@ export function FeesPage() {
       />
 
       <Dialog open={itemsOpen} onOpenChange={setItemsOpen}>
-        <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2">
+        <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2">
           <DialogTitle className="font-display text-2xl text-ink">
             Fee items · {TERM_LABEL}
           </DialogTitle>
@@ -403,7 +403,7 @@ function DebtorTable({
 
   return (
     <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
-      <table className="w-full min-w-[720px] border-collapse text-[0.9375rem]">
+      <table className="w-full min-w-[45rem] border-collapse text-[0.9375rem]">
         <thead>
           <tr className="bg-[#F1EEE7] text-left text-[0.8125rem] text-ink-soft">
             <th scope="col" className="px-5 phone:px-4 py-3 font-semibold">

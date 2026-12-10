@@ -1,0 +1,227 @@
+/* ---------- Landing page ----------
+   Motion patterns in the spirit of 21st.dev / shadcn hero blocks (aurora,
+   beams, marquee, spotlight cards, shimmer buttons), drawn in EduOS greens. */
+
+/* Fade-up as a section scrolls into view (see Reveal in primitives.tsx). */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--lp-delay, 0ms);
+}
+.lp-reveal[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Aurora: slow drifting colour blobs behind the hero. */
+@keyframes lp-aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+}
+.lp-aurora {
+  animation: lp-aurora 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Beams falling down the hero grid lines. */
+@keyframes lp-beam {
+  0% { transform: translateY(-120%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(120vh); opacity: 0; }
+}
+.lp-beam {
+  animation: lp-beam var(--lp-dur, 7s) linear infinite;
+  animation-delay: var(--lp-delay, 0s);
+}
+
+/* Shimmer sweeping across a pill or button. */
+@keyframes lp-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.lp-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    rgb(255 255 255 / 0.65) 35%,
+    #ffffff 50%,
+    rgb(255 255 255 / 0.65) 65%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lp-shimmer 3.2s linear infinite;
+}
+
+/* Spinning conic border (shimmer button / glowing card). */
+@property --lp-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes lp-spin {
+  to { --lp-angle: 360deg; }
+}
+.lp-conic-border {
+  background: conic-gradient(
+    from var(--lp-angle),
+    transparent 0deg,
+    #7cf0b6 60deg,
+    transparent 120deg,
+    transparent 180deg,
+    #f0b48a 240deg,
+    transparent 300deg
+  );
+  animation: lp-spin 4s linear infinite;
+}
+
+/* Marquee rows. Content is doubled; we slide exactly half the width. */
+@keyframes lp-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes lp-marquee-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.lp-marquee {
+  animation: lp-marquee var(--lp-dur, 40s) linear infinite;
+}
+.lp-marquee-y {
+  animation: lp-marquee-y var(--lp-dur, 40s) linear infinite;
+}
+.lp-marquee-host:hover .lp-marquee,
+.lp-marquee-host:hover .lp-marquee-y {
+  animation-play-state: paused;
+}
+.lp-mask-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.lp-mask-y {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Floating notification cards around the hero preview. */
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.lp-float {
+  animation: lp-float 6s ease-in-out infinite;
+  animation-delay: var(--lp-delay, 0s);
+}
+
+/* Word swap in the hero headline. */
+@keyframes lp-word-in {
+  from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.lp-word {
+  display: inline-block;
+  animation: lp-word-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A dot travelling along a workflow line. */
+@keyframes lp-travel {
+  0% { left: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+.lp-travel {
+  animation: lp-travel 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: var(--lp-delay, 0s);
+}
+@keyframes lp-travel-y {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.lp-travel-y {
+  animation: lp-travel-y 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: var(--lp-delay, 0s);
+}
+
+/* Pulsing live dot. */
+@keyframes lp-ping {
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+.lp-ping {
+  animation: lp-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Bars growing in the fee chart once visible. */
+.lp-bar {
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--lp-delay, 0ms);
+}
+[data-shown='true'] .lp-bar {
+  transform: scaleY(1);
+}
+
+/* Dotted background used behind light sections. */
+.lp-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-ink) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Noise-free grid lines on the dark hero. */
+.lp-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .lp-aurora,
+  .lp-beam,
+  .lp-shimmer-text,
+  .lp-conic-border,
+  .lp-marquee,
+  .lp-marquee-y,
+  .lp-float,
+  .lp-word,
+  .lp-travel,
+  .lp-travel-y,
+  .lp-ping {
+    animation: none;
+  }
+  .lp-shimmer-text {
+    color: #fff;
+    background: none;
+  }
+  .lp-beam,
+  .lp-travel,
+  .lp-travel-y {
+    display: none;
+  }
+  .lp-bar {
+    transform: none;
+    transition: none;
+  }
+}

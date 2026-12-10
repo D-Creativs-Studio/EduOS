@@ -144,11 +144,11 @@ export function MessagesPage() {
         />
       </div>
 
-      <div className="flex min-h-[560px] flex-wrap items-stretch gap-5 phone:gap-4">
+      <div className="flex min-h-[35rem] flex-wrap items-stretch gap-5 phone:gap-4">
         <section
           aria-label="Conversations"
           className={cn(
-            'min-w-0 flex-[2_1_360px] flex-col overflow-hidden rounded-2xl border border-line bg-surface',
+            'min-w-0 flex-[2_1_22.5rem] flex-col overflow-hidden rounded-2xl border border-line bg-surface',
             pageOpen ? 'hidden' : 'flex',
           )}
         >
@@ -174,9 +174,9 @@ export function MessagesPage() {
                 aria-pressed={on}
                 onClick={() => open(t.id)}
                 className={cn(
-                  'flex w-full items-start gap-3 border-b border-line-soft px-[18px] py-3.5 text-left text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20',
+                  'flex w-full items-start gap-3 border-b border-line-soft px-[1.125rem] py-3.5 text-left text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20',
                   on
-                    ? 'bg-brand-soft/60 shadow-[inset_4px_0_0_var(--brand-btn)]'
+                    ? 'bg-brand-soft/60 shadow-[inset_0.25rem_0_0_var(--brand-btn)]'
                     : 'bg-surface hover:bg-canvas',
                 )}
               >
@@ -226,7 +226,7 @@ export function MessagesPage() {
         <section
           aria-label={composing ? 'New announcement' : current.title}
           className={cn(
-            'min-w-0 flex-[3_1_540px] flex-col bg-surface',
+            'min-w-0 flex-[3_1_33.75rem] flex-col bg-surface',
             wide
               ? 'flex overflow-hidden rounded-2xl border border-line'
               : pageOpen
@@ -237,6 +237,7 @@ export function MessagesPage() {
         >
           {composing ? (
             <Composer
+              initialText={params.get('text') ?? undefined}
               onCancel={() => {
                 setComposing(false)
                 if (params.has('compose')) setParams({}, { replace: true })
@@ -269,7 +270,7 @@ export function MessagesPage() {
             />
           ) : (
             <>
-              <div className="sticky top-0 z-[1] flex items-center justify-between gap-3 border-b border-line-soft bg-surface px-3 py-3 sm:px-6 lg:static lg:py-[18px]">
+              <div className="sticky top-0 z-[1] flex items-center justify-between gap-3 border-b border-line-soft bg-surface px-3 py-3 sm:px-6 lg:static lg:py-[1.125rem]">
                 {wide ? null : (
                   <button
                     type="button"
@@ -309,7 +310,7 @@ export function MessagesPage() {
                   >
                     <p
                       className={cn(
-                        'max-w-[78%] whitespace-pre-line rounded-[14px] px-3.5 py-3 text-[0.9375rem] leading-relaxed',
+                        'max-w-[78%] whitespace-pre-line rounded-[0.875rem] px-3.5 py-3 text-[0.9375rem] leading-relaxed',
                         m.from === 'me'
                           ? 'bg-brand-btn text-white'
                           : 'border border-line bg-surface text-ink',
@@ -324,14 +325,14 @@ export function MessagesPage() {
               {current.canReply ? (
                 <form
                   onSubmit={reply}
-                  className="sticky bottom-0 flex gap-2.5 border-t border-line-soft bg-surface px-[18px] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 lg:static"
+                  className="sticky bottom-0 flex gap-2.5 border-t border-line-soft bg-surface px-[1.125rem] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 lg:static"
                 >
                   <input
                     aria-label="Write a reply"
                     placeholder="Write a reply"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong px-3.5 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+                    className="min-h-11 min-w-0 flex-1 rounded-[0.625rem] border border-line-strong px-3.5 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
                   />
                   <Button type="submit" disabled={!draft.trim()}>
                     Send
@@ -354,9 +355,12 @@ export function MessagesPage() {
 }
 
 function Composer({
+  initialText,
   onCancel,
   onSend,
 }: {
+  /** Pre-filled text, e.g. a draft from the assistant. */
+  initialText?: string
   onCancel: () => void
   onSend: (text: string, reach: string, channels: string[]) => void
 }) {
@@ -365,7 +369,7 @@ function Composer({
     useState<(typeof AUDIENCES)[number]['id']>('parents')
   const [sms, setSms] = useState(true)
   const [whatsapp, setWhatsapp] = useState(true)
-  const [body, setBody] = useState(DEFAULT_BODY)
+  const [body, setBody] = useState(initialText || DEFAULT_BODY)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
 
@@ -376,7 +380,7 @@ function Composer({
 
   return (
     <form
-      className="flex flex-col gap-4 px-[26px] py-[22px]"
+      className="flex flex-col gap-4 px-[1.625rem] py-[1.375rem]"
       onSubmit={(e) => {
         e.preventDefault()
         if (body.trim()) onSend(body.trim(), a.reach.toLowerCase(), channels)
@@ -441,7 +445,7 @@ function Composer({
           rows={6}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[0.9375rem] font-normal leading-relaxed outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+          className="resize-y rounded-[0.625rem] border border-line-strong px-3.5 py-3 text-[0.9375rem] font-normal leading-relaxed outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
         />
         <span className="text-[0.8125rem] font-normal text-muted">
           {a.reach} · in the app

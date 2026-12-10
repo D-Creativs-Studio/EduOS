@@ -113,10 +113,10 @@ function Profile({ m }: { m: StaffMember }) {
 
       {/* Identity */}
       <section className="flex flex-wrap items-center gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4">
-        <span className="grid h-[112px] w-[92px] shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft font-display text-3xl text-brand-btn">
+        <span className="grid h-[7rem] w-[5.75rem] shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft font-display text-3xl text-brand-btn">
           {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initialsOf(m.name)}
         </span>
-        <div className="min-w-0 flex-[1_1_260px]">
+        <div className="min-w-0 flex-[1_1_16.25rem]">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-[2rem] leading-tight text-ink">{m.name}</h1>
             <Pill tone={status.tone}>{status.label}</Pill>
@@ -174,7 +174,7 @@ function Profile({ m }: { m: StaffMember }) {
         </div>
       )}
 
-      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
         <div className="grid min-w-0 gap-5 phone:gap-4 xl:grid-cols-2">
           <Block title="Personal details">
             <Row k="Full name" v={[v('title'), v('firstName'), v('middleName'), v('surname')].filter(Boolean).join(' ') || m.name} />
@@ -343,7 +343,7 @@ function Profile({ m }: { m: StaffMember }) {
       </div>
 
       <Dialog open={reset !== null} onOpenChange={(o) => !o && setReset(null)}>
-        <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2">
+        <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2">
           <DialogTitle className="font-display text-2xl">New password sent</DialogTitle>
           <DialogDescription className="mt-1 text-sm text-ink-soft">
             We emailed a one-time password to <strong className="text-ink">{m.email}</strong>. Their old password no longer
@@ -390,7 +390,7 @@ function Row({ k, v, stack }: { k: string; v: string; stack?: boolean }) {
     <div
       className={cn(
         'border-t border-line-soft py-2.5 text-[0.9375rem] first:border-t-0',
-        stack ? 'flex flex-col gap-0.5 sm:border-t-0' : 'grid grid-cols-[130px_minmax(0,1fr)] gap-3',
+        stack ? 'flex flex-col gap-0.5 sm:border-t-0' : 'grid grid-cols-[8.125rem_minmax(0,1fr)] gap-3',
       )}
     >
       <dt className={cn('text-muted', stack && 'text-[0.8125rem]')}>{k}</dt>

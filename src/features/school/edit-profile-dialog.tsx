@@ -27,7 +27,7 @@ export function EditProfileDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,35rem)] -translate-x-1/2 -translate-y-1/2">
         {/* Remount the form each time so it starts from the saved values. */}
         {open ? <ProfileForm onDone={() => onOpenChange(false)} /> : null}
       </DialogContent>

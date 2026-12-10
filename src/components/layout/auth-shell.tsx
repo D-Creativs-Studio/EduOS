@@ -10,7 +10,7 @@ const highlights = [
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[minmax(0,440px)_1fr] xl:grid-cols-[500px_1fr]">
+    <div className="min-h-svh lg:grid lg:grid-cols-[minmax(0,27.5rem)_1fr] xl:grid-cols-[31.25rem_1fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#08271c] p-10 text-[#f3efe4] lg:flex xl:p-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,#11513a_0%,transparent_60%)]" />
@@ -74,7 +74,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <span className="text-xs text-muted">School setup</span>
         </header>
         <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-8 phone:pt-5 sm:px-8 lg:items-center lg:py-14">
-          <div className="w-full max-w-[560px]">{children}</div>
+          <div className="w-full max-w-[35rem]">{children}</div>
         </div>
       </main>
     </div>

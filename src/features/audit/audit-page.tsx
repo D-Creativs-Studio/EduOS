@@ -96,7 +96,7 @@ export function AuditPage() {
           label="Search by person or record"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="flex-[0_1_300px]"
+          className="flex-[0_1_18.75rem]"
         />
       </div>
 
@@ -105,11 +105,11 @@ export function AuditPage() {
           <TableCard minWidth={900} className="rounded-none border-0">
             <thead>
               <tr>
-                <Th className="w-[130px]">When</Th>
-                <Th className="w-[210px]">Who</Th>
+                <Th className="w-[8.125rem]">When</Th>
+                <Th className="w-[13.125rem]">Who</Th>
                 <Th>What happened</Th>
-                <Th className="w-[120px]">Area</Th>
-                <Th className="w-[60px]">
+                <Th className="w-[7.5rem]">Area</Th>
+                <Th className="w-[3.75rem]">
                   <span className="sr-only">Details</span>
                 </Th>
               </tr>

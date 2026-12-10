@@ -70,11 +70,11 @@ export function StudentTimelinePage() {
       <section className="flex flex-wrap items-center gap-5 phone:gap-4 rounded-2xl border border-line bg-surface p-6 phone:p-4">
         <span
           aria-hidden="true"
-          className="grid size-[72px] place-items-center rounded-full bg-[#DDF3E9] font-display text-[1.625rem] text-[#08513A]"
+          className="grid size-[4.5rem] place-items-center rounded-full bg-[#DDF3E9] font-display text-[1.625rem] text-[#08513A]"
         >
           {student.name.split(' ').map((w) => w[0]).join('')}
         </span>
-        <div className="min-w-0 flex-[1_1_260px]">
+        <div className="min-w-0 flex-[1_1_16.25rem]">
           <h1 className="font-display text-[2rem] leading-tight text-ink">{student.name}</h1>
           <p className="mt-1 text-sm text-ink-soft">
             NLIN [NLIN] · {student.cls} · Record follows across schools
@@ -121,17 +121,17 @@ export function StudentTimelinePage() {
       </StatGrid>
 
       <div className="flex flex-wrap items-start gap-6 phone:gap-4">
-        <Card className="flex-[3_1_440px] gap-2 p-6 phone:p-4">
+        <Card className="flex-[3_1_27.5rem] gap-2 p-6 phone:p-4">
           <h2 className="mb-3 font-display text-xl text-ink">Timeline</h2>
           <ol>
             {events.map((e, i) => (
               <li key={e.when + e.title} className="flex gap-4">
                 <span aria-hidden="true" className="flex flex-col items-center">
-                  <span className="mt-[5px] size-3 rounded-full bg-brand-btn" />
+                  <span className="mt-[0.3125rem] size-3 rounded-full bg-brand-btn" />
                   {i < events.length - 1 ? <span className="min-h-10 w-0.5 flex-1 bg-line" /> : null}
                 </span>
                 <div className="pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.6px] text-ink-soft">{e.when}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.0375rem] text-ink-soft">{e.when}</p>
                   <p className="mt-0.5 text-[0.9375rem] font-semibold">{e.title}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">{e.detail}</p>
                 </div>
@@ -140,7 +140,7 @@ export function StudentTimelinePage() {
           </ol>
         </Card>
 
-        <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-4">
+        <div className="flex min-w-0 flex-[2_1_18.75rem] flex-col gap-4">
           <Card className="p-6 phone:p-4">
             <h2 className="mb-2 font-display text-xl text-ink">Records archive</h2>
             {docs.map((d) => {

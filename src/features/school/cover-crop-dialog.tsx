@@ -42,7 +42,7 @@ export function CoverCropDialog({
 }) {
   return (
     <Dialog open={src !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[92svh] w-[min(94vw,720px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 phone:gap-4 overflow-y-auto">
+      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[92svh] w-[min(94vw,45rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 phone:gap-4 overflow-y-auto">
         <div>
           <DialogTitle className="font-display text-2xl text-ink">
             Position your cover
@@ -197,7 +197,7 @@ function Cropper({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
-        className={`relative w-full touch-none select-none overflow-hidden rounded-xl bg-ink/90 outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30 ${
+        className={`relative w-full touch-none select-none overflow-hidden rounded-xl bg-scrim/90 outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30 ${
           natural ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
         style={{ aspectRatio: `${COVER_ASPECT} / 1` }}

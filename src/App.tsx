@@ -6,7 +6,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { SignInPage } from '@/features/auth/sign-in'
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { OnboardingProvider } from '@/features/onboarding/context'
-import { useOnboarding } from '@/features/onboarding/state'
+import { LandingPage } from '@/features/landing/landing-page'
 import { OnboardingLayout } from '@/features/onboarding/onboarding-layout'
 import { AccountStep } from '@/features/onboarding/steps/account'
 import { ReadyStep } from '@/features/onboarding/steps/ready'
@@ -41,6 +41,11 @@ const AuditPage = lazy(() =>
 const ClassesPage = lazy(() =>
   import('@/features/classes/classes-page').then((m) => ({
     default: m.ClassesPage,
+  })),
+)
+const ClassRegisterPage = lazy(() =>
+  import('@/features/classes/class-register-page').then((m) => ({
+    default: m.ClassRegisterPage,
   })),
 )
 const FeesPage = lazy(() =>
@@ -96,19 +101,15 @@ const WorkflowsPage = lazy(() =>
 )
 
 
-function RootRedirect() {
-  const { state } = useOnboarding()
-  return (
-    <Navigate to={state.completedAt ? '/app' : '/onboarding/account'} replace />
-  )
-}
 
 function App() {
-  const [booting, setBooting] = useState(true)
+  // The splash is for the app; the public landing page shows straight away.
+  const [booting, setBooting] = useState(() => window.location.pathname !== '/')
   useEffect(() => {
+    if (!booting) return
     const timer = window.setTimeout(() => setBooting(false), SPLASH_MS)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [booting])
 
   return (
     <BrowserRouter>
@@ -116,7 +117,7 @@ function App() {
       <OnboardingProvider>
         <Suspense fallback={<EduosLoader fullscreen />}>
           <Routes>
-            <Route path="/" element={<RootRedirect />} />
+            <Route path="/" element={<LandingPage />} />
 
             <Route path="/onboarding" element={<OnboardingLayout />}>
               <Route index element={<Navigate to="account" replace />} />
@@ -141,6 +142,7 @@ function App() {
               <Route path="staff/:id" element={<StaffProfilePage />} />
               <Route path="staff/:id/edit" element={<StaffRegisterPage key="edit" />} />
               <Route path="classes" element={<ClassesPage />} />
+              <Route path="classes/:name" element={<ClassRegisterPage />} />
               <Route path="attendance" element={<AttendancePage />} />
               <Route path="attendance/take" element={<TakeRegisterPage />} />
               <Route path="results" element={<ResultsPage />} />

@@ -15,7 +15,7 @@ export function DialogContent({
 }: ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="animate-fade fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay className="animate-fade fixed inset-0 z-50 bg-scrim/35 backdrop-blur-[0.125rem]" />
       <DialogPrimitive.Content
         className={cn(
           'fixed z-50 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none',

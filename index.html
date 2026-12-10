@@ -9,6 +9,15 @@
       content="EduOS — the no-code operating system for Nigerian schools."
     />
     <title>EduOS</title>
+    <!-- Apply the saved theme before anything paints (see src/lib/theme.ts). -->
+    <script>
+      try {
+        var t = localStorage.getItem('eduos.theme')
+        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark')
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

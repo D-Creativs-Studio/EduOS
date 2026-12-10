@@ -6,6 +6,10 @@
 @custom-variant short (@media (min-width: 64rem) and (max-height: 800px));
 /* Scaled laptop displays (125–150% in Windows) — around 600px of height. */
 @custom-variant tight (@media (min-width: 64rem) and (max-height: 680px));
+/* Dark mode follows the .dark class on <html> (see lib/theme.ts), not the
+   device setting directly, so people can choose. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Small phones (360px class): tighter padding and gaps. */
 @custom-variant phone (@media (max-width: 380px));
 
@@ -45,6 +49,9 @@
   --color-rail-muted: #9cc2b0;
   --color-danger-soft: #fbe9e7;
 
+  /* Behind dialogs and sheets: stays dark in both themes. */
+  --color-scrim: #0b1310;
+
   --shadow-card: 0 1px 2px rgb(22 35 29 / 0.04),
     0 16px 40px -24px rgb(22 35 29 / 0.18);
   --shadow-panel: 0 24px 64px -24px rgb(9 36 26 / 0.35);
@@ -56,12 +63,14 @@
   --brand-btn: #14523a;
   --brand-deep: #0d3b2a;
   --brand-soft: #e8eeeb;
+  --brand-fg: #14523a;
 }
 
 @theme inline {
   --color-brand-btn: var(--brand-btn);
   --color-brand-deep: var(--brand-deep);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
 }
 
 @layer base {
@@ -78,6 +87,16 @@
     }
     :root {
       --spacing: calc(0.25rem / 0.9);
+    }
+  }
+
+  /* Desktops at 150% display scaling (a 1920px screen gives a ~1280px wide
+     window): draw everything at 125/150 size so the app looks as it does at
+     125%. Sizes are in rem, so shrinking the root scales text, spacing and
+     the side panels together. */
+  @media (min-width: 1024px) and (max-width: 1439px) and (min-resolution: 1.4dppx) {
+    html {
+      font-size: 83.3333%;
     }
   }
 
@@ -222,4 +241,296 @@
     position: fixed; left: 0; top: 0;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
+}
+
+/* ---------- Product tour glow ---------- */
+
+/* A glassy frame around the highlighted part: a thin rim of light that is
+   brightest at two opposite corners, with a green bloom spilling outwards.
+   The light drifts slowly round the frame. EduOS greens throughout. */
+@property --tour-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes tour-spin {
+  to {
+    --tour-angle: 360deg;
+  }
+}
+
+.tour-glow {
+  position: fixed;
+  pointer-events: none;
+  /* Show only the border band: the padding, minus the content box. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: tour-spin 9s linear infinite;
+  transition:
+    top 300ms ease-out,
+    left 300ms ease-out,
+    width 300ms ease-out,
+    height 300ms ease-out;
+}
+
+/* The rim: white-hot at two opposite corners, neon green elsewhere. */
+.tour-glow-edge {
+  border-radius: 12px;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--tour-angle),
+    #ffffff 0deg,
+    #8dffc8 18deg,
+    #2ee592 60deg,
+    #1fc77a 90deg,
+    #2ee592 120deg,
+    #8dffc8 162deg,
+    #ffffff 180deg,
+    #8dffc8 198deg,
+    #2ee592 240deg,
+    #1fc77a 270deg,
+    #2ee592 300deg,
+    #8dffc8 342deg,
+    #ffffff 360deg
+  );
+}
+
+/* Tight bloom hugging the rim: the neon look. */
+.tour-glow-near {
+  border-radius: 14px;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--tour-angle),
+    #c9ffe4 0deg,
+    #34e89e 40deg,
+    #1aa866 90deg,
+    #34e89e 140deg,
+    #c9ffe4 180deg,
+    #34e89e 220deg,
+    #1aa866 270deg,
+    #34e89e 320deg,
+    #c9ffe4 360deg
+  );
+  filter: blur(2px);
+}
+
+/* Wide bloom: strongest off the two bright corners. The band is as wide as
+   the spread, so it never tints what's inside. */
+.tour-glow-soft {
+  border-radius: 22px;
+  padding: 12px;
+  background: conic-gradient(
+    from var(--tour-angle),
+    #6dffb5 0deg,
+    #22c978 40deg,
+    rgb(20 140 85 / 0.45) 90deg,
+    #22c978 140deg,
+    #6dffb5 180deg,
+    #22c978 220deg,
+    rgb(20 140 85 / 0.45) 270deg,
+    #22c978 320deg,
+    #6dffb5 360deg
+  );
+  filter: blur(7px);
+}
+
+/* Tour cards: frosted glass over the dimmed page, with a bright top rim
+   and a faint green edge that matches the glow. */
+.tour-glass {
+  background:
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.86),
+      rgb(255 255 255 / 0.66) 55%,
+      rgb(232 248 239 / 0.7)
+    );
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(124 240 182 / 0.18),
+    0 0 28px -6px rgb(47 191 124 / 0.35),
+    0 24px 60px -20px rgb(6 24 16 / 0.55);
+}
+
+/* Browsers without backdrop blur: fall back to a solid card. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tour-glass {
+    background: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-glow {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Dark mode ---------- */
+
+.dark {
+  --color-canvas: #0f1512;
+  --color-surface: #161d1a;
+  --color-ink: #e6ede9;
+  --color-ink-soft: #b8c4be;
+  --color-muted: #8f9c95;
+  --color-line: #28322d;
+  --color-line-soft: #1f2824;
+  --color-head: #1c2420;
+  --color-track: #2b3631;
+  --color-line-strong: #36423c;
+
+  --color-primary-soft: #18322a;
+  --color-accent-soft: #3a2619;
+  --color-success: #5cc996;
+  --color-success-soft: #173527;
+  --color-warning: #e2ad52;
+  --color-warning-soft: #382d14;
+  --color-danger: #e5604f;
+  --color-danger-soft: #3d1d19;
+  --color-owe: #f39a63;
+
+  /* Before the app shell sets the school's colours (sign-in, onboarding). */
+  --brand-soft: #18322a;
+  --brand-fg: #6fd3a0;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -24px rgb(0 0 0 / 0.6);
+  --shadow-panel: 0 24px 64px -24px rgb(0 0 0 / 0.75);
+}
+
+@layer utilities {
+/* Brand-coloured text gets the lighter brand shade; brand buttons keep the
+   deep one so white text on them still reads. */
+:where(.dark) .text-brand-btn,
+:where(.dark) .text-brand-deep,
+:where(.dark) .text-primary,
+:where(.dark) .hover\:text-brand-btn:hover,
+:where(.dark) .hover\:text-brand-deep:hover,
+:where(.dark) .data-\[state\=checked\]\:text-brand-btn[data-state='checked'] {
+  color: var(--brand-fg);
+}
+:where(.dark) .border-brand-btn,
+:where(.dark) .hover\:border-brand-btn:hover {
+  border-color: var(--brand-fg);
+}
+
+/* Fixed colours in components (tags, avatars, warnings, tinted panels)
+   mapped to dark versions: light tints become deep tints, dark text is
+   lightened until it reads on dark cards. Generated from the colours used
+   in src; the report card is paper, so it keeps its print colours. */
+:where(.dark) .bg-\[\#7FC4A2\]:where(:not(.report-card *)) { background-color: #163f2b; }
+:where(.dark) .bg-\[\#C9C2B4\]:where(:not(.report-card *)) { background-color: #38341a; }
+:where(.dark) .bg-\[\#DDF3E9\]:where(:not(.report-card *)) { background-color: #163f2d; }
+:where(.dark) .bg-\[\#E4E9F6\]:where(:not(.report-card *)) { background-color: #16263c; }
+:where(.dark) .bg-\[\#E6ECF7\]:where(:not(.report-card *)) { background-color: #16293c; }
+:where(.dark) .bg-\[\#E7F3E8\]:where(:not(.report-card *)) { background-color: #163a1c; }
+:where(.dark) .bg-\[\#EEF0ED\]:where(:not(.report-card *)) { background-color: #18241a; }
+:where(.dark) .bg-\[\#EEF6F0\]:where(:not(.report-card *)) { background-color: #16301f; }
+:where(.dark) .bg-\[\#F1EEE7\]:where(:not(.report-card *)) { background-color: var(--color-head); }
+:where(.dark) .bg-\[\#F6E1E6\]:where(:not(.report-card *)) { background-color: #381d22; }
+:where(.dark) .bg-\[\#FBE3DF\]:where(:not(.report-card *)) { background-color: #38221a; }
+:where(.dark) .bg-\[\#FBE6D6\]:where(:not(.report-card *)) { background-color: #382c1a; }
+:where(.dark) .bg-\[\#FBF1D6\]:where(:not(.report-card *)) { background-color: #38361a; }
+:where(.dark) .bg-\[\#FBFAF7\]:where(:not(.report-card *)) { background-color: var(--color-head); }
+:where(.dark) .bg-\[\#FCEBD4\]:where(:not(.report-card *)) { background-color: #38311a; }
+:where(.dark) .bg-\[\#FDE3E0\]:where(:not(.report-card *)) { background-color: #38211a; }
+:where(.dark) .bg-\[\#FDF1EF\]:where(:not(.report-card *)) { background-color: #38221a; }
+:where(.dark) .bg-\[\#FDF4E7\]:where(:not(.report-card *)) { background-color: #38311a; }
+:where(.dark) .bg-\[\#FFFBEF\]:where(:not(.report-card *)) { background-color: #38361a; }
+:where(.dark) .border-\[\#E8A398\]:where(:not(.report-card *)) { border-color: #402a22; }
+:where(.dark) .border-\[\#EEEAE2\]:where(:not(.report-card *)) { border-color: var(--color-line-soft); }
+:where(.dark) .border-\[\#F3C9C2\]:where(:not(.report-card *)) { border-color: #402a22; }
+:where(.dark) .border-\[\#F3D9B8\]:where(:not(.report-card *)) { border-color: #403822; }
+:where(.dark) .text-\[\#08513A\]:where(:not(.report-card *)) { color: #699588; }
+:where(.dark) .text-\[\#1E3A6E\]:where(:not(.report-card *)) { color: #8191ae; }
+:where(.dark) .text-\[\#24396B\]:where(:not(.report-card *)) { color: #8591ac; }
+:where(.dark) .text-\[\#2F3B35\]:where(:not(.report-card *)) { color: var(--color-ink); }
+:where(.dark) .text-\[\#5C3205\]:where(:not(.report-card *)) { color: #a48d74; }
+:where(.dark) .text-\[\#7A2234\]:where(:not(.report-card *)) { color: #b5848e; }
+:where(.dark) .text-\[\#7A3426\]:where(:not(.report-card *)) { color: #ae847b; }
+:where(.dark) .text-\[\#7A4A08\]:where(:not(.report-card *)) { color: #a7885c; }
+:where(.dark) .text-\[\#7A5200\]:where(:not(.report-card *)) { color: #a78d57; }
+:where(.dark) .text-\[\#8A1C12\]:where(:not(.report-card *)) { color: #be807b; }
+:where(.dark) .text-\[\#8A3A0A\]:where(:not(.report-card *)) { color: #b8886a; }
+:where(.dark) .text-\[\#8A4B08\]:where(:not(.report-card *)) { color: #b2885c; }
+:where(.dark) .text-\[\#A3300B\]:where(:not(.report-card *)) { color: #c7816b; }
+:where(.dark) .text-\[\#B42318\]:where(:not(.report-card *)) { color: #d27a73; }
+:where(.dark) .text-\[\#B5AE9F\]:where(:not(.report-card *)) { color: var(--color-muted); }
+}
+
+.dark .tour-glass {
+  background: linear-gradient(
+    155deg,
+    rgb(32 42 38 / 0.86),
+    rgb(22 29 26 / 0.72) 55%,
+    rgb(20 48 36 / 0.74)
+  );
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(124 240 182 / 0.14),
+    0 0 28px -6px rgb(47 191 124 / 0.35),
+    0 24px 60px -20px rgb(0 0 0 / 0.7);
+}
+
+/* The report card is paper: it keeps light colours in dark mode. */
+.dark .report-card {
+  color-scheme: light;
+  --color-canvas: #f7f4ee;
+  --color-surface: #ffffff;
+  --color-ink: #18231e;
+  --color-ink-soft: #4a5751;
+  --color-muted: #6b756f;
+  --color-line: #e5e0d6;
+  --color-line-soft: #eeeae2;
+  --color-head: #f1eee7;
+  --color-track: #e3ddd1;
+  --color-line-strong: #d5d0c6;
+}
+
+/* Scrollbars stay out of sight until the pointer is over what they scroll:
+   the page's shows over the page, the AI panel's over the panel, never both. */
+html {
+  --scroll-thumb: color-mix(in oklab, var(--color-muted) 55%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+html:hover {
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+html:has(.ai-panel:hover) {
+  scrollbar-color: transparent transparent;
+}
+.hover-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.hover-scroll:hover,
+.hover-scroll:focus-within {
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+/* AI "thinking" word: a soft light sweeps across it. */
+.ai-shimmer {
+  background: linear-gradient(90deg, var(--color-muted) 0%, var(--color-muted) 35%, var(--color-brand-fg) 50%, var(--color-muted) 65%, var(--color-muted) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-shimmer 1.6s linear infinite;
+}
+@keyframes ai-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-shimmer { animation: none; color: var(--color-muted); background: none; }
 }

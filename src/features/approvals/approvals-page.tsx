@@ -130,7 +130,7 @@ export function ApprovalsPage() {
         <div className="flex flex-wrap items-start gap-5 phone:gap-4">
           <section
             aria-label={STATUS[tab].label}
-            className="min-w-0 flex-[2_1_380px] overflow-hidden rounded-2xl border border-line bg-surface"
+            className="min-w-0 flex-[2_1_23.75rem] overflow-hidden rounded-2xl border border-line bg-surface"
           >
             {list.map((a) => {
               const on = current?.id === a.id
@@ -146,7 +146,7 @@ export function ApprovalsPage() {
                   className={cn(
                     'flex w-full items-start gap-3.5 border-b border-line-soft px-5 phone:px-4 py-4 text-left text-ink last:border-b-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-btn/20',
                     on
-                      ? 'bg-brand-soft/60 shadow-[inset_4px_0_0_var(--brand-btn)]'
+                      ? 'bg-brand-soft/60 shadow-[inset_0.25rem_0_0_var(--brand-btn)]'
                       : 'bg-surface hover:bg-canvas',
                   )}
                 >
@@ -170,7 +170,7 @@ export function ApprovalsPage() {
           {current ? (
             <section
               aria-labelledby="approval-title"
-              className="flex min-w-0 flex-[3_1_520px] flex-col gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-7 phone:px-4 py-6 phone:py-4"
+              className="flex min-w-0 flex-[3_1_32.5rem] flex-col gap-5 phone:gap-4 rounded-2xl border border-line bg-surface px-7 phone:px-4 py-6 phone:py-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -263,7 +263,7 @@ export function ApprovalsPage() {
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="resize-y rounded-[10px] border border-line-strong px-3.5 py-3 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
+                    className="resize-y rounded-[0.625rem] border border-line-strong px-3.5 py-3 text-[0.9375rem] outline-none focus:border-brand-btn focus:ring-4 focus:ring-brand-btn/15"
                   />
                   <div className="flex flex-wrap justify-end gap-2.5">
                     <Button
@@ -287,7 +287,7 @@ export function ApprovalsPage() {
               ) : null}
             </section>
           ) : (
-            <div className="min-w-0 flex-[3_1_520px]">
+            <div className="min-w-0 flex-[3_1_32.5rem]">
               <EmptyState
                 illustration="caught-up"
                 title="Pick a request"

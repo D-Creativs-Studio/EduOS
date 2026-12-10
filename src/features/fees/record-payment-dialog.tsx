@@ -41,7 +41,7 @@ export function RecordPaymentDialog({
 }: RecordPaymentDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,28.75rem)] -translate-x-1/2 -translate-y-1/2">
         {/* Keyed so each opening starts with a fresh form. */}
         {open ? (
           <PaymentForm

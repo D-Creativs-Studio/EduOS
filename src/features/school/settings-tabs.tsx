@@ -51,7 +51,7 @@ export function GradingTab() {
             How the 100 marks for each subject are shared out.
           </p>
           {split.map((p, i) => (
-            <div key={i} className="grid grid-cols-[minmax(0,1fr)_88px_40px] items-center gap-2">
+            <div key={i} className="grid grid-cols-[minmax(0,1fr)_5.5rem_2.5rem] items-center gap-2">
               <input
                 aria-label={`Part ${i + 1} name`}
                 value={p.name}
@@ -110,7 +110,7 @@ export function GradingTab() {
             max={100}
             value={pass}
             onChange={(e) => setPass(clamp(e.target.valueAsNumber))}
-            className={cn(numberInput, 'w-[88px]')}
+            className={cn(numberInput, 'w-[5.5rem]')}
           />
         </label>
 
@@ -141,7 +141,7 @@ export function GradingTab() {
 
       <Card className="gap-3">
         <CardHeader className="mb-0" title="Grade bands" />
-        <div className="grid grid-cols-[64px_88px_minmax(0,1fr)] gap-x-3 text-xs font-bold uppercase tracking-wide text-muted">
+        <div className="grid grid-cols-[4rem_5.5rem_minmax(0,1fr)] gap-x-3 text-xs font-bold uppercase tracking-wide text-muted">
           <span>Grade</span>
           <span>From</span>
           <span>Remark</span>
@@ -152,7 +152,7 @@ export function GradingTab() {
             return (
               <div
                 key={i}
-                className="grid grid-cols-[64px_88px_minmax(0,1fr)] items-center gap-x-3 border-t border-line-soft py-1.5"
+                className="grid grid-cols-[4rem_5.5rem_minmax(0,1fr)] items-center gap-x-3 border-t border-line-soft py-1.5"
               >
                 <span className={cn('font-display text-lg', fail ? 'text-owe' : 'text-ink')}>
                   {b.grade}

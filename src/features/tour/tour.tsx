@@ -124,7 +124,7 @@ const STEPS: TourStep[] = [
   {
     route: '/app/messages',
     title: "You're ready to go",
-    body: 'Most schools start with these three. Pick one, or close this and explore on your own.',
+    body: 'Pick one to get started, or close this and explore on your own.',
   },
 ]
 
@@ -135,7 +135,46 @@ const FIRST_TASKS = [
 ]
 
 const GAP = 12
-const PAD = 6
+const PAD = 4
+/** How far the soft and the tight glow spread past the highlighted part. */
+const GLOW = 12
+const NEAR = 3
+
+/**
+ * Stops the page scrolling under the tour (wheel, touch, keys and the
+ * scrollbar). The tour can still scroll the page itself to bring a target
+ * into view. The scrollbar's width is kept as padding so nothing shifts.
+ */
+function useScrollLock() {
+  useEffect(() => {
+    const root = document.documentElement
+    const body = document.body
+    const gutter = window.innerWidth - root.clientWidth
+    const before = {
+      overflow: root.style.overflow,
+      overscroll: root.style.overscrollBehavior,
+      padding: body.style.paddingRight,
+    }
+    root.style.overflow = 'hidden'
+    root.style.overscrollBehavior = 'none'
+    if (gutter > 0) body.style.paddingRight = `${gutter}px`
+
+    // iOS Safari ignores overflow: hidden for touch scrolling.
+    const stopTouch = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault()
+    }
+    const stopWheel = (event: WheelEvent) => event.preventDefault()
+    document.addEventListener('touchmove', stopTouch, { passive: false })
+    document.addEventListener('wheel', stopWheel, { passive: false })
+    return () => {
+      root.style.overflow = before.overflow
+      root.style.overscrollBehavior = before.overscroll
+      body.style.paddingRight = before.padding
+      document.removeEventListener('touchmove', stopTouch)
+      document.removeEventListener('wheel', stopWheel)
+    }
+  }, [])
+}
 
 interface Box {
   top: number
@@ -322,25 +361,22 @@ function TourCard({
       tabIndex={-1}
       onKeyDown={trapFocus}
       style={style}
-      className="fixed z-[62] w-[min(360px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 phone:p-4 shadow-panel transition-[top,left] duration-300 ease-out focus:outline-none motion-reduce:transition-none"
+      className="fixed z-[62] w-[min(22.5rem,calc(100vw-1.5rem))] tour-glass rounded-2xl p-5 phone:p-4 transition-[top,left] duration-300 ease-out focus:outline-none motion-reduce:transition-none"
     >
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-btn">
-          {last ? 'Tour complete' : `Step ${index + 1} of ${STEPS.length - 1}`}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="tour-title" className="font-display text-[1.35rem] leading-tight text-ink">
+          {step.title}
+        </h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close the tour"
-          className="-mr-2 -mt-1 grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+          className="-mr-2 -mt-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
 
-      <h2 id="tour-title" className="mt-1 font-display text-[1.35rem] leading-tight text-ink">
-        {step.title}
-      </h2>
       <p id="tour-body" className="mt-1.5 text-sm leading-relaxed text-ink-soft">
         {body}
       </p>
@@ -354,7 +390,7 @@ function TourCard({
                 <button
                   type="button"
                   onClick={() => onTask(task.to)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-line px-3 text-left text-sm font-semibold phone:min-h-10 text-ink transition-colors hover:border-brand-btn hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-white/70 bg-white/45 px-3 text-left text-sm font-semibold phone:min-h-10 text-ink transition-colors hover:border-brand-btn hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-btn">
                     <Icon className="size-4" aria-hidden="true" />
@@ -376,7 +412,7 @@ function TourCard({
               key={s.title}
               className={cn(
                 'h-1 flex-1 rounded-full transition-colors',
-                i <= index ? 'bg-brand-btn' : 'bg-line',
+                i <= index ? 'bg-brand-btn' : 'bg-white/60',
               )}
             />
           ))}
@@ -404,6 +440,7 @@ function TourCard({
 }
 
 function Walkthrough({ index }: { index: number }) {
+  useScrollLock()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { w: vw, h: vh } = useViewport()
@@ -486,18 +523,52 @@ function Walkthrough({ index }: { index: number }) {
         aria-hidden="true"
         className={cn(
           'fixed inset-0 z-[60]',
-          hole ? 'bg-transparent' : 'animate-fade bg-ink/45',
+          hole ? 'bg-transparent' : 'animate-fade bg-scrim/60',
         )}
       />
       {hole ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed z-[61] rounded-[14px] ring-2 ring-white/90 transition-all duration-300 ease-out motion-reduce:transition-none"
-          style={{
-            ...hole,
-            boxShadow: '0 0 0 9999px rgba(15, 23, 20, 0.5)',
-          }}
-        />
+        <>
+          {/* Dims everything outside the highlighted part. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed z-[61] rounded-[0.875rem] transition-all duration-300 ease-out motion-reduce:transition-none"
+            style={{
+              ...hole,
+              // An even neon haze all round, then a deep dim so it stands out.
+              boxShadow: [
+                '0 0 6px 0 rgb(52 232 158 / 0.7)',
+                '0 0 16px 1px rgb(34 200 120 / 0.35)',
+                '0 0 0 9999px rgb(4 12 9 / 0.74)',
+              ].join(', '),
+            }}
+          />
+          {/* Wide soft bloom, a tight bright bloom, then the crisp edge. */}
+          <div
+            aria-hidden="true"
+            className="tour-glow tour-glow-soft z-[61]"
+            style={{
+              top: hole.top - GLOW,
+              left: hole.left - GLOW,
+              width: hole.width + GLOW * 2,
+              height: hole.height + GLOW * 2,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="tour-glow tour-glow-near z-[61]"
+            style={{
+              top: hole.top - NEAR,
+              left: hole.left - NEAR,
+              width: hole.width + NEAR * 2,
+              height: hole.height + NEAR * 2,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="tour-glow tour-glow-edge z-[61]"
+            style={hole}
+          />
+        </>
       ) : null}
       {waiting ? null : (
         <TourCard
@@ -540,9 +611,9 @@ function WelcomeDialog({ open }: { open: boolean }) {
           event.preventDefault()
           startRef.current?.focus()
         }}
-        className="animate-pop left-1/2 top-1/2 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden p-0 phone:p-0">
+        className="animate-pop left-1/2 top-1/2 w-[min(92vw,26.25rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden p-0 phone:p-0">
         <div className="flex items-center gap-3 bg-brand-deep px-6 phone:px-4 py-5 phone:py-4 text-white">
-          <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-white text-[#0c5b3c]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[0.8125rem] bg-white text-[#0c5b3c]">
             <EduosMark className="size-8" />
           </span>
           <div className="min-w-0">

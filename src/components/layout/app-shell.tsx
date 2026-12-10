@@ -5,13 +5,16 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import {
   ChevronDown,
   Compass,
+  Monitor,
+  Moon,
+  Sun,
   KeyRound,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 import { MobileNav } from '@/components/layout/mobile-nav'
@@ -22,9 +25,13 @@ import { OfflineState, useOffline } from '@/components/app/offline-state'
 import { ToastProvider } from '@/components/app/toast'
 import { useOnboarding } from '@/features/onboarding/state'
 import { ProductTour } from '@/features/tour/tour'
-import { startTour } from '@/features/tour/store'
+import { Assistant } from '@/features/assistant/assistant'
+import { startTour, useTour } from '@/features/tour/store'
+import { PANEL_WIDTH, useAssistantOpen } from '@/features/assistant/panel'
 import { brandVars } from '@/lib/brand'
-import { NAV_SECTIONS, findNavItem } from '@/lib/nav'
+import { useTheme } from '@/lib/theme'
+import type { ThemePref } from '@/lib/theme'
+import { NAV_SECTIONS, findNavItem, shellTitle } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 
 const COLLAPSE_KEY = 'eduos.sidebar.collapsed'
@@ -123,7 +130,7 @@ function NavList({
                     aria-label={collapsed ? name : undefined}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex min-h-11 items-center gap-3 rounded-[10px] text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 short:min-h-10 tight:min-h-9',
+                        'relative flex min-h-11 items-center gap-3 rounded-[0.625rem] text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 short:min-h-10 tight:min-h-9',
                         collapsed ? 'justify-center px-0' : 'px-3',
                         isActive
                           ? 'bg-white/[0.14] font-semibold text-white'
@@ -132,7 +139,7 @@ function NavList({
                     }
                   >
                     <Icon
-                      className="size-[18px] shrink-0"
+                      className="size-[1.125rem] shrink-0"
                       strokeWidth={2}
                       aria-hidden="true"
                     />
@@ -223,14 +230,14 @@ function Rail({
           aria-expanded={false}
           aria-controls="app-sidebar"
           aria-label="Expand sidebar"
-          className="group relative grid size-11 place-items-center rounded-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          className="group relative grid size-11 place-items-center rounded-[0.6875rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         >
           <span className="transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
             <Logo tone="light" compact />
           </span>
           <span
             aria-hidden="true"
-            className="absolute inset-0 grid place-items-center rounded-[11px] bg-white/10 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="absolute inset-0 grid place-items-center rounded-[0.6875rem] bg-white/10 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
           >
             <PanelLeftOpen className="size-5" />
           </span>
@@ -249,7 +256,7 @@ function Rail({
             title="Collapse sidebar"
             className="grid size-9 shrink-0 place-items-center rounded-lg text-rail-muted transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
-            <PanelLeftClose className="size-[18px]" aria-hidden="true" />
+            <PanelLeftClose className="size-[1.125rem]" aria-hidden="true" />
           </button>
         ) : null}
       </>
@@ -273,8 +280,15 @@ function Rail({
   )
 }
 
+const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'Device', icon: Monitor },
+]
+
 function UserMenu() {
   const { state } = useOnboarding()
+  const theme = useTheme()
   const navigate = useNavigate()
   const fullName = state.account.fullName.trim() || 'School admin'
   const [changing, setChanging] = useState(false)
@@ -291,12 +305,12 @@ function UserMenu() {
         >
           <span
             aria-hidden="true"
-            className="grid size-[38px] place-items-center rounded-full bg-brand-btn text-sm font-bold text-white"
+            className="grid size-[2.375rem] place-items-center rounded-full bg-brand-btn text-sm font-bold text-white"
           >
             {initialsOf(fullName)}
           </span>
           <span className="hidden sm:block">
-            <span className="block max-w-[150px] truncate text-[0.9375rem] font-semibold leading-tight text-ink">
+            <span className="block max-w-[9.375rem] truncate text-[0.9375rem] font-semibold leading-tight text-ink">
               {fullName}
             </span>
             <span className="block text-xs leading-tight text-muted">
@@ -323,6 +337,31 @@ function UserMenu() {
               {state.account.email || 'demo@eduos.app'}
             </p>
           </div>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Label className="px-3 pb-1.5 pt-1 text-xs font-semibold text-muted">
+            Appearance
+          </DropdownMenu.Label>
+          <DropdownMenu.RadioGroup
+            value={theme.pref}
+            onValueChange={(v) => theme.setPref(v as ThemePref)}
+            className="mx-1.5 mb-1 grid grid-cols-3 gap-1 rounded-[0.625rem] bg-head p-1"
+          >
+            {THEMES.map((t) => {
+              const Icon = t.icon
+              return (
+                <DropdownMenu.RadioItem
+                  key={t.value}
+                  value={t.value}
+                  // Keep the menu open so the change can be seen.
+                  onSelect={(event) => event.preventDefault()}
+                  className="flex cursor-pointer flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-xs font-medium text-ink-soft outline-none data-[highlighted]:bg-surface/70 data-[state=checked]:bg-surface data-[state=checked]:text-ink data-[state=checked]:shadow-sm"
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {t.label}
+                </DropdownMenu.RadioItem>
+              )
+            })}
+          </DropdownMenu.RadioGroup>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item
             onSelect={() => {
@@ -375,18 +414,21 @@ function useTermLabel() {
 }
 
 /** Pages whose title lives in the top bar rather than above the page. */
-const HEADER_TITLES: Record<string, string> = { '/app/school': 'School' }
-
 export function AppShell() {
   const { state } = useOnboarding()
+  const { dark } = useTheme()
   const [collapsed, toggleCollapsed] = useCollapsedRail()
   const [query, setQuery] = useState('')
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const termLabel = useTermLabel()
   const current = findNavItem(pathname)
-  const headerTitle = HEADER_TITLES[pathname.replace(/\/$/, '')]
+  const headerTitle = shellTitle(pathname)
   const offline = useOffline()
+  const tour = useTour()
+  const assistantOpen = useAssistantOpen()
+  // The panel hides while offline or during the tour, so only make room when it shows.
+  const docked = assistantOpen && !offline && tour?.status !== 'running'
 
   // Show the EduOS loader for a moment whenever the page changes. Query
   // changes (search, filters) don't count. The first page is covered by the
@@ -405,14 +447,14 @@ export function AppShell() {
   // the school's colour too.
   useEffect(() => {
     const root = document.documentElement
-    const vars = brandVars(state.profile.color) as Record<string, string>
+    const vars = brandVars(state.profile.color, dark) as Record<string, string>
     for (const [name, value] of Object.entries(vars)) {
       root.style.setProperty(name, value)
     }
     return () => {
       for (const name of Object.keys(vars)) root.style.removeProperty(name)
     }
-  }, [state.profile.color])
+  }, [state.profile.color, dark])
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -425,7 +467,7 @@ export function AppShell() {
       <div
         className={cn(
           'min-h-svh bg-canvas lg:grid lg:transition-[grid-template-columns] lg:duration-200 motion-reduce:transition-none',
-          collapsed ? 'lg:grid-cols-[76px_1fr]' : 'lg:grid-cols-[264px_1fr]',
+          collapsed ? 'lg:grid-cols-[4.75rem_1fr]' : 'lg:grid-cols-[16.5rem_1fr]',
         )}
       >
         <a
@@ -447,11 +489,16 @@ export function AppShell() {
           <Rail collapsed={collapsed} onToggle={toggleCollapsed} />
         </aside>
 
-        <div className="flex min-h-svh min-w-0 flex-col">
+        {/* The AI panel docks on the right and the page narrows beside it. Below
+            1200px that would leave too little room, so it floats over the page. */}
+        <div
+          style={docked ? ({ '--ai-w': PANEL_WIDTH } as CSSProperties) : undefined}
+          className="flex min-h-svh min-w-0 flex-col min-[75rem]:pr-[var(--ai-w,0rem)] lg:transition-[padding] lg:duration-200 motion-reduce:transition-none"
+        >
           <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas/90 px-4 phone:px-3 py-3 backdrop-blur sm:px-6 sm:py-3.5 lg:px-9">
-            {/* One row on every screen: search, then term and account. Pages
-                listed in HEADER_TITLES show their title here instead (from
-                tablet up); the rest show it below. */}
+            {/* One row on every screen: top-level page name (from
+                tablet up), search, then term and account. Deeper pages (a class
+                register, a staff profile) show their own heading below. */}
             {headerTitle ? (
               <h1 className="hidden shrink-0 font-display text-[1.75rem] leading-none text-ink sm:block">
                 {headerTitle}
@@ -461,9 +508,9 @@ export function AppShell() {
               role="search"
               data-tour="search"
               onSubmit={search}
-              className="min-w-0 flex-1 sm:max-w-[420px]"
+              className="min-w-0 flex-1 sm:max-w-[26.25rem]"
             >
-              <label className="flex min-h-11 items-center gap-2.5 rounded-[10px] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
+              <label className="flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15">
                 <svg
                   width="16"
                   height="16"
@@ -489,7 +536,11 @@ export function AppShell() {
             </form>
 
             <div data-tour="account" className="ml-auto flex shrink-0 items-center gap-3">
-              <span className="hidden min-h-11 items-center rounded-full border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink md:inline-flex">
+              <span className={cn(
+                  'hidden min-h-11 items-center rounded-full border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink',
+                  // Beside the AI panel there is less room: keep it for wide screens.
+                  docked ? 'min-[100rem]:inline-flex' : 'md:inline-flex',
+                )}>
                 {termLabel}
               </span>
               <UserMenu />
@@ -498,7 +549,7 @@ export function AppShell() {
 
           <main
             id="main"
-            className="flex-1 px-4 phone:px-3 pb-32 pt-6 phone:pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7"
+            className="flex-1 px-4 phone:px-3 pb-32 pt-6 phone:pt-4 sm:px-6 lg:px-9 lg:pb-32 lg:pt-7"
           >
             {offline ? <OfflineState /> : null}
             {/* Hidden, not removed, while offline so anything typed is kept. */}
@@ -516,6 +567,7 @@ export function AppShell() {
 
         <MobileNav />
         {offline ? null : <ProductTour />}
+        {offline ? null : <Assistant />}
       </div>
     </ToastProvider>
   )

@@ -1,4 +1,4 @@
-import { ImageUp, Pencil, Pipette } from 'lucide-react'
+import { Check, Copy, ImageUp, Pencil, Pipette } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import {
@@ -42,7 +42,7 @@ const SWATCHES = [
 ]
 
 const dots =
-  'bg-[radial-gradient(rgba(255,255,255,0.16)_1.5px,transparent_1.5px)] bg-[length:18px_18px]'
+  'bg-[radial-gradient(rgba(255,255,255,0.16)_0.0938rem,transparent_0.0938rem)] bg-[length:1.125rem_1.125rem]'
 
 export function SchoolPage() {
   usePageTitle('School')
@@ -92,7 +92,7 @@ export function SchoolPage() {
           // From tablet width up the banner is the crop frame's exact shape
           // (6:1, COVER_ASPECT), so the saved cover shows exactly as framed.
           // Phones use a fixed height instead, which trims the sides.
-          className="relative h-[112px] sm:h-auto sm:aspect-[6/1]"
+          className="relative h-[7rem] sm:h-auto sm:aspect-[6/1]"
           style={{ backgroundColor: state.profile.color }}
         >
           {state.profile.cover ? (
@@ -143,13 +143,13 @@ export function SchoolPage() {
                 onClick={() => logoInput.current?.click()}
                 aria-label={state.profile.logo ? 'Change school logo' : 'Upload school logo'}
                 title={state.profile.logo ? 'Change logo' : 'Upload logo'}
-                className="animate-fade absolute -bottom-1.5 -right-1.5 grid size-9 place-items-center rounded-full border-[3px] border-white bg-brand-btn text-white shadow-[0_2px_8px_rgba(13,59,42,0.25)] transition-colors hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30"
+                className="animate-fade absolute -bottom-1.5 -right-1.5 grid size-9 place-items-center rounded-full border-[0.1875rem] border-white bg-brand-btn text-white shadow-[0_0.125rem_0.5rem_rgba(13,59,42,0.25)] transition-colors hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30"
               >
                 <Pencil className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
               </button>
             ) : null}
           </div>
-          <div className="min-w-0 flex-[1_1_300px]">
+          <div className="min-w-0 flex-[1_1_18.75rem]">
             <p className="flex items-center gap-2 font-display text-[1.9rem] leading-tight">
               {name}
               <VerifiedMark />
@@ -210,7 +210,8 @@ export function SchoolPage() {
 
 function ProfileTab({ onEdit }: { onEdit: () => void }) {
   const { state } = useOnboarding()
-  const details = [
+  const details: { k: string; v: string; copy?: boolean }[] = [
+    { k: 'School ID', v: state.schoolId, copy: true },
     { k: 'School type', v: state.profile.type || 'Not set' },
     {
       k: 'Address',
@@ -224,7 +225,6 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
     { k: 'Proprietor', v: state.account.fullName || 'Not set' },
     { k: 'Principal', v: SCHOOL_DETAILS.principal },
     { k: 'Registration no.', v: SCHOOL_DETAILS.registration },
-    { k: 'School code', v: SCHOOL_DETAILS.code },
   ]
 
   return (
@@ -246,10 +246,17 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
           {details.map((d) => (
             <div
               key={d.k}
-              className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-line-soft py-2.5 text-[0.9375rem] sm:grid-cols-[150px_minmax(0,1fr)]"
+              className="grid grid-cols-[8.125rem_minmax(0,1fr)] gap-3 border-t border-line-soft py-2.5 text-[0.9375rem] sm:grid-cols-[9.375rem_minmax(0,1fr)]"
             >
               <dt className="text-muted">{d.k}</dt>
-              <dd className="font-medium">{d.v}</dd>
+              {d.copy ? (
+                <dd className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="whitespace-nowrap font-mono font-semibold tracking-wide">{d.v}</span>
+                  <CopyButton value={d.v} label={d.k} />
+                </dd>
+              ) : (
+                <dd className="font-medium">{d.v}</dd>
+              )}
             </div>
           ))}
         </dl>
@@ -371,7 +378,7 @@ function BrandingTab() {
                     />
                     <span
                       aria-hidden="true"
-                      className="block size-[34px] cursor-pointer rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink"
+                      className="block size-[2.125rem] cursor-pointer rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink"
                       style={{
                         backgroundColor: w.hex,
                         boxShadow: on ? `inset 0 0 0 3px #fff, 0 0 0 2px ${w.hex}` : undefined,
@@ -381,10 +388,10 @@ function BrandingTab() {
                 )
               })}
             </div>
-            <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line-strong bg-surface py-2 pl-2 pr-3 text-sm font-semibold focus-within:ring-4 focus-within:ring-brand-btn/20">
+            <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface py-2 pl-2 pr-3 text-sm font-semibold focus-within:ring-4 focus-within:ring-brand-btn/20">
               <span
                 aria-hidden="true"
-                className="size-[26px] rounded-full bg-[conic-gradient(#F00,#FF0,#0F0,#0FF,#00F,#F0F,#F00)]"
+                className="size-[1.625rem] rounded-full bg-[conic-gradient(#F00,#FF0,#0F0,#0FF,#00F,#F0F,#F00)]"
               />
               Custom colour
               <input
@@ -453,7 +460,7 @@ function BrandingTab() {
         </p>
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="relative h-16" style={{ backgroundColor: brand }}>
-            <div aria-hidden="true" className={cn('absolute inset-0 bg-[length:16px_16px]', dots)} />
+            <div aria-hidden="true" className={cn('absolute inset-0 bg-[length:1rem_1rem]', dots)} />
           </div>
           <div className="flex items-end gap-3.5 px-5 phone:px-4 pb-4">
             <SchoolLogo size="sm" color={brand} />
@@ -471,7 +478,7 @@ function BrandingTab() {
           <div className="flex items-center gap-3.5 px-5 phone:px-4 py-4">
             <span
               aria-hidden="true"
-              className="grid size-[52px] place-items-center rounded-xl border-2 font-display text-[1.2rem]"
+              className="grid size-[3.25rem] place-items-center rounded-xl border-2 font-display text-[1.2rem]"
               style={{ borderColor: brand, color: brand }}
             >
               {initialsOf(name)}
@@ -506,7 +513,7 @@ function BrandingTab() {
               </span>
               <span className="text-xs font-semibold text-muted">Receipt</span>
             </div>
-            <div className="h-[3px] rounded-sm" style={{ backgroundColor: brand }} />
+            <div className="h-[0.1875rem] rounded-sm" style={{ backgroundColor: brand }} />
             <div className="flex justify-between text-[0.8125rem]">
               <span>GA-2026-0420</span>
               <strong>₦50,000</strong>
@@ -539,9 +546,9 @@ function SchoolLogo({
   const name = state.account.schoolName || 'Your school'
   const tint = color ?? state.profile.color
   const box = {
-    lg: 'size-[104px] rounded-[22px] border-[3px] border-white text-[2.4rem] shadow-[0_4px_14px_rgba(13,59,42,0.16)]',
-    md: 'size-16 rounded-[14px] border border-line text-2xl',
-    sm: 'relative z-[1] -mt-[30px] size-16 rounded-[14px] border-[3px] border-white text-[1.4rem] shadow-[0_3px_10px_rgba(13,59,42,0.16)]',
+    lg: 'size-[6.5rem] rounded-[1.375rem] border-[0.1875rem] border-white text-[2.4rem] shadow-[0_0.25rem_0.875rem_rgba(13,59,42,0.16)]',
+    md: 'size-16 rounded-[0.875rem] border border-line text-2xl',
+    sm: 'relative z-[1] -mt-[1.875rem] size-16 rounded-[0.875rem] border-[0.1875rem] border-white text-[1.4rem] shadow-[0_0.1875rem_0.625rem_rgba(13,59,42,0.16)]',
   }[size]
   return (
     <span
@@ -583,3 +590,23 @@ function contrastWithWhite(hex: string) {
   return 1.05 / (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] + 0.05)
 }
 
+
+/** Small copy button for IDs people read out or paste elsewhere. */
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(value)
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1600)
+      }}
+      aria-label={copied ? `${label} copied` : `Copy ${label}`}
+      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[0.8125rem] font-semibold text-brand-btn transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
+    >
+      {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
+}

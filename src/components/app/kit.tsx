@@ -4,7 +4,8 @@
 import * as Tabs from '@radix-ui/react-tabs'
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { shellTitle } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { EmptyIllustration } from './empty-illustrations'
 import type { EmptyKind } from './empty-illustrations'
@@ -22,6 +23,9 @@ export function PageHeader({
   eyebrow?: ReactNode
   actions?: ReactNode
 }) {
+  // The top bar already shows this page's name from tablet up.
+  const { pathname } = useLocation()
+  const inBar = typeof title === 'string' && title === shellTitle(pathname)
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
@@ -30,12 +34,13 @@ export function PageHeader({
           className={cn(
             'font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.5rem]',
             eyebrow && 'mt-1.5',
+            inBar && 'sm:hidden',
           )}
         >
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1.5 text-[0.9375rem] text-muted">{subtitle}</p>
+          <p className={cn('mt-1.5 text-[0.9375rem] text-muted', inBar && 'sm:mt-0')}>{subtitle}</p>
         ) : null}
       </div>
       {actions ? (
@@ -362,7 +367,7 @@ export function UnderlineTabs<T extends string>({
           // Scrolls sideways on narrow screens, without a visible scrollbar;
           // the faded edge shows there's more.
           'relative flex touch-pan-x gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          baseline && 'shadow-[inset_0_-1px_0_var(--color-line)]',
+          baseline && 'shadow-[inset_0_-0.0625rem_0_var(--color-line)]',
         )}
       >
         {options.map((option) => (
@@ -513,7 +518,7 @@ export function SearchField({
   return (
     <label
       className={cn(
-        'flex min-h-11 items-center gap-2.5 rounded-[10px] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15',
+        'flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-muted focus-within:border-brand-btn focus-within:ring-4 focus-within:ring-brand-btn/15',
         className,
       )}
     >
@@ -574,11 +579,11 @@ export function EmptyState({
       )}
     >
       {illustration ? (
-        <EmptyIllustration kind={illustration} className="h-auto w-[200px] max-w-full sm:w-[220px]" />
+        <EmptyIllustration kind={illustration} className="h-auto w-[12.5rem] max-w-full sm:w-[13.75rem]" />
       ) : null}
       <h2 className="mt-1.5 font-display text-[1.3125rem] leading-tight text-ink">{title}</h2>
       {body ? (
-        <p className="max-w-[300px] text-[0.9375rem] leading-relaxed text-ink-soft">{body}</p>
+        <p className="max-w-[18.75rem] text-[0.9375rem] leading-relaxed text-ink-soft">{body}</p>
       ) : null}
       {action ? <div className="mt-1.5 flex flex-wrap justify-center gap-2.5">{action}</div> : null}
     </div>

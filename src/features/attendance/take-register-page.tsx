@@ -129,7 +129,7 @@ export function TakeRegisterPage() {
         />
       ) : (
         <div className="flex flex-wrap items-start gap-5 phone:gap-4">
-          <section className="min-w-0 flex-[2_1_380px] overflow-hidden rounded-2xl border border-line bg-surface">
+          <section className="min-w-0 flex-[2_1_23.75rem] overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-[#FBFAF7] px-5 phone:px-4 py-4">
               <p className="text-[0.9375rem]" aria-live="polite">
                 <strong className="font-display text-[1.375rem]">{present}</strong>{' '}
@@ -162,7 +162,7 @@ export function TakeRegisterPage() {
                   <li key={name}>
                     <label
                       className={cn(
-                        'flex min-h-12 cursor-pointer items-center gap-3.5 rounded-[10px] px-2 py-2',
+                        'flex min-h-12 cursor-pointer items-center gap-3.5 rounded-[0.625rem] px-2 py-2',
                         off && 'bg-[#FDF1EF]',
                         locked && 'cursor-default',
                       )}
@@ -224,7 +224,7 @@ export function TakeRegisterPage() {
             </div>
           </section>
 
-          <section className="min-w-0 flex-[3_1_520px] overflow-hidden rounded-2xl border border-line bg-surface">
+          <section className="min-w-0 flex-[3_1_32.5rem] overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line-soft px-5 phone:px-4 py-4">
               <div>
                 <h2 className="font-display text-xl text-ink">
@@ -243,7 +243,7 @@ export function TakeRegisterPage() {
               </Button>
             </div>
             <div className="relative overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse text-sm">
+              <table className="w-full min-w-[32.5rem] border-collapse text-sm">
                 <thead>
                   <tr>
                     <th
@@ -268,7 +268,7 @@ export function TakeRegisterPage() {
                     ))}
                     <th
                       scope="col"
-                      className="w-[70px] border border-line bg-head px-2 py-2.5 text-center font-semibold"
+                      className="w-[4.375rem] border border-line bg-head px-2 py-2.5 text-center font-semibold"
                     >
                       Week
                     </th>

@@ -22,7 +22,7 @@ const moreBadge = moreSections
   .reduce((sum, i) => sum + (i.badge ?? 0), 0)
 
 const barButton =
-  'relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
+  'relative flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
 
 function Badge({ count }: { count: number }) {
   return (
@@ -70,10 +70,10 @@ export function MobileNav() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 z-40 mx-auto max-w-[520px] lg:hidden"
+        className="fixed inset-x-3 z-40 mx-auto max-w-[32.5rem] lg:hidden"
         style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
       >
-        <div data-tour="nav" className="flex items-center gap-1 rounded-full bg-brand-deep p-1.5 shadow-[0_10px_30px_rgba(13,40,30,0.28)]">
+        <div data-tour="nav" className="flex items-center gap-1 rounded-full bg-brand-deep p-1.5 shadow-[0_0.625rem_1.875rem_rgba(13,40,30,0.28)]">
           {primaryItems.map((item) => (
             <BarLink key={item.to} item={item} />
           ))}
@@ -95,9 +95,9 @@ export function MobileNav() {
       </nav>
 
       <Dialog.Portal>
-        <Dialog.Overlay className="animate-fade fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px] lg:hidden" />
+        <Dialog.Overlay className="animate-fade fixed inset-0 z-50 bg-scrim/35 backdrop-blur-[0.125rem] lg:hidden" />
         <Dialog.Content
-          className="animate-sheet fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto rounded-t-[28px] bg-brand-deep px-4 pt-3 text-white focus:outline-none lg:hidden"
+          className="animate-sheet fixed inset-x-0 bottom-0 z-50 max-h-[85svh] overflow-y-auto rounded-t-[1.75rem] bg-brand-deep px-4 pt-3 text-white focus:outline-none lg:hidden"
           style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}
         >
           <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
@@ -133,17 +133,17 @@ export function MobileNav() {
                         aria-label={item.badge ? `${item.label}, ${item.badge} waiting` : undefined}
                         className={({ isActive }) =>
                           cn(
-                            'relative flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-[0.8125rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                            'relative flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-[0.8125rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
                             isActive ? 'bg-white text-brand-deep' : 'bg-white/[0.08] text-rail-text hover:bg-white/[0.14] hover:text-white',
                           )
                         }
                       >
-                        <Icon className="size-[22px]" aria-hidden="true" />
+                        <Icon className="size-[1.375rem]" aria-hidden="true" />
                         <span>{item.label}</span>
                         {item.badge ? (
                           <span
                             aria-hidden="true"
-                            className="absolute right-2 top-2 rounded-full bg-alert px-1.5 text-[0.6875rem] font-bold leading-[18px] text-white"
+                            className="absolute right-2 top-2 rounded-full bg-alert px-1.5 text-[0.6875rem] font-bold leading-[1.125rem] text-white"
                           >
                             {item.badge}
                           </span>

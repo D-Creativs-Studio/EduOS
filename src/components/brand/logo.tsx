@@ -13,13 +13,13 @@ export function Logo({ tone = 'dark', compact = false, className }: LogoProps) {
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <span
         className={cn(
-          'grid size-9 place-items-center rounded-[11px]',
+          'grid size-9 place-items-center rounded-[0.6875rem]',
           // The EduOS green mark on a white tile, as on the loading screen.
           tone === 'light' ? 'bg-white text-[#0c5b3c]' : 'bg-white text-[#0c5b3c] ring-1 ring-line',
         )}
         aria-hidden="true"
       >
-        <EduosMark className="size-[30px]" />
+        <EduosMark className="size-[1.875rem]" />
       </span>
       <span
         className={cn(

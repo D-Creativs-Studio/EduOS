@@ -15,6 +15,7 @@ import { TextField } from '@/components/ui/field'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
 import { CLASSES, LEVELS, SUBJECTS } from './data'
+import { countIn, useRoster } from './roster'
 import type { ClassArm, ResultStatus } from './data'
 
 const resultTone: Record<ResultStatus, string> = {
@@ -33,9 +34,12 @@ export function ClassesPage() {
   const [selected, setSelected] = useState('SS2 Science')
   const [adding, setAdding] = useState(false)
 
-  const shown = classes.filter((c) => level === 'all' || c.level === level)
-  const detail = classes.find((c) => c.name === selected) ?? classes[0]
-  const total = classes.reduce((n, c) => n + c.students, 0)
+  // Student counts come from the class registers, so assigning updates them.
+  const roster = useRoster()
+  const counted = classes.map((c) => ({ ...c, students: countIn(roster, c.name) }))
+  const shown = counted.filter((c) => level === 'all' || c.level === level)
+  const detail = counted.find((c) => c.name === selected) ?? counted[0]
+  const total = counted.reduce((n, c) => n + c.students, 0)
 
   return (
     <div className="flex flex-col gap-6 phone:gap-4">
@@ -74,7 +78,7 @@ export function ClassesPage() {
         ]}
       />
 
-      <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
+      <div className="grid items-start gap-5 phone:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)]">
         {shown.length === 0 ? (
           <EmptyState
             illustration="students"
@@ -115,9 +119,7 @@ export function ClassesPage() {
             <Button
               size="sm"
               onClick={() =>
-                navigate(
-                  `/app/attendance/take?class=${encodeURIComponent(detail.name)}`,
-                )
+                navigate(`/app/classes/${encodeURIComponent(detail.name)}`)
               }
             >
               Open register
@@ -268,7 +270,7 @@ function AddClassDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="animate-pop left-1/2 top-1/2 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2">
         <form onSubmit={submit} noValidate className="space-y-5 phone:space-y-4">
           <div>
             <DialogTitle className="font-display text-2xl">

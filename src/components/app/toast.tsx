@@ -13,7 +13,7 @@ type Notify = (title: string, body?: string) => void
 
 const ToastContext = createContext<Notify>(() => {})
 
-/** Show a short confirmation in the bottom-right corner. */
+/** Show a short confirmation at the bottom centre of the screen. */
 export function useNotify() {
   return useContext(ToastContext)
 }
@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={notify}>
-      <ToastPrimitive.Provider swipeDirection="right" duration={5000}>
+      <ToastPrimitive.Provider swipeDirection="down" duration={5000}>
         {children}
         {notices.map((notice) => (
           <ToastPrimitive.Root
@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </div>
           </ToastPrimitive.Root>
         ))}
-        <ToastPrimitive.Viewport className="fixed bottom-28 right-4 z-[60] lg:bottom-4 flex w-[min(92vw,380px)] flex-col gap-2 outline-none" />
+        <ToastPrimitive.Viewport className="fixed bottom-28 left-1/2 z-[60] flex w-[min(92vw,23.75rem)] -translate-x-1/2 flex-col gap-2 outline-none lg:bottom-6" />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   )

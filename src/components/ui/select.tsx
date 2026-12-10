@@ -48,7 +48,7 @@ export function SelectField({
           id={triggerId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className="flex h-11 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-surface px-3.5 text-left text-[0.9375rem] text-ink transition-colors data-[placeholder]:text-muted/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 aria-invalid:border-danger"
+          className="flex h-11 w-full items-center justify-between gap-3 rounded-[0.625rem] border border-line-strong bg-surface px-3.5 text-left text-[0.9375rem] text-ink transition-colors data-[placeholder]:text-muted/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 aria-invalid:border-danger"
         >
           {/* Long choices stay on one line and end in an ellipsis. */}
           <span className="min-w-0 flex-1 truncate">

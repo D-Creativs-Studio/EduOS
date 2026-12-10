@@ -109,7 +109,7 @@ export function AttendancePage() {
       </StatGrid>
 
       <div className="flex flex-wrap items-start gap-5 phone:gap-4">
-        <section className="flex min-w-0 flex-[3_1_600px] flex-col gap-3.5">
+        <section className="flex min-w-0 flex-[3_1_37.5rem] flex-col gap-3.5">
           <FilterChips
             label="Filter classes"
             value={filter}
@@ -172,7 +172,7 @@ export function AttendancePage() {
                         <span className="flex items-center gap-2.5">
                           <Bar
                             value={pct}
-                            className="w-[90px]"
+                            className="w-[5.625rem]"
                             fill={pct < 90 ? 'bg-[#C08A1E]' : 'bg-brand-btn'}
                           />
                           <span className="whitespace-nowrap text-sm">
@@ -202,7 +202,7 @@ export function AttendancePage() {
           )}
         </section>
 
-        <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-5 phone:gap-4">
+        <div className="flex min-w-0 flex-[2_1_20rem] flex-col gap-5 phone:gap-4">
           <Card>
             <CardHeader title="Not marked yet" />
             {unmarked.length === 0 ? (
@@ -248,7 +248,7 @@ export function AttendancePage() {
             {LEVEL_WEEK.map(([name, v]) => (
               <div
                 key={name}
-                className="grid grid-cols-[56px_minmax(0,1fr)_48px] items-center gap-3 text-sm"
+                className="grid grid-cols-[3.5rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm"
               >
                 <span className="font-semibold">{name}</span>
                 <Bar

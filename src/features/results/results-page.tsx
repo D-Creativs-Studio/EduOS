@@ -103,7 +103,7 @@ export function ResultsPage() {
           <div
             key={s}
             className={cn(
-              'rounded-2xl border border-line border-t-4 bg-surface px-[18px] py-4',
+              'rounded-2xl border border-line border-t-4 bg-surface px-[1.125rem] py-4',
               STAGE[s].bar,
             )}
           >
@@ -113,14 +113,14 @@ export function ResultsPage() {
             <p className="text-sm text-ink-soft">{STAGE[s].label}</p>
           </div>
         ))}
-        <div className="rounded-2xl border border-line border-t-4 border-t-ink bg-surface px-[18px] py-4">
+        <div className="rounded-2xl border border-line border-t-4 border-t-ink bg-surface px-[1.125rem] py-4">
           <p className="font-display text-[1.75rem] tabular-nums">18</p>
           <p className="text-sm text-ink-soft">Classes in total</p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-start gap-5 phone:gap-4">
-        <TableCard minWidth={380} className="min-w-0 flex-[2_1_420px]">
+        <TableCard minWidth={380} className="min-w-0 flex-[2_1_26.25rem]">
           <thead>
             <tr>
               <Th>Class</Th>
@@ -147,7 +147,7 @@ export function ResultsPage() {
                     <span className="flex items-center gap-2.5">
                       <Bar
                         value={(r.subjectsIn / r.subjects) * 100}
-                        className="h-1.5 w-[70px]"
+                        className="h-1.5 w-[4.375rem]"
                       />
                       <span className="text-sm text-ink-soft">
                         {r.subjectsIn} of {r.subjects}
@@ -167,7 +167,7 @@ export function ResultsPage() {
 
         <section
           aria-labelledby="broadsheet-title"
-          className="flex min-w-0 flex-[3_1_520px] flex-col gap-3.5 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4"
+          className="flex min-w-0 flex-[3_1_32.5rem] flex-col gap-3.5 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-5 phone:py-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
@@ -208,7 +208,7 @@ export function ResultsPage() {
           ) : (
             <>
               <div className="relative overflow-x-auto rounded-xl border border-line-soft">
-                <table className="w-full min-w-[560px] border-collapse text-sm">
+                <table className="w-full min-w-[35rem] border-collapse text-sm">
                   <thead>
                     <tr className="bg-canvas text-right text-xs text-ink-soft">
                       <th
@@ -281,7 +281,7 @@ export function ResultsPage() {
           {stage === 'published' ? (
             <p
               role="status"
-              className="rounded-[10px] bg-brand-soft px-3.5 py-3 text-[0.9375rem] text-brand-btn"
+              className="rounded-[0.625rem] bg-brand-soft px-3.5 py-3 text-[0.9375rem] text-brand-btn"
             >
               Published. Parents can now see report cards in the parent portal.
             </p>

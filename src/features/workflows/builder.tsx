@@ -53,7 +53,7 @@ const STEP_ICON: Record<StepKind, LucideIcon> = {
 }
 
 const box =
-  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
+  'w-full rounded-[0.625rem] border border-line-strong bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand-btn focus:outline-none focus:ring-4 focus:ring-brand-btn/15'
 
 /** Edits one automation. Remount (key) per automation so the draft resets. */
 export function AutomationBuilder({
@@ -121,7 +121,7 @@ export function AutomationBuilder({
     >
       {/* Name and on/off */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-[1_1_260px]">
+        <div className="min-w-0 flex-[1_1_16.25rem]">
           <label htmlFor="automation-name" className="sr-only">
             Automation name
           </label>
@@ -150,7 +150,7 @@ export function AutomationBuilder({
       {/* Flow */}
       <ol className="flex flex-col">
         <li className="flex flex-col gap-3 rounded-xl border border-line bg-canvas px-4 py-4">
-          <p className="text-xs font-bold uppercase tracking-[1.5px] text-alert">When</p>
+          <p className="text-xs font-bold uppercase tracking-[0.0938rem] text-alert">When</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <SelectField
               label="This starts when"
@@ -204,7 +204,7 @@ export function AutomationBuilder({
         ))}
 
         <li className="flex flex-col items-start">
-          <span aria-hidden="true" className="ml-6 h-[18px] w-0.5 bg-[#C9C2B4]" />
+          <span aria-hidden="true" className="ml-6 h-[1.125rem] w-0.5 bg-[#C9C2B4]" />
           <AddStepMenu onPick={(k) => insertStep(k, draft.steps.length)}>
             <button
               type="button"
@@ -317,12 +317,12 @@ function StepCard({
     <div
       className={cn(
         'rounded-xl border bg-surface',
-        open ? 'border-brand-btn shadow-[0_0_0_3px] shadow-brand-btn/10' : flagged ? 'border-[#E8A398]' : 'border-line',
+        open ? 'border-brand-btn shadow-[0_0_0_0.1875rem] shadow-brand-btn/10' : flagged ? 'border-[#E8A398]' : 'border-line',
       )}
     >
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-btn">
-          <Icon className="size-[18px]" aria-hidden="true" />
+          <Icon className="size-[1.125rem]" aria-hidden="true" />
         </span>
         <button
           type="button"
@@ -330,7 +330,7 @@ function StepCard({
           aria-expanded={open}
           className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20"
         >
-          <span className="block text-xs font-bold uppercase tracking-[1.5px] text-brand-btn">
+          <span className="block text-xs font-bold uppercase tracking-[0.0938rem] text-brand-btn">
             {index + 1}. {STEP_EYEBROW[step.kind]}
           </span>
           <span className="mt-0.5 block text-base font-semibold text-ink sm:truncate">{stepSummary(step)}</span>
@@ -478,7 +478,7 @@ function MessageEditor({
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="text-sm font-semibold text-ink">What they receive</p>
-        <div className="rounded-[14px] bg-[#E7F3E8] px-4 py-3.5 text-[0.9375rem] leading-relaxed text-ink">
+        <div className="rounded-[0.875rem] bg-[#E7F3E8] px-4 py-3.5 text-[0.9375rem] leading-relaxed text-ink">
           {step.text.trim() ? <Rendered text={step.text} school={school} /> : <span className="text-muted">Your message shows here.</span>}
         </div>
         <p className="text-[0.8125rem] text-muted">Highlighted words fill in for each family.</p>
@@ -494,7 +494,7 @@ function Rendered({ text, school }: { text: string; school: string }) {
         part === '[School]' ? (
           <span key={i}>{school}</span>
         ) : /^\[[^\]]+\]$/.test(part) ? (
-          <mark key={i} className="rounded bg-white/70 px-1 font-semibold text-brand-btn">
+          <mark key={i} className="rounded bg-surface/70 px-1 font-semibold text-brand-btn">
             {part.slice(1, -1)}
           </mark>
         ) : (
@@ -609,7 +609,7 @@ function Connector({ onAdd, label }: { onAdd: (k: StepKind) => void; label: stri
         <button
           type="button"
           aria-label={label}
-          className="absolute left-[15px] top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full border border-line-strong bg-surface text-muted opacity-70 transition hover:border-brand-btn hover:text-brand-btn hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 data-[state=open]:opacity-100"
+          className="absolute left-[0.9375rem] top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full border border-line-strong bg-surface text-muted opacity-70 transition hover:border-brand-btn hover:text-brand-btn hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 data-[state=open]:opacity-100"
         >
           <Plus className="size-3" strokeWidth={3} aria-hidden="true" />
         </button>

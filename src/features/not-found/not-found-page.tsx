@@ -41,12 +41,12 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
       aria-labelledby="not-found-title"
       className="flex flex-wrap items-center gap-10 rounded-2xl border border-line bg-surface px-6 phone:px-4 py-8 phone:py-5 sm:px-10"
     >
-      <div className="flex min-w-0 flex-[3_1_480px] justify-center">
+      <div className="flex min-w-0 flex-[3_1_30rem] justify-center">
         <svg
           viewBox="0 0 860 352"
           role="img"
           aria-label="404, with bushes along the ground."
-          className="h-auto w-full max-w-[860px] overflow-visible"
+          className="h-auto w-full max-w-[53.75rem] overflow-visible"
         >
           <g fontFamily="Fraunces, Georgia, serif" fontWeight="700" fontSize="460" textAnchor="middle" className="fill-brand-btn" opacity="0.18">
             <text x="145" y="340">4</text>
@@ -61,12 +61,12 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
           <Bush cx={815} s={1.2} flip />
         </svg>
       </div>
-      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
-        <p className="text-[0.8125rem] font-bold tracking-[2px] text-alert">ERROR 404</p>
+      <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-3">
+        <p className="text-[0.8125rem] font-bold tracking-[0.125rem] text-alert">ERROR 404</p>
         <h1 id="not-found-title" className="font-display text-[2.2rem] leading-[1.1] text-ink sm:text-[2.5rem]">
           This page skipped class
         </h1>
-        <p className="max-w-[440px] text-[1.0625rem] leading-relaxed text-ink-soft">
+        <p className="max-w-[27.5rem] text-[1.0625rem] leading-relaxed text-ink-soft">
           We looked everywhere, even the staff room. The link may be old, or the page may have moved.
         </p>
         <div className="mt-2 flex flex-wrap gap-2.5">
@@ -92,7 +92,7 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
   if (!standalone) return body
   return (
     <main className="min-h-svh bg-canvas px-4 py-6 phone:py-4 sm:px-8 sm:py-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 phone:gap-5">
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-8 phone:gap-5">
         <Link to={home} className="w-fit rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20">
           <Logo />
         </Link>

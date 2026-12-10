@@ -74,6 +74,12 @@ export function ReadyStep() {
             </dd>
           </div>
         </div>
+        <div className="col-span-2 flex items-center justify-between gap-3 bg-surface px-4 py-3">
+          <dt className="text-[0.6875rem] uppercase tracking-wide text-muted">School ID</dt>
+          <dd className="truncate font-mono text-sm font-semibold tracking-wide text-ink">
+            {state.schoolId}
+          </dd>
+        </div>
         <div className="bg-surface px-4 py-3">
           <dt className="text-[0.6875rem] uppercase tracking-wide text-muted">Term</dt>
           <dd className="mt-0.5 truncate text-sm font-semibold text-ink">

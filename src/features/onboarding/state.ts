@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { isSchoolId, makeSchoolId } from '@/lib/school-id'
 import { STARTER_WORKFLOWS } from '@/lib/workflows'
 
 export interface AccountSetup {
@@ -27,6 +28,8 @@ export interface TermSetup {
 }
 
 export interface OnboardingState {
+  /** Made once at sign-up and never changed, e.g. EDU-7K3Q9P. */
+  schoolId: string
   account: AccountSetup
   verified: boolean
   profile: BrandProfile
@@ -40,6 +43,7 @@ export const STORAGE_KEY = 'eduos.demo.v1'
 
 export function createInitialState(): OnboardingState {
   return {
+    schoolId: makeSchoolId(),
     account: { schoolName: '', fullName: '', email: '', phone: '' },
     verified: false,
     profile: {
@@ -69,16 +73,22 @@ export function loadState(): OnboardingState {
   const initial = createInitialState()
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return initial
-    const parsed = JSON.parse(raw) as Partial<OnboardingState>
-    return {
+    const parsed = raw ? (JSON.parse(raw) as Partial<OnboardingState>) : {}
+    const state: OnboardingState = {
       ...initial,
       ...parsed,
+      schoolId: isSchoolId(parsed.schoolId) ? parsed.schoolId : initial.schoolId,
       account: { ...initial.account, ...parsed.account },
       profile: { ...initial.profile, ...parsed.profile },
       term: { ...initial.term, ...parsed.term },
       workflows: { ...initial.workflows, ...parsed.workflows },
     }
+    // A new or older save gets its School ID now, and keeps it from here on:
+    // other parts (staff IDs) read it before the app saves anything.
+    if (parsed.schoolId !== state.schoolId) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    }
+    return state
   } catch {
     return initial
   }

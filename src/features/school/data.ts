@@ -8,7 +8,6 @@ export const SCHOOL_DETAILS = {
   email: 'info@graceacademy.ng',
   principal: 'Dr. Ibe',
   registration: '[STATE REG. NUMBER]',
-  code: '[SCHOOL CODE]',
 }
 
 export const TERMS: { name: string; dates: string; status: string; tone: PillTone }[] = [

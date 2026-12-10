@@ -75,7 +75,7 @@ export function SignInPage() {
   }
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[1fr_minmax(0,480px)]">
+    <div className="min-h-svh lg:grid lg:grid-cols-[1fr_minmax(0,30rem)]">
       <main className="flex min-h-svh flex-col">
         <header className="flex items-center justify-between px-5 phone:px-4 py-5 phone:py-4 sm:px-8">
           <Logo />
@@ -88,7 +88,7 @@ export function SignInPage() {
         </header>
 
         <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-6 phone:pt-4 sm:px-8 sm:pt-12 lg:items-center lg:pt-0">
-          <div className="w-full max-w-[420px]">
+          <div className="w-full max-w-[26.25rem]">
             <p className="text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
               {firstLogin ? 'First sign-in' : 'Welcome back'}
             </p>

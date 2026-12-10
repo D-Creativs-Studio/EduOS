@@ -111,7 +111,7 @@ export function WorkflowsPage() {
           }
         />
       ) : (
-        <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2.2fr)]">
+        <div className="grid items-start gap-5 phone:gap-4 lg:grid-cols-[minmax(16.25rem,1fr)_minmax(0,2.2fr)]">
           <section aria-labelledby="mine" className="flex min-w-0 flex-col gap-3">
             <h2 id="mine" className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
               Your automations · {list.length}

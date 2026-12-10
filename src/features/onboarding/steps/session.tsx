@@ -110,9 +110,9 @@ export function SessionStep() {
               <span>{term.term} term</span>
               <span className="tabular-nums">{weeks} weeks</span>
             </div>
-            <div className="mt-2.5 flex gap-[3px]">
+            <div className="mt-2.5 flex gap-[0.1875rem]">
               {Array.from({ length: Math.min(weeks, 20) }, (_, index) => (
-                <span key={index} className="h-6 flex-1 rounded-[3px] bg-primary/80 first:rounded-l-md last:rounded-r-md" />
+                <span key={index} className="h-6 flex-1 rounded-[0.1875rem] bg-primary/80 first:rounded-l-md last:rounded-r-md" />
               ))}
             </div>
           </div>

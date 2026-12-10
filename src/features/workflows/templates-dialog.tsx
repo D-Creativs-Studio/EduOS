@@ -38,7 +38,7 @@ export function TemplatesDialog({
           Templates
         </Button>
       </DialogTrigger>
-      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[min(88dvh,760px)] w-[min(94vw,880px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-0 phone:p-0">
+      <DialogContent className="animate-pop left-1/2 top-1/2 flex max-h-[min(88dvh,47.5rem)] w-[min(94vw,55rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-0 phone:p-0">
         <div className="flex items-start justify-between gap-4 px-6 phone:px-4 pt-6 phone:pt-4">
           <div>
             <DialogTitle className="font-display text-2xl text-ink">Start from a template</DialogTitle>

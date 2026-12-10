@@ -35,7 +35,7 @@ export function OnboardingLayout() {
     <div className="min-h-svh lg:fixed lg:inset-0 lg:flex lg:min-h-0 lg:overflow-hidden">
       {/* Rail — always exactly the viewport height; it never scrolls. Content
           that doesn't fit at small heights is dropped, not overflowed. */}
-      <aside className="relative hidden h-full w-[320px] shrink-0 overflow-hidden bg-[#08271c] text-[#f3efe4] lg:block xl:w-[360px]">
+      <aside className="relative hidden h-full w-[20rem] shrink-0 overflow-hidden bg-[#08271c] text-[#f3efe4] lg:block xl:w-[22.5rem]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(110%_60%_at_0%_0%,#11513a_0%,transparent_65%)]" />
           <div
@@ -90,7 +90,7 @@ export function OnboardingLayout() {
         <div className="flex flex-1 justify-center px-5 phone:px-4 pb-12 pt-8 phone:pt-5 sm:px-8 lg:items-center lg:px-12 lg:py-8 short:py-6 tight:py-4">
           <div
             key={pathname}
-            className="animate-rise w-full max-w-[600px] tight:[&_button[role=combobox]]:h-10 tight:[&_input:not([type=checkbox])]:h-10"
+            className="animate-rise w-full max-w-[37.5rem] tight:[&_button[role=combobox]]:h-10 tight:[&_input:not([type=checkbox])]:h-10"
           >
             <Outlet />
           </div>

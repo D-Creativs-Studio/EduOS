@@ -7,6 +7,7 @@ import type { Pupil } from '@/features/classes/roster'
 import type { OnboardingState } from '@/features/onboarding/state'
 import type { StaffMember } from '@/features/staff/data'
 import { STARTER_WORKFLOWS } from '@/lib/workflows'
+import type { AiFile } from './attachments'
 import type { ScreenSnapshot } from './screen'
 
 export interface ChatTurn {
@@ -59,12 +60,12 @@ export function schoolContext({
   return lines.join('\n')
 }
 
-export async function askGemini(question: string, context: string, history: ChatTurn[]) {
+export async function askGemini(question: string, context: string, history: ChatTurn[], files: AiFile[] = []) {
   try {
     const res = await fetch('/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, context, history }),
+      body: JSON.stringify({ question, context, history, files }),
     })
     if (!res.ok) return null
     const data = (await res.json()) as { text?: unknown }

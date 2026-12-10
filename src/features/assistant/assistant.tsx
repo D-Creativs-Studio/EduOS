@@ -15,10 +15,11 @@ import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { STARTERS, respond } from './engine'
 import { askGemini, schoolContext } from './gemini'
+import { RichText } from './rich-text'
 import type { ChatTurn } from './gemini'
 import type { Reply } from './engine'
 import { PANEL_WIDTH, setAssistantOpen, useAssistantOpen } from './panel'
-import { KIND_LABEL, PICKERS, attachmentReply, formatSize, prepare } from './attachments'
+import { AI_MAX_BYTES, KIND_LABEL, PICKERS, attachmentReply, forAi, formatSize, prepare } from './attachments'
 import type { Attachment, Picker } from './attachments'
 
 /* ---------- Conversation, kept while the app is open ---------- */
@@ -185,7 +186,7 @@ function AssistantBubble({
         <SparkleMark className="size-4" />
       </span>
       <div className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed text-ink">
-        <p>{r.text}</p>
+        <RichText text={r.text} />
 
         {r.items?.length ? (
           <ul className="mt-2 overflow-hidden rounded-xl border border-line">
@@ -455,6 +456,39 @@ export function Assistant() {
     const go = (to: string) => (held ? opens.push(to) : navigate(to))
 
     void (async () => {
+      // Files EduOS AI can read (PDFs, images, CSV) go to it with the
+      // question, which is then about those files.
+      if (sent.some((f) => f.kind !== 'xlsx')) {
+        const payload = await forAi(sent)
+        const text = payload
+          ? await askGemini(q, schoolContext({ school: state, roster, staff, screen }), history, payload)
+          : null
+        if (text) {
+          const excel = sent.filter((f) => f.kind === 'xlsx')
+          push({
+            role: 'assistant',
+            reply: {
+              text: excel.length
+                ? `${text}\n\nI couldn’t open ${excel.map((f) => f.name).join(', ')}: save Excel files as CSV and attach them again.`
+                : text,
+            },
+          })
+          setThinking(false)
+          return
+        }
+        if (!payload) {
+          push({
+            role: 'assistant',
+            reply: {
+              ...attachmentReply(sent),
+              text: `Those files are too big for me to read in one go (over ${formatSize(AI_MAX_BYTES)} together). Try a smaller file or send them one at a time.`,
+            },
+          })
+          setThinking(false)
+          return
+        }
+      }
+
       const reply = q
         ? respond(q, { roster, staff, school: state, setWorkflow, setTheme: setPref, navigate: go, screen })
         : null

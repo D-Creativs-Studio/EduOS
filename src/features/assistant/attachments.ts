@@ -12,6 +12,8 @@ export interface Attachment {
   url?: string
   /** CSV only: what was read from it. */
   table?: { rows: number; columns: string[] }
+  /** The file itself, so EduOS AI can read it when the message is sent. */
+  file?: File
 }
 
 /** What each attach button lets the file picker show. */
@@ -107,6 +109,7 @@ export async function prepare(files: File[], already: number) {
       kind,
       url: kind === 'image' ? URL.createObjectURL(file) : undefined,
       table: kind === 'csv' ? await readCsv(file).catch(() => undefined) : undefined,
+      file,
     })
   }
   return { ok, error: refused.length ? `Couldn’t attach: ${refused.join('; ')}.` : null }
@@ -131,4 +134,54 @@ export function attachmentReply(files: Attachment[]): Reply {
         : `${KIND_LABEL[f.kind]} · ${formatSize(f.size)}`,
     })),
   }
+}
+
+/* ---------- Sending files to EduOS AI ---------- */
+
+/** One request to the server must stay under Vercel's 4.5 MB limit. */
+export const AI_MAX_BYTES = 3 * 1024 * 1024
+const CSV_MAX_CHARS = 30_000
+
+/** A file as EduOS AI receives it: inline data, or the text of a CSV. */
+export interface AiFile {
+  name: string
+  mimeType: string
+  /** Base64, for images and PDFs. */
+  data?: string
+  /** CSV contents. */
+  text?: string
+}
+
+function toBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+}
+
+/**
+ * The attachments EduOS AI can read (images, PDFs, CSV), ready to send.
+ * Excel isn't readable by the model; it's left out. Returns null when the
+ * files are too big to send in one request.
+ */
+export async function forAi(files: Attachment[]): Promise<AiFile[] | null> {
+  const readable = files.filter((f) => f.file && f.kind !== 'xlsx')
+  const bytes = readable.reduce((n, f) => n + (f.kind === 'csv' ? 0 : f.size), 0)
+  if (bytes > AI_MAX_BYTES) return null
+  const out: AiFile[] = []
+  for (const f of readable) {
+    const file = f.file!
+    if (f.kind === 'csv') {
+      out.push({ name: f.name, mimeType: 'text/csv', text: (await file.text()).slice(0, CSV_MAX_CHARS) })
+    } else {
+      out.push({
+        name: f.name,
+        mimeType: f.kind === 'pdf' ? 'application/pdf' : file.type,
+        data: await toBase64(file),
+      })
+    }
+  }
+  return out
 }

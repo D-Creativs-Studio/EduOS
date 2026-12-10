@@ -1,10 +1,11 @@
 import { ArrowUp, Check, Copy, FileSpreadsheet, FileText, ImageIcon, Lock, RotateCcw, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { ClipboardEvent, DragEvent, FormEvent, KeyboardEvent } from 'react'
+import type { ClipboardEvent, CSSProperties, DragEvent, FormEvent, KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useNotify } from '@/components/app/toast'
 import { VERIFICATION_PATH } from '@/components/app/verification-lock'
 import { findNavItem, shellTitle } from '@/lib/nav'
+import { lockPageScroll } from '@/lib/scroll-lock'
 import { readScreen } from './screen'
 import { useRoster } from '@/features/classes/roster'
 import { useOnboarding } from '@/features/onboarding/state'
@@ -322,6 +323,19 @@ const ATTACH_BUTTONS: { picker: Picker; title: string; icon: typeof ImageIcon; t
  * asks in plain English; the assistant answers from the school's data and
  * makes changes after they confirm.
  */
+/** Below desktop width (64rem) the assistant opens full screen. */
+const FULL_SCREEN_QUERY = '(max-width: 63.999rem)'
+function useFullScreenPanel() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(FULL_SCREEN_QUERY)
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(FULL_SCREEN_QUERY).matches,
+  )
+}
+
 export function Assistant() {
   const panelOpen = useAssistantOpen()
   const [draft, setDraft] = useState('')
@@ -446,6 +460,22 @@ export function Assistant() {
     }
   }
 
+  // Tablets: the assistant covers the screen, so hold the page still under
+  // it, and let Escape close it.
+  const fullScreen = useFullScreenPanel()
+  useEffect(() => {
+    if (!open || !fullScreen) return
+    return lockPageScroll()
+  }, [open, fullScreen])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && fullScreen) setAssistantOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, fullScreen])
+
   // Out of the way while the product tour runs.
   if (tour?.status === 'running') return null
 
@@ -466,7 +496,7 @@ export function Assistant() {
           }}
           aria-label={kycComplete ? 'Ask EduOS AI' : 'Ask EduOS AI (locked until your school is verified)'}
           title={kycComplete ? undefined : 'Locked until your school is verified'}
-          className="group fixed bottom-10 right-6 z-40 hidden h-14 items-center gap-2.5 rounded-full border border-line bg-surface pl-3 pr-5 text-[0.9375rem] font-semibold text-ink shadow-[0_0.625rem_1.875rem_-0.5rem_rgb(12_91_60/0.45),0_0_0_0.25rem_rgb(34_201_138/0.12)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30 motion-reduce:transition-none lg:flex"
+          className="group fixed bottom-24 right-5 z-40 flex h-14 items-center gap-2.5 rounded-full border border-line bg-surface pl-3 pr-5 text-[0.9375rem] font-semibold text-ink shadow-[0_0.625rem_1.875rem_-0.5rem_rgb(12_91_60/0.45),0_0_0_0.25rem_rgb(34_201_138/0.12)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30 motion-reduce:transition-none lg:bottom-10 lg:right-6"
         >
           <SparkleMark className="size-8 transition-transform group-hover:rotate-12 motion-reduce:transition-none" />
           Ask AI
@@ -479,10 +509,15 @@ export function Assistant() {
           role="dialog"
           aria-modal="false"
           aria-label="EduOS AI assistant"
-          style={{ width: PANEL_WIDTH }}
-          className="ai-panel animate-fade fixed inset-y-0 right-0 z-40 hidden flex-col border-l border-line bg-surface max-[75rem]:shadow-panel lg:flex"
+          style={{ '--ai-panel-w': PANEL_WIDTH } as CSSProperties}
+          className={cn(
+            'ai-panel animate-fade fixed z-40 flex flex-col bg-surface',
+            // Tablets: full screen, like ChatGPT. Desktop: a side panel.
+            'inset-0 z-[55] pt-[env(safe-area-inset-top)]',
+            'lg:inset-y-0 lg:left-auto lg:right-0 lg:z-40 lg:w-[var(--ai-panel-w)] lg:border-l lg:border-line lg:pt-0 max-[75rem]:lg:shadow-panel',
+          )}
         >
-          <header className="flex items-center gap-3 border-b border-line px-5 py-4">
+          <header className="flex items-center gap-3 border-b border-line px-5 py-4 max-lg:px-6">
             <span className="grid size-9 place-items-center rounded-xl bg-brand-soft">
               <SparkleMark className="size-6" />
             </span>
@@ -514,12 +549,14 @@ export function Assistant() {
             </button>
           </header>
 
-          <div ref={scroller} className="hover-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5" aria-live="polite">
+          <div ref={scroller} className="hover-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 max-lg:px-6 max-lg:py-8" aria-live="polite">
+            {/* On tablets the chat reads down one centred column. */}
+            <div className="h-full max-lg:mx-auto max-lg:w-full max-lg:max-w-3xl">
             {list.length === 0 ? (
-              <div className="flex h-full flex-col justify-end gap-4">
-                <div>
-                  <SparkleMark className="size-11" />
-                  <p className="mt-3 font-display text-[1.6rem] leading-tight text-ink">
+              <div className="flex h-full flex-col justify-end gap-4 max-lg:items-center max-lg:justify-center max-lg:text-center">
+                <div className="max-lg:flex max-lg:flex-col max-lg:items-center">
+                  <SparkleMark className="size-11 max-lg:size-14" />
+                  <p className="mt-3 font-display text-[1.6rem] leading-tight text-ink max-lg:text-[2.25rem]">
                     {first ? `Hi ${first}, what do you need?` : 'What do you need?'}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
@@ -527,7 +564,7 @@ export function Assistant() {
                     draft announcements. I’ll check with you before changing anything.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 max-lg:justify-center">
                   {STARTERS.slice(0, 3).map((s) => (
                     <SuggestionPill key={s} text={s} onAsk={ask} />
                   ))}
@@ -572,9 +609,13 @@ export function Assistant() {
                 {thinking ? <ThinkingLine /> : null}
               </ol>
             )}
+            </div>
           </div>
 
-          <form onSubmit={submit} className="px-3 pb-2.5 pt-1">
+          <form
+            onSubmit={submit}
+            className="px-3 pb-2.5 pt-1 max-lg:mx-auto max-lg:w-full max-lg:max-w-3xl max-lg:px-6 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
             {/* ChatGPT-style composer: files sit above the text, tools below. */}
             <div
               onDragOver={(e) => {

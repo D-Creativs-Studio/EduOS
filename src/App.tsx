@@ -6,7 +6,10 @@ import {
   RouterProvider,
   createBrowserRouter,
   createRoutesFromElements,
+  useLocation,
 } from 'react-router-dom'
+import { PhoneNotice } from '@/components/app/device-gate'
+import { useIsPhone } from '@/lib/use-is-phone'
 import { EduosLoader } from '@/components/brand/eduos-loader'
 import { SPLASH_MS } from '@/lib/loading'
 import { AuthFrame } from '@/features/auth/auth-frame'
@@ -121,6 +124,10 @@ const WorkflowsPage = lazy(() =>
 
 /** Pages that are still loading show the EduOS loader. */
 function RootLayout() {
+  const phone = useIsPhone()
+  const { pathname } = useLocation()
+  // Phones get the landing page only; the app asks for a tablet.
+  if (phone && pathname !== '/') return <PhoneNotice />
   return (
     <Suspense fallback={<EduosLoader fullscreen />}>
       <Outlet />

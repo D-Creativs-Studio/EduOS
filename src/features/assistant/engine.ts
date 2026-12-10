@@ -46,6 +46,8 @@ export interface Reply {
   /** Monospace value worth copying, e.g. a new password. */
   code?: string
   suggestions?: string[]
+  /** The built-in assistant didn't understand: EduOS AI (Gemini) may answer instead. */
+  fallback?: boolean
 }
 
 export interface AssistantContext {
@@ -479,5 +481,6 @@ export function respond(input: string, ctx: AssistantContext): Reply {
   return {
     text: 'Sorry, I didn’t catch that. I can help with classes, students, staff, fees, workflows and announcements. Try one of these:',
     suggestions: STARTERS,
+    fallback: true,
   }
 }

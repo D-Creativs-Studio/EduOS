@@ -14,6 +14,8 @@ import { useTour } from '@/features/tour/store'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { STARTERS, respond } from './engine'
+import { askGemini, schoolContext } from './gemini'
+import type { ChatTurn } from './gemini'
 import type { Reply } from './engine'
 import { PANEL_WIDTH, setAssistantOpen, useAssistantOpen } from './panel'
 import { KIND_LABEL, PICKERS, attachmentReply, formatSize, prepare } from './attachments'
@@ -437,15 +439,40 @@ export function Assistant() {
     }
     // Read the page now, as the admin sees it while asking.
     const screen = readScreen()
+    // The conversation so far, for EduOS AI to follow on from.
+    const history: ChatTurn[] = list
+      .map((m) => ({
+        role: m.role === 'user' ? ('user' as const) : ('model' as const),
+        text: (m.role === 'user' ? m.text : m.reply?.text) ?? '',
+      }))
+      .filter((t) => t.text)
+      .slice(-10)
     setThinking(true)
-    window.setTimeout(() => {
-      if (sent.length) push({ role: 'assistant', reply: attachmentReply(sent) })
-      if (q) {
-        const reply = respond(q, { roster, staff, school: state, setWorkflow, setTheme: setPref, navigate, screen })
-        push({ role: 'assistant', reply, action: reply.action ? 'pending' : undefined })
+
+    // Pages the reply opens wait until the reply shows.
+    const opens: string[] = []
+    let held = true
+    const go = (to: string) => (held ? opens.push(to) : navigate(to))
+
+    void (async () => {
+      const reply = q
+        ? respond(q, { roster, staff, school: state, setWorkflow, setTheme: setPref, navigate: go, screen })
+        : null
+      let answer = reply
+      if (reply?.fallback) {
+        // Not something the built-in assistant knows: ask EduOS AI. If it
+        // isn't set up or doesn't answer, keep the built-in reply.
+        const text = await askGemini(q, schoolContext({ school: state, roster, staff, screen }), history)
+        if (text) answer = { text }
+      } else {
+        await new Promise((done) => window.setTimeout(done, 4500 + Math.random() * 1000))
       }
+      if (sent.length) push({ role: 'assistant', reply: attachmentReply(sent) })
+      if (answer) push({ role: 'assistant', reply: answer, action: answer.action ? 'pending' : undefined })
+      held = false
+      opens.forEach((to) => navigate(to))
       setThinking(false)
-    }, 4500 + Math.random() * 1000)
+    })()
   }
 
   function submit(e: FormEvent) {
@@ -549,7 +576,7 @@ export function Assistant() {
             </button>
           </header>
 
-          <div ref={scroller} className="hover-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 max-lg:px-6 max-lg:py-8" aria-live="polite">
+          <div ref={scroller} className="hover-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-5 max-lg:px-6 max-lg:pb-12 max-lg:pt-8" aria-live="polite">
             {/* On tablets the chat reads down one centred column. */}
             <div className="h-full max-lg:mx-auto max-lg:w-full max-lg:max-w-3xl">
             {list.length === 0 ? (
@@ -614,7 +641,7 @@ export function Assistant() {
 
           <form
             onSubmit={submit}
-            className="px-3 pb-2.5 pt-1 max-lg:mx-auto max-lg:w-full max-lg:max-w-3xl max-lg:px-6 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="px-3 pb-2.5 pt-3 max-lg:mx-auto max-lg:w-full max-lg:max-w-3xl max-lg:px-6 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
             {/* ChatGPT-style composer: files sit above the text, tools below. */}
             <div

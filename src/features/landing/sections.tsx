@@ -10,11 +10,8 @@ import {
   GraduationCap,
   Heart,
   MessagesSquare,
-  Palette,
   School,
   ScrollText,
-  ShieldCheck,
-  Smartphone,
   Sparkles,
   UserRound,
   Users,
@@ -286,46 +283,6 @@ export function Roles() {
             </div>
           </div>
         </Reveal>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- Trust row ---------------- */
-
-const TRUST = [
-  {
-    icon: Smartphone,
-    title: 'Made for phones first',
-    body: 'Every screen works on a small Android phone, not only on the office laptop.',
-  },
-  {
-    icon: Palette,
-    title: 'Your school’s brand',
-    body: 'Your logo, colours and motto on the dashboard, report cards and messages.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Access by role',
-    body: 'Teachers, bursars and HODs only see their part. Every change is on the audit log.',
-  },
-]
-
-export function Trust() {
-  return (
-    <section className="pb-24 sm:pb-32">
-      <div className="mx-auto grid max-w-6xl gap-4 px-5 sm:px-8 md:grid-cols-3">
-        {TRUST.map(({ icon: Icon, title, body }, i) => (
-          <Reveal key={title} delay={i * 90} className="flex gap-4 rounded-3xl border border-line bg-surface p-6">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block font-semibold text-ink">{title}</span>
-              <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{body}</span>
-            </span>
-          </Reveal>
-        ))}
       </div>
     </section>
   )

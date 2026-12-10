@@ -1,13 +1,22 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import {
+  Navigate,
+  Outlet,
+  Route,
+  RouterProvider,
+  createBrowserRouter,
+  createRoutesFromElements,
+} from 'react-router-dom'
 import { EduosLoader } from '@/components/brand/eduos-loader'
 import { SPLASH_MS } from '@/lib/loading'
 import { AppShell } from '@/components/layout/app-shell'
+import { AuthFrame } from '@/features/auth/auth-frame'
 import { SignInPage } from '@/features/auth/sign-in'
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { OnboardingProvider } from '@/features/onboarding/context'
 import { LandingPage } from '@/features/landing/landing-page'
 import { OnboardingLayout } from '@/features/onboarding/onboarding-layout'
+import { StartSetup } from '@/features/onboarding/start-setup'
 import { AccountStep } from '@/features/onboarding/steps/account'
 import { ReadyStep } from '@/features/onboarding/steps/ready'
 import { SessionStep } from '@/features/onboarding/steps/session'
@@ -102,6 +111,66 @@ const WorkflowsPage = lazy(() =>
 
 
 
+/** Pages that are still loading show the EduOS loader. */
+function RootLayout() {
+  return (
+    <Suspense fallback={<EduosLoader fullscreen />}>
+      <Outlet />
+    </Suspense>
+  )
+}
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<RootLayout />}>
+      <Route path="/" element={<LandingPage />} />
+
+      <Route path="/onboarding/new" element={<StartSetup />} />
+      {/* Sign-in and setup share one frame, so the green panel can slide
+          between them. */}
+      <Route element={<AuthFrame />}>
+        <Route path="/onboarding" element={<OnboardingLayout />}>
+          <Route index element={<Navigate to="account" replace />} />
+          <Route path="account" element={<AccountStep />} />
+          <Route path="verify" element={<VerifyStep />} />
+          {/* The profile step moved to the School page; keep old links working. */}
+          <Route path="profile" element={<Navigate to="/onboarding/session" replace />} />
+          <Route path="session" element={<SessionStep />} />
+          <Route path="workflows" element={<WorkflowsStep />} />
+          <Route path="ready" element={<ReadyStep />} />
+        </Route>
+
+        <Route path="/signin" element={<SignInPage />} />
+      </Route>
+
+      <Route path="/app" element={<AppShell />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="school" element={<SchoolPage />} />
+        <Route path="students" element={<StudentsPage />} />
+        <Route path="students/:id" element={<StudentTimelinePage />} />
+        <Route path="staff" element={<StaffPage />} />
+        <Route path="staff/register" element={<StaffRegisterPage key="new" />} />
+        <Route path="staff/:id" element={<StaffProfilePage />} />
+        <Route path="staff/:id/edit" element={<StaffRegisterPage key="edit" />} />
+        <Route path="classes" element={<ClassesPage />} />
+        <Route path="classes/:name" element={<ClassRegisterPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
+        <Route path="attendance/take" element={<TakeRegisterPage />} />
+        <Route path="results" element={<ResultsPage />} />
+        <Route path="results/template" element={<ReportCardTemplatePage />} />
+        <Route path="fees" element={<FeesPage />} />
+        <Route path="workflows" element={<WorkflowsPage />} />
+        <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="messages" element={<MessagesPage />} />
+        <Route path="audit" element={<AuditPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route path="*" element={<NotFoundPage standalone />} />
+    </Route>,
+  ),
+)
+
 function App() {
   // The splash is for the app; the public landing page shows straight away.
   const [booting, setBooting] = useState(() => window.location.pathname !== '/')
@@ -112,54 +181,12 @@ function App() {
   }, [booting])
 
   return (
-    <BrowserRouter>
+    <>
       {booting ? <EduosLoader fullscreen /> : null}
       <OnboardingProvider>
-        <Suspense fallback={<EduosLoader fullscreen />}>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-
-            <Route path="/onboarding" element={<OnboardingLayout />}>
-              <Route index element={<Navigate to="account" replace />} />
-              <Route path="account" element={<AccountStep />} />
-              <Route path="verify" element={<VerifyStep />} />
-              {/* The profile step moved to the School page; keep old links working. */}
-              <Route path="profile" element={<Navigate to="/onboarding/session" replace />} />
-              <Route path="session" element={<SessionStep />} />
-              <Route path="workflows" element={<WorkflowsStep />} />
-              <Route path="ready" element={<ReadyStep />} />
-            </Route>
-
-            <Route path="/signin" element={<SignInPage />} />
-
-            <Route path="/app" element={<AppShell />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="school" element={<SchoolPage />} />
-              <Route path="students" element={<StudentsPage />} />
-              <Route path="students/:id" element={<StudentTimelinePage />} />
-              <Route path="staff" element={<StaffPage />} />
-              <Route path="staff/register" element={<StaffRegisterPage key="new" />} />
-              <Route path="staff/:id" element={<StaffProfilePage />} />
-              <Route path="staff/:id/edit" element={<StaffRegisterPage key="edit" />} />
-              <Route path="classes" element={<ClassesPage />} />
-              <Route path="classes/:name" element={<ClassRegisterPage />} />
-              <Route path="attendance" element={<AttendancePage />} />
-              <Route path="attendance/take" element={<TakeRegisterPage />} />
-              <Route path="results" element={<ResultsPage />} />
-              <Route path="results/template" element={<ReportCardTemplatePage />} />
-              <Route path="fees" element={<FeesPage />} />
-              <Route path="workflows" element={<WorkflowsPage />} />
-              <Route path="approvals" element={<ApprovalsPage />} />
-              <Route path="messages" element={<MessagesPage />} />
-              <Route path="audit" element={<AuditPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-
-            <Route path="*" element={<NotFoundPage standalone />} />
-          </Routes>
-        </Suspense>
+        <RouterProvider router={router} />
       </OnboardingProvider>
-    </BrowserRouter>
+    </>
   )
 }
 

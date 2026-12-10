@@ -534,3 +534,81 @@ html:has(.ai-panel:hover) {
 @media (prefers-reduced-motion: reduce) {
   .ai-shimmer { animation: none; color: var(--color-muted); background: none; }
 }
+
+/* ---------- Auth frame: sign-in ⇄ school setup (features/auth/auth-frame.tsx) ---------- */
+/* One green panel shared by both screens. It sits on the left as the setup
+   rail (20rem, 22.5rem from xl) and on the right as the sign-in panel
+   (30rem). The layer is rail-wide and is stretched with scaleX to become the
+   sign-in panel, so moving it animates transform alone: the GPU runs it
+   even while React is busy building the next page. */
+:root {
+  --auth-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --auth-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --auth-ms: 700ms;
+}
+.auth-panel-bg {
+  --auth-rail: 20rem;
+  /* 30rem ÷ rail width */
+  --auth-stretch: 1.5;
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 10;
+  display: none;
+  width: var(--auth-rail);
+  overflow: hidden;
+  pointer-events: none;
+  background: #08271c;
+  transform-origin: 0 0;
+  transform: translate3d(0, 0, 0) scaleX(1);
+  transition: transform var(--auth-ms) var(--auth-ease);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+@media (min-width: 64rem) {
+  .auth-panel-bg { display: block; }
+}
+@media (min-width: 80rem) {
+  .auth-panel-bg {
+    --auth-rail: 22.5rem;
+    --auth-stretch: 1.3333;
+  }
+}
+.auth-panel-bg[data-side='right'] {
+  transform: translate3d(calc(100vw - 30rem), 0, 0) scaleX(var(--auth-stretch));
+}
+
+/* 1. Leaving: the current form and panel text fade out as the panel moves. */
+[data-auth-phase='leaving'] :is(.auth-main, .auth-panel-content) {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+/* 2. Entering: the new form slides in behind the panel, in the direction
+   the panel travels; the panel text fades in only once the panel has
+   landed (Back/Forward skip step 1, so the panel has no head start). */
+[data-auth-phase='entering'] :is(.auth-main, .auth-panel-content) {
+  opacity: 0;
+}
+[data-auth-phase='entering'] .auth-main {
+  animation: auth-main-in 560ms var(--auth-ease-out) 80ms both;
+}
+[data-auth-phase='entering'][data-auth-side='left'] .auth-main { --auth-from: 56px; }
+[data-auth-phase='entering'][data-auth-side='right'] .auth-main { --auth-from: -56px; }
+[data-auth-phase='entering'] .auth-panel-content {
+  animation: auth-fade-in 300ms ease-out 620ms both;
+}
+/* The setup form doesn't also play its own entrance during the swap. */
+[data-auth-phase='entering'] .auth-main .animate-rise {
+  animation: none;
+}
+@keyframes auth-main-in {
+  from { opacity: 0; transform: translate3d(var(--auth-from, 0), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes auth-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel-bg { transition: none; }
+}

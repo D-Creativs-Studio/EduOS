@@ -5,12 +5,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { PasswordField, TextField } from '@/components/ui/field'
+import { useAuthSwap } from '@/features/auth/auth-swap'
 import { useOnboarding } from '../state'
 import { StepHeader } from '../step-header'
 
 export function AccountStep() {
   const { state, patchAccount } = useOnboarding()
   const navigate = useNavigate()
+  const swap = useAuthSwap()
   const [form, setForm] = useState(state.account)
   const [password, setPassword] = useState('')
   const [accepted, setAccepted] = useState(false)
@@ -159,6 +161,11 @@ export function AccountStep() {
               Already have an account?{' '}
               <Link
                 to="/signin"
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+                  event.preventDefault()
+                  swap('/signin')
+                }}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Sign in

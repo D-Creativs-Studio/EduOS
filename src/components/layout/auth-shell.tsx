@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 
 const highlights = [
@@ -27,7 +28,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative">
-          <Logo tone="light" />
+          <Link to="/" aria-label="EduOS home" className="w-fit shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30">
+            <Logo tone="light" />
+          </Link>
         </div>
 
         <div className="relative max-w-sm">
@@ -70,7 +73,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
       <main className="flex min-h-svh flex-col">
         <header className="flex items-center justify-between border-b border-line/70 px-5 phone:px-4 py-4 lg:hidden">
-          <Logo />
+          <Link to="/" aria-label="EduOS home" className="w-fit shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20">
+            <Logo />
+          </Link>
           <span className="text-xs text-muted">School setup</span>
         </header>
         <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-8 phone:pt-5 sm:px-8 lg:items-center lg:py-14">

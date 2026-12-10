@@ -11,8 +11,9 @@ import {
   ModuleStrip,
   Roles,
   Stats,
-  Trust,
 } from './sections'
+import { Trust } from './trust'
+import { LandingTestimonials } from './testimonials'
 import { Workflows } from './workflows'
 import './landing.css'
 
@@ -39,6 +40,7 @@ export function LandingPage() {
         <Workflows />
         <HowItWorks />
         <Roles />
+        <LandingTestimonials />
         <Trust />
         <Faq />
         <FinalCta signedUp={signedUp} />

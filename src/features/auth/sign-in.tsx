@@ -1,6 +1,6 @@
 import { ArrowRight, Info } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
@@ -18,11 +18,24 @@ import { PasswordField, TextField } from '@/components/ui/field'
 import type { StaffMember } from '@/features/staff/data'
 import { findByEmail, updateStaff } from '@/features/staff/store'
 import { usePageTitle } from '@/lib/use-page-title'
+import { useAuthSwap } from './auth-swap'
+import { useOnboarding } from '@/features/onboarding/state'
+import { Testimonials } from './testimonials'
 
 export function SignInPage() {
   usePageTitle('Sign in')
 
   const navigate = useNavigate()
+  const swap = useAuthSwap()
+  const { reset } = useOnboarding()
+
+  // "Set up a school": the green panel slides across and becomes the setup
+  // rail. A fresh setup each time, as /onboarding/new does.
+  function startSetup(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+    event.preventDefault()
+    swap('/onboarding/account', reset)
+  }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
@@ -75,24 +88,29 @@ export function SignInPage() {
   }
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[1fr_minmax(0,30rem)]">
-      <main className="flex min-h-svh flex-col">
-        <header className="flex items-center justify-between px-5 phone:px-4 py-5 phone:py-4 sm:px-8">
-          <Logo />
+    <div className="min-h-svh lg:grid lg:h-svh lg:grid-cols-[1fr_minmax(0,30rem)]">
+      {/* On desktop the page is locked to one screen; the inner scroll is
+          only a safety net on unusually short windows. */}
+      <main className="auth-main flex min-h-svh flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto">
+        <header className="flex items-center justify-between px-5 phone:px-4 py-5 phone:py-4 sm:px-8 short:py-4 tight:py-3">
+          <Link to="/" aria-label="EduOS home" className="w-fit shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20">
+            <Logo />
+          </Link>
           <Link
-            to="/onboarding/account"
+            to="/onboarding/new"
+            onClick={startSetup}
             className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
           >
             Set up a school
           </Link>
         </header>
 
-        <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-6 phone:pt-4 sm:px-8 sm:pt-12 lg:items-center lg:pt-0">
+        <div className="flex flex-1 items-start justify-center px-5 phone:px-4 pb-16 pt-6 phone:pt-4 sm:px-8 sm:pt-12 lg:items-center lg:pb-10 lg:pt-0 short:pb-6 tight:pb-4">
           <div className="w-full max-w-[26.25rem]">
             <p className="text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-primary">
               {firstLogin ? 'First sign-in' : 'Welcome back'}
             </p>
-            <h1 className="mt-3 font-display text-[1.9rem] leading-tight sm:text-[2.35rem]">
+            <h1 className="mt-3 font-display text-[1.9rem] leading-tight sm:text-[2.35rem] tight:mt-2 tight:text-[2rem]">
               {firstLogin ? 'Choose your password' : 'Sign in to EduOS'}
             </h1>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
@@ -119,7 +137,7 @@ export function SignInPage() {
                 }}
               />
             ) : (
-            <form onSubmit={submit} noValidate className="mt-8 phone:mt-5 space-y-5 phone:space-y-4">
+            <form onSubmit={submit} noValidate className="mt-8 phone:mt-5 space-y-5 phone:space-y-4 short:mt-6 short:space-y-4 tight:mt-4 tight:space-y-3">
               <TextField
                 label="Email"
                 type="email"
@@ -229,10 +247,11 @@ export function SignInPage() {
             </form>
             )}
 
-            <p className="mt-8 phone:mt-5 text-sm text-muted">
+            <p className="mt-8 phone:mt-5 text-sm text-muted short:mt-5 tight:mt-3">
               New to EduOS?{' '}
               <Link
-                to="/onboarding/account"
+                to="/onboarding/new"
+                onClick={startSetup}
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
                 Set up your school
@@ -242,23 +261,14 @@ export function SignInPage() {
         </div>
       </main>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-[#08271c] p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,#11513a_0%,transparent_60%)]" />
-          <div className="absolute -bottom-24 -left-16 size-80 rounded-full border border-white/10" />
-        </div>
+      {/* The green behind this panel belongs to the auth frame, so it can
+          slide over to become the setup rail. */}
+      <aside className="auth-panel-content relative z-20 hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-80 rounded-full border border-white/10" />
         <p className="relative text-[0.6875rem] uppercase tracking-[0.22em] text-white/45">
           From the team at D'Creativs
         </p>
-        <blockquote className="relative">
-          <p className="font-display text-[1.75rem] leading-tight text-white/95">
-            “The work that happens between features is where schools lose their
-            time.”
-          </p>
-          <footer className="mt-4 text-xs text-white/50">
-            EduOS concept paper · 2026
-          </footer>
-        </blockquote>
+        <Testimonials />
         <p className="relative flex items-center gap-2 text-[0.6875rem] text-white/40">
           <span className="size-1.5 rounded-full bg-[#7fbf9a]" />
           Aba · Umuahia · South East Nigeria

@@ -17,6 +17,7 @@ import {
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { EduosMark } from '@/components/brand/eduos-mark'
 import { ShimmerLink } from './primitives'
+import { WarpGrid } from './warp-grid'
 import { prefersReducedMotion } from './use-in-view'
 
 const WORDS = ['Fees', 'Results', 'Attendance', 'Approvals', 'Parent messages']
@@ -77,14 +78,6 @@ function useScrollTilt() {
   return [ref, reduced ? 1 : p] as const
 }
 
-const BEAMS = [
-  { left: '12%', dur: 8, delay: 0 },
-  { left: '27%', dur: 11, delay: 3 },
-  { left: '48%', dur: 9, delay: 5.5 },
-  { left: '66%', dur: 12, delay: 1.5 },
-  { left: '84%', dur: 10, delay: 6.5 },
-]
-
 export function Hero({ signedUp }: { signedUp: boolean }) {
   const [tiltRef, p] = useScrollTilt()
 
@@ -93,7 +86,7 @@ export function Hero({ signedUp }: { signedUp: boolean }) {
       id="top"
       className="relative isolate overflow-hidden bg-[#08271c] pb-10 pt-32 text-[#f3efe4] sm:pt-40"
     >
-      {/* Background: aurora blobs, grid, falling beams */}
+      {/* Background: aurora blobs and a grid that warps under the mouse */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="lp-aurora absolute -left-1/4 -top-1/3 size-[70vw] max-w-[900px] rounded-full bg-[#11603f] opacity-60 blur-[120px]" />
         <div
@@ -104,20 +97,7 @@ export function Hero({ signedUp }: { signedUp: boolean }) {
           className="lp-aurora absolute left-1/3 top-1/3 size-[40vw] max-w-[520px] rounded-full bg-[#2ee592] opacity-15 blur-[120px]"
           style={{ animationDelay: '-11s' }}
         />
-        <div className="lp-grid absolute inset-0" />
-        {BEAMS.map((b) => (
-          <span
-            key={b.left}
-            className="lp-beam absolute top-0 h-40 w-px bg-gradient-to-b from-transparent via-[#7cf0b6] to-transparent"
-            style={
-              {
-                left: b.left,
-                '--lp-dur': `${b.dur}s`,
-                '--lp-delay': `${b.delay}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
+        <WarpGrid className="lp-grid-mask absolute inset-0 size-full" />
         <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent to-[#08271c]" />
       </div>
 

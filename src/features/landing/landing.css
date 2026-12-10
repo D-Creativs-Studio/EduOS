@@ -30,18 +30,6 @@
   will-change: transform;
 }
 
-/* Beams falling down the hero grid lines. */
-@keyframes lp-beam {
-  0% { transform: translateY(-120%); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(120vh); opacity: 0; }
-}
-.lp-beam {
-  animation: lp-beam var(--lp-dur, 7s) linear infinite;
-  animation-delay: var(--lp-delay, 0s);
-}
-
 /* Shimmer sweeping across a pill or button. */
 @keyframes lp-shimmer {
   from { background-position: 200% 0; }
@@ -187,6 +175,10 @@
     linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
   background-size: 64px 64px;
+}
+/* Fades a grid out towards the edges. */
+.lp-grid,
+.lp-grid-mask {
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
   mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
 }
@@ -199,7 +191,6 @@
     transition: none;
   }
   .lp-aurora,
-  .lp-beam,
   .lp-shimmer-text,
   .lp-conic-border,
   .lp-marquee,
@@ -215,7 +206,6 @@
     color: #fff;
     background: none;
   }
-  .lp-beam,
   .lp-travel,
   .lp-travel-y {
     display: none;

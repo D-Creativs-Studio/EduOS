@@ -1,3 +1,4 @@
+import { CLASSES } from '@/features/classes/data'
 // Demo data for the Students screens, from the EduOS design canvas.
 
 export type FeeStatus = 'paid' | 'part' | 'owing'
@@ -29,7 +30,14 @@ const s = (
 ): Student => ({ id: slug(name), name, cls, parent, phone: phone || null, fee, attendance, score, newThisTerm })
 
 /** Whole-school counts for the filter chips; the table shows a sample. */
-export const STUDENT_TOTALS = { all: 412, owing: 96, nophone: 7, low: 23, new: 31 }
+/** Whole-school counts. The total is the sum of the class arms on the Classes page. */
+export const STUDENT_TOTALS = {
+  all: CLASSES.reduce((n, c) => n + c.students, 0),
+  owing: 44,
+  nophone: 3,
+  low: 11,
+  new: 14,
+}
 
 export const STUDENTS: Student[] = [
   s('Adaeze Nwosu', 'SS2 Science', 'Mrs. Nwosu', '0802 555 0110', 'paid', 98, 86.2),

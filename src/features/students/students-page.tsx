@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/select'
 import { useRoster } from '@/features/classes/roster'
 import { usePageTitle } from '@/lib/use-page-title'
+import { CLASSES } from '@/features/classes/data'
 import { STUDENTS, STUDENT_TOTALS } from './data'
 import type { FeeStatus, Student } from './data'
 
@@ -108,7 +109,7 @@ export function StudentsPage() {
     <div className="flex flex-col gap-6 phone:gap-4">
       <PageHeader
         title="Students"
-        subtitle={`${STUDENT_TOTALS.all} students in 18 classes · First term 2026/27`}
+        subtitle={`${STUDENT_TOTALS.all} students in ${CLASSES.length} classes · First term 2026/27`}
         actions={
           <>
             <SelectField

@@ -42,7 +42,7 @@ export const APPROVAL_ITEMS: Approval[] = [
   },
   {
     id: 'h1', type: 'Admission', title: 'Admission · Kamsi Okoro', meta: 'JSS1 · passed entrance test (72%)', when: '1 Dec',
-    facts: [['Class', 'JSS1 C'], ['Entrance test', '72%'], ['Parent', 'Mrs. Okoro'], ['Offer letter', 'Sent']],
+    facts: [['Class', 'JSS1 B'], ['Entrance test', '72%'], ['Parent', 'Mrs. Okoro'], ['Offer letter', 'Sent']],
     chain: [['Admissions', 'Form received 20 Nov'], ['Dr. Ibe', 'Principal · approved 1 Dec']],
     approveLabel: 'Approve', status: 'approved',
   },

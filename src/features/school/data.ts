@@ -17,12 +17,13 @@ export const TERMS: { name: string; dates: string; status: string; tone: PillTon
 ]
 
 export const LEVELS = [
-  { name: 'JSS1', arms: 'A, B, C', count: 78 },
-  { name: 'JSS2', arms: 'A, B, C', count: 74 },
-  { name: 'JSS3', arms: 'A, B, C', count: 71 },
-  { name: 'SS1', arms: 'Science, Arts, Commercial', count: 66 },
-  { name: 'SS2', arms: 'Science, Arts, Commercial', count: 64 },
-  { name: 'SS3', arms: 'Science, Arts, Commercial', count: 59 },
+  // Matches the class arms on the Classes page.
+  { name: 'JSS1', arms: 'A, B', count: 53 },
+  { name: 'JSS2', arms: 'A', count: 25 },
+  { name: 'JSS3', arms: 'B', count: 24 },
+  { name: 'SS1', arms: 'Science, Arts', count: 44 },
+  { name: 'SS2', arms: 'Science', count: 24 },
+  { name: 'SS3', arms: 'Science', count: 20 },
 ]
 
 export type ScorePart = { name: string; max: number }
@@ -51,7 +52,7 @@ export const DEFAULT_BANDS: GradeBand[] = [
 export const BILLING = {
   plan: 'Growth',
   perStudent: 1_500,
-  students: 412,
+  students: 190,
   studentLimit: 500,
   smsLeft: 1_240,
   smsTotal: 3_000,
@@ -60,8 +61,8 @@ export const BILLING = {
 }
 
 export const INVOICES = [
-  { id: 'INV-2026-031', term: 'First term 2026/27', students: 412, amount: 618_000, status: 'Paid' },
-  { id: 'INV-2026-018', term: 'Third term 2025/26', students: 398, amount: 597_000, status: 'Paid' },
-  { id: 'INV-2026-007', term: 'Second term 2025/26', students: 391, amount: 586_500, status: 'Paid' },
-  { id: 'INV-2025-044', term: 'First term 2025/26', students: 384, amount: 576_000, status: 'Paid' },
+  { id: 'INV-2026-031', term: 'First term 2026/27', students: 190, amount: 285_000, status: 'Paid' },
+  { id: 'INV-2026-018', term: 'Third term 2025/26', students: 184, amount: 276_000, status: 'Paid' },
+  { id: 'INV-2026-007', term: 'Second term 2025/26', students: 181, amount: 271_500, status: 'Paid' },
+  { id: 'INV-2025-044', term: 'First term 2025/26', students: 176, amount: 264_000, status: 'Paid' },
 ] as const

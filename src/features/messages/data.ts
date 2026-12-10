@@ -29,7 +29,7 @@ export const THREADS: Thread[] = [
   },
   {
     id: 't2', type: 'Announcement', title: 'End of First term', when: 'Yesterday', canReply: false,
-    sub: 'Sent to all parents · 296 families · read by 214',
+    sub: 'Sent to all parents · 137 families · read by 99',
     messages: [{ from: 'me', text: 'Dear parents, First term ends on Tuesday 8 December. Report cards will be on the parent portal from Friday.', meta: 'You · In-app, SMS, WhatsApp · Yesterday 4:10pm' }],
   },
   {
@@ -67,7 +67,7 @@ export const THREADS: Thread[] = [
 
 export const AUDIENCES = [
   { id: 'school', label: 'Whole school', reach: 'About 330 people' },
-  { id: 'parents', label: 'All parents', reach: '296 families' },
+  { id: 'parents', label: 'All parents', reach: '137 families' },
   { id: 'class', label: 'Parents of one class', reach: 'Pick a class' },
   { id: 'staff', label: 'Staff only', reach: '34 staff' },
 ] as const

@@ -2,19 +2,19 @@
 import type { Tone } from '@/components/app/kit'
 
 export const KPIS: { label: string; value: string; note: string; tone: Tone }[] = [
-  { label: 'Students', value: '412', note: '18 classes · 34 staff', tone: 'muted' },
-  { label: 'Collected this term', value: '₦14.2M', note: '78% of ₦18.2M billed', tone: 'brand' },
-  { label: 'Outstanding fees', value: '₦4.0M', note: '96 families owing', tone: 'owe' },
-  { label: 'Attendance today', value: '93%', note: '29 absent · 2 classes not marked', tone: 'warn' },
+  { label: 'Students', value: '190', note: '8 classes · 34 staff', tone: 'muted' },
+  { label: 'Collected this term', value: '₦6.6M', note: '78% of ₦8.5M billed', tone: 'brand' },
+  { label: 'Outstanding fees', value: '₦1.9M', note: '44 families owing', tone: 'owe' },
+  { label: 'Attendance today', value: '94%', note: '8 absent · 2 classes not marked', tone: 'warn' },
 ]
 
 export const FEES_BY_CLASS = [
-  { cls: 'JSS1', paid: 86, owing: '₦410k' },
-  { cls: 'JSS2', paid: 81, owing: '₦560k' },
-  { cls: 'JSS3', paid: 74, owing: '₦820k' },
-  { cls: 'SS1', paid: 79, owing: '₦690k' },
-  { cls: 'SS2', paid: 72, owing: '₦880k' },
-  { cls: 'SS3', paid: 83, owing: '₦640k' },
+  { cls: 'JSS1', paid: 86, owing: '₦380k' },
+  { cls: 'JSS2', paid: 81, owing: '₦210k' },
+  { cls: 'JSS3', paid: 74, owing: '₦300k' },
+  { cls: 'SS1', paid: 79, owing: '₦420k' },
+  { cls: 'SS2', paid: 72, owing: '₦360k' },
+  { cls: 'SS3', paid: 83, owing: '₦200k' },
 ]
 
 export const APPROVALS = [

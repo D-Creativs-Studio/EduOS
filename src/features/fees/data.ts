@@ -35,11 +35,11 @@ export const DUE_DATE_LABEL = '15 Oct'
 
 /** Whole-school totals for the term, before anything recorded this session. */
 export const TERM_TOTALS = {
-  billed: 18_200_000,
-  collected: 14_200_000,
-  students: 412,
-  families: 296,
-  familiesOwing: 96,
+  billed: 8_500_000,
+  collected: 6_630_000,
+  students: 190,
+  families: 137,
+  familiesOwing: 44,
   collectedToday: 265_000,
   paymentsToday: 4,
 }
@@ -50,9 +50,9 @@ export const DEBTORS: Debtor[] = [
   { id: 'eze', family: 'Eze family', phone: '0809 555 0133', children: 'Chidera · SS2, Obinna · JSS1', billed: 345_000, owing: 80_000, daysLate: 40, lastReminder: '25 Nov · SMS', status: 'part' },
   { id: 'nnaji', family: 'Nnaji family', phone: '0814 555 0108', children: 'Chioma · SS1 Arts', billed: 170_000, owing: 170_000, daysLate: 54, lastReminder: 'Not reminded', status: 'none' },
   { id: 'okeke', family: 'Okeke family', phone: '0816 555 0139', children: 'Ebuka · JSS1 B', billed: 150_000, owing: 75_000, daysLate: 33, lastReminder: '2 Dec · WhatsApp', status: 'part' },
-  { id: 'ani', family: 'Ani family', phone: '0818 555 0102', children: 'Jennifer · JSS1 B, Kosi · JSS3 A', billed: 310_000, owing: 310_000, daysLate: 54, lastReminder: '2 Dec · WhatsApp', status: 'none' },
+  { id: 'ani', family: 'Ani family', phone: '0818 555 0102', children: 'Jennifer · JSS1 B, Kosi · JSS3 B', billed: 310_000, owing: 310_000, daysLate: 54, lastReminder: '2 Dec · WhatsApp', status: 'none' },
   { id: 'mba', family: 'Mba family', phone: '0701 555 0156', children: 'Ikenna · JSS1 B', billed: 150_000, owing: 40_000, daysLate: 12, lastReminder: 'Not reminded', status: 'part' },
-  { id: 'udeh', family: 'Udeh family', phone: '0706 555 0190', children: 'Favour · SS2 Commercial', billed: 185_000, owing: 185_000, daysLate: 54, lastReminder: '25 Nov · SMS', status: 'none' },
+  { id: 'udeh', family: 'Udeh family', phone: '0706 555 0190', children: 'Favour · SS2 Science', billed: 185_000, owing: 185_000, daysLate: 54, lastReminder: '25 Nov · SMS', status: 'none' },
 ]
 
 export const RECENT_PAYMENTS: Payment[] = [

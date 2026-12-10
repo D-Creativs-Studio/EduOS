@@ -85,13 +85,13 @@ export function AttendancePage() {
       <StatGrid>
         <StatTile
           label="Present today"
-          value="93%"
-          note="383 of 412 students"
+          value="94%"
+          note="134 of 142 in marked registers"
           valueTone="brand"
         />
         <StatTile
           label="Registers marked"
-          value="16 of 18"
+          value="6 of 8"
           note="1 marked after 9:00am"
         />
         <StatTile
@@ -102,7 +102,7 @@ export function AttendancePage() {
         />
         <StatTile
           label="Classes below 90%"
-          value="3"
+          value="2"
           note="this week"
           valueTone="owe"
         />

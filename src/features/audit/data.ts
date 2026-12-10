@@ -26,7 +26,7 @@ export const AUDIT: AuditEntry[] = [
   e('7:00am', 'Today', 'EduOS', 'System', 'Fee reminder ladder sent 41 WhatsApp reminders', 'Money'),
   e('6:45pm', 'Yesterday', '{me}', 'Proprietor', 'Approved and published SS3 Science results', 'Results'),
   e('5:20pm', 'Yesterday', 'Mr. Okafor', 'HOD · English', 'Changed a score: Tobenna Okafor, English CA2', 'Results', '24', '20'),
-  e('4:10pm', 'Yesterday', '{me}', 'Proprietor', 'Sent the announcement “End of First term” to 296 families', 'People'),
+  e('4:10pm', 'Yesterday', '{me}', 'Proprietor', 'Sent the announcement “End of First term” to 137 families', 'People'),
   e('2:02pm', 'Yesterday', 'Dr. Ibe', 'Principal', 'Turned off the Absence alert workflow', 'Settings', 'On', 'Off'),
   e('11:30am', 'Mon', '{me}', 'Proprietor', 'Approved leave for Miss Eze, 10 to 12 Dec', 'People'),
   e('10:15am', 'Mon', 'Mrs. Nwankwo', 'Bursar', 'Applied a sibling discount to the Eze family', 'Money', '₦345,000', '₦333,000'),

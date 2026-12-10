@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { KYC_ITEMS, kycApproved } from '@/lib/kyc'
 import { STARTER_WORKFLOWS } from '@/lib/workflows'
 import {
   OnboardingContext,
@@ -51,6 +52,36 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, verified }))
   }, [])
 
+  const submitKyc = useCallback((id: string, note: string) => {
+    setState((current) => ({
+      ...current,
+      kyc: { ...current.kyc, [id]: { status: 'review', note } },
+    }))
+  }, [])
+
+  // Preview build: there's no review team behind this, so anything in review
+  // is approved a few seconds later (also after a reload).
+  const inReview = KYC_ITEMS.filter((item) => state.kyc[item.id]?.status === 'review')
+    .map((item) => item.id)
+    .join(',')
+  useEffect(() => {
+    if (!inReview) return
+    const timer = window.setTimeout(() => {
+      setState((current) => ({
+        ...current,
+        kyc: Object.fromEntries(
+          Object.entries(current.kyc).map(([id, record]) => [
+            id,
+            inReview.split(',').includes(id) && record.status === 'review'
+              ? { ...record, status: 'approved' as const }
+              : record,
+          ]),
+        ),
+      }))
+    }, 4000)
+    return () => window.clearTimeout(timer)
+  }, [inReview])
+
   const setWorkflow = useCallback((id: string, on: boolean) => {
     setState((current) => ({
       ...current,
@@ -87,10 +118,12 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     state,
     activeWorkflows,
     termComplete: Boolean(state.term.startDate && state.term.endDate),
+    kycComplete: kycApproved(state.kyc) === KYC_ITEMS.length,
     patchAccount,
     patchProfile,
     patchTerm,
     setVerified,
+    submitKyc,
     setWorkflow,
     markWorkflowsReviewed,
     complete,

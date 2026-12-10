@@ -1,5 +1,6 @@
 import { Check, Copy, ImageUp, Pencil, Pipette } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { ChangeEvent } from 'react'
 import {
   Card,
@@ -14,6 +15,7 @@ import { EditTermDialog } from '@/components/app/edit-term-dialog'
 import { useNotify } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
 import { useOnboarding } from '@/features/onboarding/state'
+import { KYC_ITEMS, kycApproved } from '@/lib/kyc'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
 import { LEVELS, SCHOOL_DETAILS, TERMS } from './data'
@@ -21,8 +23,9 @@ import { CoverCropDialog } from './cover-crop-dialog'
 import { EditProfileDialog } from './edit-profile-dialog'
 import { readImageFile } from './image-file'
 import { BillingTab, GradingTab } from './settings-tabs'
+import { VerificationTab } from './verification-tab'
 
-type Tab = 'profile' | 'calendar' | 'grading' | 'branding' | 'billing'
+type Tab = 'profile' | 'calendar' | 'grading' | 'branding' | 'billing' | 'verification'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'profile', label: 'Profile' },
@@ -30,7 +33,12 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'grading', label: 'Grading and scores' },
   { id: 'branding', label: 'Branding' },
   { id: 'billing', label: 'Plan and billing' },
+  { id: 'verification', label: 'Verification' },
 ]
+
+function isTab(value: string | null): value is Tab {
+  return TABS.some((t) => t.id === value)
+}
 
 const SWATCHES = [
   { name: 'Forest', hex: '#14523A' },
@@ -46,9 +54,45 @@ const dots =
 
 export function SchoolPage() {
   usePageTitle('School')
-  const { state, patchProfile } = useOnboarding()
+  const { state, patchProfile, kycComplete } = useOnboarding()
   const notify = useNotify()
-  const [tab, setTab] = useState<Tab>('profile')
+  const [params, setParams] = useSearchParams()
+  const [picked, setPicked] = useState<Tab>('profile')
+  // ?tab=verification opens a tab directly (locked buttons link here).
+  const asked = params.get('tab')
+  const requested = isTab(asked) ? asked : picked
+  // The Verification tab goes away once everything is approved.
+  const tab: Tab = requested === 'verification' && kycComplete ? 'profile' : requested
+  function setTab(next: Tab) {
+    setPicked(next)
+    if (params.has('tab')) setParams({}, { replace: true })
+  }
+  const tabs = kycComplete
+    ? TABS.filter((t) => t.id !== 'verification')
+    : TABS.map((t) =>
+        t.id === 'verification'
+          ? {
+              ...t,
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  {t.label}
+                  <span className="grid min-w-5 place-items-center rounded-full bg-danger px-1.5 py-px text-xs font-bold tabular-nums text-white">
+                    {KYC_ITEMS.length - kycApproved(state.kyc)}
+                    <span className="sr-only"> items needed</span>
+                  </span>
+                </span>
+              ),
+            }
+          : t,
+      )
+  // Say so when the last item is approved while the school is watching.
+  const wasComplete = useRef(kycComplete)
+  useEffect(() => {
+    if (kycComplete && !wasComplete.current) {
+      notify('Your school is verified', 'The verified badge now shows to parents.')
+    }
+    wasComplete.current = kycComplete
+  }, [kycComplete, notify])
   const [editing, setEditing] = useState(false)
   const logoInput = useRef<HTMLInputElement>(null)
   const coverInput = useRef<HTMLInputElement>(null)
@@ -152,7 +196,7 @@ export function SchoolPage() {
           <div className="min-w-0 flex-[1_1_18.75rem]">
             <p className="flex items-center gap-2 font-display text-[1.9rem] leading-tight">
               {name}
-              <VerifiedMark />
+              {kycComplete ? <VerifiedMark /> : null}
             </p>
             {motto ? (
               <p className="mt-0.5 text-[0.9375rem] italic text-ink-soft">{motto}</p>
@@ -169,6 +213,14 @@ export function SchoolPage() {
                 {place}
               </span>
             ) : null}
+            {kycComplete ? null : (
+              <Link
+                to="?tab=verification"
+                className="rounded-full bg-[#FCEBD4] px-3 py-1.5 text-[#8A4B08] underline-offset-4 hover:underline"
+              >
+                Not verified yet
+              </Link>
+            )}
             <span className="rounded-full bg-brand-soft px-3 py-1.5 text-brand-btn">
               On EduOS since {joinedLabel(state.completedAt)}
             </span>
@@ -178,7 +230,7 @@ export function SchoolPage() {
           <UnderlineTabs
             value={tab}
             onChange={setTab}
-            options={TABS}
+            options={tabs}
             label="School sections"
             baseline={false}
           />
@@ -190,6 +242,7 @@ export function SchoolPage() {
       {tab === 'branding' ? <BrandingTab /> : null}
       {tab === 'grading' ? <GradingTab /> : null}
       {tab === 'billing' ? <BillingTab /> : null}
+      {tab === 'verification' && !kycComplete ? <VerificationTab /> : null}
 
       <EditProfileDialog open={editing} onOpenChange={setEditing} />
       <CoverCropDialog
@@ -242,20 +295,22 @@ function ProfileTab({ onEdit }: { onEdit: () => void }) {
             </button>
           }
         />
-        <dl>
+        {/* Rows follow the card's own width, not the screen's: label beside
+            the value when there's room, label above it when the card is narrow. */}
+        <dl className="@container">
           {details.map((d) => (
             <div
               key={d.k}
-              className="grid grid-cols-[8.125rem_minmax(0,1fr)] gap-3 border-t border-line-soft py-2.5 text-[0.9375rem] sm:grid-cols-[9.375rem_minmax(0,1fr)]"
+              className="grid grid-cols-1 gap-0.5 border-t border-line-soft py-2.5 text-[0.9375rem] @[22rem]:grid-cols-[8.125rem_minmax(0,1fr)] @[22rem]:gap-3 @[30rem]:grid-cols-[9.375rem_minmax(0,1fr)]"
             >
-              <dt className="text-muted">{d.k}</dt>
+              <dt className="text-sm text-muted @[22rem]:text-[0.9375rem]">{d.k}</dt>
               {d.copy ? (
                 <dd className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap font-mono font-semibold tracking-wide">{d.v}</span>
                   <CopyButton value={d.v} label={d.k} />
                 </dd>
               ) : (
-                <dd className="font-medium">{d.v}</dd>
+                <dd className="min-w-0 font-medium [overflow-wrap:anywhere]">{d.v}</dd>
               )}
             </div>
           ))}

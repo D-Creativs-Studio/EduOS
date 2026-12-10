@@ -446,7 +446,8 @@ export function Assistant() {
 
   return (
     <>
-      {open ? null : (
+      {/* Not on Messages: it would sit over the reply box. */}
+      {open || pathname.startsWith('/app/messages') ? null : (
         <button
           ref={button}
           type="button"

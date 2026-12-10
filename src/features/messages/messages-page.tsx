@@ -1,7 +1,7 @@
 import * as RadioGroup from '@radix-ui/react-radio-group'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   EmptyState,
@@ -11,6 +11,7 @@ import {
   initialsOf,
 } from '@/components/app/kit'
 import { useNotify } from '@/components/app/toast'
+import { VerificationGate } from '@/components/app/verification-lock'
 import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/select'
 import { useOnboarding } from '@/features/onboarding/state'
@@ -60,6 +61,18 @@ export function MessagesPage() {
   // ?thread=<id> (or composing) shows the conversation full screen.
   const wide = useWide()
   const pageOpen = !wide && (params.has('thread') || composing)
+  // Desktop: the page itself never scrolls. The chat stays put and only the
+  // conversation list scrolls, inside its card.
+  useEffect(() => {
+    if (!wide) return
+    const root = document.documentElement
+    const prev = root.style.overflow
+    root.style.overflow = 'hidden'
+    window.scrollTo(0, 0)
+    return () => {
+      root.style.overflow = prev
+    }
+  }, [wide])
   useEffect(() => {
     if (!pageOpen) return
     const prev = document.body.style.overflow
@@ -72,6 +85,13 @@ export function MessagesPage() {
   const list = threads.filter((t) => filter === 'all' || t.type === filter)
   const current = threads.find((t) => t.id === selectedId) ?? threads[0]
   const fill = (text: string) => text.replaceAll('{school}', school)
+
+  // Open each conversation at its latest message, and follow new replies.
+  const thread = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = thread.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [current.id, current.messages.length, composing])
 
   function open(id: string) {
     setSelectedId(id)
@@ -115,36 +135,50 @@ export function MessagesPage() {
 
   return (
     <div className="flex flex-col gap-6 phone:gap-4">
-      <PageHeader
-        title="Messages"
-        subtitle="Announcements, parent and staff chats, and everything the workflows sent"
-        actions={
-          <>
-            {/* Phones: a dropdown beside the button instead of the chips. */}
-            <SelectField
-              label="Show"
-              className="min-w-0 flex-1 sm:hidden [&>label]:sr-only"
-              value={filter}
-              onValueChange={(v) => setFilter(v as Filter)}
-              options={filterOptions.map((f) => ({
-                value: f.id,
-                label: `${f.id === 'all' ? 'All messages' : f.label} · ${f.count}`,
-              }))}
-            />
-            <Button onClick={() => setComposing(true)}>New announcement</Button>
-          </>
-        }
-      />
-      <div className="hidden sm:block">
-        <FilterChips
-          label="Filter messages"
-          value={filter}
-          onChange={setFilter}
-          options={filterOptions}
+      {wide ? null : (
+        <PageHeader
+          title="Messages"
+          subtitle="Announcements, parent and staff chats, and everything the workflows sent"
+          actions={
+            <>
+              {/* Phones: a dropdown beside the button instead of the chips. */}
+              <SelectField
+                label="Show"
+                className="min-w-0 flex-1 sm:hidden [&>label]:sr-only"
+                value={filter}
+                onValueChange={(v) => setFilter(v as Filter)}
+                options={filterOptions.map((f) => ({
+                  value: f.id,
+                  label: `${f.id === 'all' ? 'All messages' : f.label} · ${f.count}`,
+                }))}
+              />
+              <VerificationGate variant="primary" label="New announcement">
+                <Button onClick={() => setComposing(true)}>New announcement</Button>
+              </VerificationGate>
+            </>
+          }
         />
-      </div>
+      )}
+      {wide ? null : (
+        <div className="hidden sm:block">
+          <FilterChips
+            label="Filter messages"
+            value={filter}
+            onChange={setFilter}
+            options={filterOptions}
+          />
+        </div>
+      )}
 
-      <div className="flex min-h-[35rem] flex-wrap items-stretch gap-5 phone:gap-4">
+      <div
+        className={cn(
+          wide
+            ? // Fills the screen under the top bar (4.5625rem), the page's top
+              // padding (1.75rem) and a 1.5rem gap at the bottom.
+              'grid h-[calc(100svh-7.8125rem)] min-h-[28rem] grid-cols-[minmax(18rem,2fr)_minmax(0,3fr)] gap-5'
+            : 'flex min-h-[35rem] flex-wrap items-stretch gap-5 phone:gap-4',
+        )}
+      >
         <section
           aria-label="Conversations"
           className={cn(
@@ -152,6 +186,27 @@ export function MessagesPage() {
             pageOpen ? 'hidden' : 'flex',
           )}
         >
+          {wide ? (
+            <div className="flex shrink-0 flex-col gap-3 border-b border-line-soft px-[1.125rem] py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-[1.25rem] text-ink">Conversations</h2>
+                <VerificationGate variant="primary" size="sm" label="New announcement">
+                  <Button size="sm" onClick={() => setComposing(true)}>
+                    <Plus className="size-4" aria-hidden="true" />
+                    New announcement
+                  </Button>
+                </VerificationGate>
+              </div>
+              <FilterChips
+                label="Filter messages"
+                value={filter}
+                onChange={setFilter}
+                options={filterOptions}
+                className="gap-1.5 [&>button]:min-h-8 [&>button]:px-3 [&>button]:text-[0.8125rem]"
+              />
+            </div>
+          ) : null}
+          <div className={cn(wide && 'min-h-0 flex-1 overflow-y-auto')}>
           {list.length === 0 ? (
             <EmptyState
               bare
@@ -159,7 +214,9 @@ export function MessagesPage() {
               title="No messages yet"
               body="Send a note to a class, a parent or the whole school."
               action={
-                <Button onClick={() => setComposing(true)}>New message</Button>
+                <VerificationGate variant="primary" label="New message">
+                  <Button onClick={() => setComposing(true)}>New message</Button>
+                </VerificationGate>
               }
             />
           ) : null}
@@ -221,6 +278,7 @@ export function MessagesPage() {
               </button>
             )
           })}
+          </div>
         </section>
 
         <section
@@ -228,7 +286,12 @@ export function MessagesPage() {
           className={cn(
             'min-w-0 flex-[3_1_33.75rem] flex-col bg-surface',
             wide
-              ? 'flex overflow-hidden rounded-2xl border border-line'
+              ? cn(
+                  // Desktop: fixed in place. Messages scroll inside it and the
+                  // reply box stays put; a long composer scrolls inside too.
+                  'flex min-h-0 rounded-2xl border border-line',
+                  composing ? 'overflow-y-auto' : 'overflow-hidden',
+                )
               : pageOpen
                 ? // Its own page on phones and tablets, over the app chrome.
                   'animate-fade fixed inset-0 z-50 flex overflow-y-auto pt-[env(safe-area-inset-top)]'
@@ -297,8 +360,9 @@ export function MessagesPage() {
                 </span>
               </div>
               <ol
+                ref={thread}
                 aria-label="Messages in this conversation"
-                className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#FBFAF7] px-4 py-5 phone:py-4 sm:px-6"
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-[#FBFAF7] px-4 py-5 phone:py-4 sm:px-6"
               >
                 {current.messages.map((m, i) => (
                   <li

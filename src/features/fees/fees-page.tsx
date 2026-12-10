@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '@/components/app/kit'
 import { useNotify } from '@/components/app/toast'
+import { VerificationGate } from '@/components/app/verification-lock'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -172,48 +173,50 @@ export function FeesPage() {
               Fee items
             </Button>
 
-            <AlertDialog.Root>
-              <AlertDialog.Trigger asChild>
-                <Button variant="secondary" disabled={toRemind.length === 0}>
-                  <MessageCircle className="size-4" aria-hidden="true" />
-                  Send reminders
-                </Button>
-              </AlertDialog.Trigger>
-              <AlertDialog.Portal>
-                <AlertDialog.Overlay className="animate-fade fixed inset-0 z-50 bg-scrim/35 backdrop-blur-[0.125rem]" />
-                <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none">
-                  <AlertDialog.Title className="font-display text-2xl text-ink">
-                    Remind {toRemind.length}{' '}
-                    {toRemind.length === 1 ? 'family' : 'families'}?
-                  </AlertDialog.Title>
-                  <AlertDialog.Description className="mt-2 text-sm leading-relaxed text-ink-soft">
-                    Each family in “
-                    {FILTERS.find((f) => f.id === filter)!.label}” gets a
-                    WhatsApp message with their balance and how to pay. Messages
-                    send between 7am and 8pm WAT.
-                  </AlertDialog.Description>
-                  <div className="mt-6 phone:mt-4 flex justify-end gap-2">
-                    <AlertDialog.Cancel asChild>
-                      <Button variant="secondary">Cancel</Button>
-                    </AlertDialog.Cancel>
-                    <AlertDialog.Action asChild>
-                      <Button
-                        className={brandButton}
-                        onClick={() => {
-                          remind(toRemind.map((d) => d.id))
-                          setToast({
-                            title: 'Reminders queued',
-                            body: `${toRemind.length} WhatsApp ${toRemind.length === 1 ? 'message' : 'messages'} will go out shortly.`,
-                          })
-                        }}
-                      >
-                        Send reminders
-                      </Button>
-                    </AlertDialog.Action>
-                  </div>
-                </AlertDialog.Content>
-              </AlertDialog.Portal>
-            </AlertDialog.Root>
+            <VerificationGate label="Send reminders">
+              <AlertDialog.Root>
+                <AlertDialog.Trigger asChild>
+                  <Button variant="secondary" disabled={toRemind.length === 0}>
+                    <MessageCircle className="size-4" aria-hidden="true" />
+                    Send reminders
+                  </Button>
+                </AlertDialog.Trigger>
+                <AlertDialog.Portal>
+                  <AlertDialog.Overlay className="animate-fade fixed inset-0 z-50 bg-scrim/35 backdrop-blur-[0.125rem]" />
+                  <AlertDialog.Content className="animate-pop fixed left-1/2 top-1/2 z-50 w-[min(92vw,27.5rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 phone:p-4 shadow-panel focus:outline-none">
+                    <AlertDialog.Title className="font-display text-2xl text-ink">
+                      Remind {toRemind.length}{' '}
+                      {toRemind.length === 1 ? 'family' : 'families'}?
+                    </AlertDialog.Title>
+                    <AlertDialog.Description className="mt-2 text-sm leading-relaxed text-ink-soft">
+                      Each family in “
+                      {FILTERS.find((f) => f.id === filter)!.label}” gets a
+                      WhatsApp message with their balance and how to pay. Messages
+                      send between 7am and 8pm WAT.
+                    </AlertDialog.Description>
+                    <div className="mt-6 phone:mt-4 flex justify-end gap-2">
+                      <AlertDialog.Cancel asChild>
+                        <Button variant="secondary">Cancel</Button>
+                      </AlertDialog.Cancel>
+                      <AlertDialog.Action asChild>
+                        <Button
+                          className={brandButton}
+                          onClick={() => {
+                            remind(toRemind.map((d) => d.id))
+                            setToast({
+                              title: 'Reminders queued',
+                              body: `${toRemind.length} WhatsApp ${toRemind.length === 1 ? 'message' : 'messages'} will go out shortly.`,
+                            })
+                          }}
+                        >
+                          Send reminders
+                        </Button>
+                      </AlertDialog.Action>
+                    </div>
+                  </AlertDialog.Content>
+                </AlertDialog.Portal>
+              </AlertDialog.Root>
+            </VerificationGate>
 
             <Button className={brandButton} onClick={() => openPayment()}>
               <Plus className="size-4" aria-hidden="true" />

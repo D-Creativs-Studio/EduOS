@@ -9,21 +9,29 @@ import {
 } from 'react-router-dom'
 import { EduosLoader } from '@/components/brand/eduos-loader'
 import { SPLASH_MS } from '@/lib/loading'
-import { AppShell } from '@/components/layout/app-shell'
 import { AuthFrame } from '@/features/auth/auth-frame'
-import { SignInPage } from '@/features/auth/sign-in'
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { OnboardingProvider } from '@/features/onboarding/context'
 import { LandingPage } from '@/features/landing/landing-page'
-import { OnboardingLayout } from '@/features/onboarding/onboarding-layout'
 import { StartSetup } from '@/features/onboarding/start-setup'
-import { AccountStep } from '@/features/onboarding/steps/account'
-import { ReadyStep } from '@/features/onboarding/steps/ready'
-import { SessionStep } from '@/features/onboarding/steps/session'
-import { VerifyStep } from '@/features/onboarding/steps/verify'
-import { WorkflowsStep } from '@/features/onboarding/steps/workflows'
+import { loadAuthPages } from '@/features/auth/load-auth-pages'
+
+// Sign-in and setup screens come from one shared file (see auth-pages.ts).
+const SignInPage = lazy(() => loadAuthPages().then((m) => ({ default: m.SignInPage })))
+const OnboardingLayout = lazy(() =>
+  loadAuthPages().then((m) => ({ default: m.OnboardingLayout })),
+)
+const AccountStep = lazy(() => loadAuthPages().then((m) => ({ default: m.AccountStep })))
+const VerifyStep = lazy(() => loadAuthPages().then((m) => ({ default: m.VerifyStep })))
+const SessionStep = lazy(() => loadAuthPages().then((m) => ({ default: m.SessionStep })))
+const WorkflowsStep = lazy(() => loadAuthPages().then((m) => ({ default: m.WorkflowsStep })))
+const ReadyStep = lazy(() => loadAuthPages().then((m) => ({ default: m.ReadyStep })))
 
 // Signed-in pages load on demand; the EduOS loader shows while they do.
+// The shell itself (assistant, tour, menus) too, so the landing page stays light.
+const AppShell = lazy(() =>
+  import('@/components/layout/app-shell').then((m) => ({ default: m.AppShell })),
+)
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard').then((m) => ({
     default: m.DashboardPage,

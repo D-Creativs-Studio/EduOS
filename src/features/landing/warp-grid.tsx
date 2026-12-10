@@ -80,12 +80,20 @@ export function WarpGrid({ className }: { className?: string }) {
       const sx = dx + (cur.x - dx) * cur.on
       const sy = dy + (cur.y - dy) * cur.on
       const pulse = 1 + 0.08 * Math.sin((t - t0) / 650)
-      const r = (RADIUS * 1.5 + 30 * cur.on) * pulse
-      const sheen = ctx!.createRadialGradient(sx, sy, 0, sx, sy, r)
-      sheen.addColorStop(0, `rgba(240, 246, 255, ${0.6 + 0.2 * cur.on})`)
-      sheen.addColorStop(0.4, `rgba(205, 220, 232, ${0.28 + 0.1 * cur.on})`)
-      sheen.addColorStop(1, 'rgba(205, 220, 232, 0)')
-      ctx!.strokeStyle = sheen
+      const r = (RADIUS * 1.9 + 30 * cur.on) * pulse
+      const sheen = (a: number) => {
+        const g = ctx!.createRadialGradient(sx, sy, 0, sx, sy, r)
+        g.addColorStop(0, `rgba(248, 251, 255, ${a})`)
+        g.addColorStop(0.45, `rgba(214, 226, 238, ${a * 0.45})`)
+        g.addColorStop(1, 'rgba(214, 226, 238, 0)')
+        return g
+      }
+      // A soft halo first, then the bright line on top.
+      ctx!.lineWidth = 4
+      ctx!.strokeStyle = sheen(0.16 + 0.06 * cur.on)
+      ctx!.stroke()
+      ctx!.lineWidth = 1.25
+      ctx!.strokeStyle = sheen(0.85 + 0.15 * cur.on)
       ctx!.stroke()
     }
 

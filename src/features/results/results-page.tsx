@@ -13,6 +13,7 @@ import {
 import type { PillTone } from '@/components/app/kit'
 import { NoteDialog } from '@/components/app/note-dialog'
 import { useNotify } from '@/components/app/toast'
+import { VerificationGate } from '@/components/app/verification-lock'
 import { Button } from '@/components/ui/button'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
@@ -88,12 +89,14 @@ export function ResultsPage() {
             <Button asChild variant="secondary">
               <Link to="/app/results/template">Report card template</Link>
             </Button>
-            <Button
-              disabled={waiting.length === 0}
-              onClick={() => publish(waiting.map((r) => r.cls))}
-            >
-              Publish all approved
-            </Button>
+            <VerificationGate variant="primary" label="Publish all approved">
+              <Button
+                disabled={waiting.length === 0}
+                onClick={() => publish(waiting.map((r) => r.cls))}
+              >
+                Publish all approved
+              </Button>
+            </VerificationGate>
           </>
         }
       />
@@ -273,9 +276,11 @@ export function ResultsPage() {
               <Button variant="secondary" onClick={() => setSendBack(true)}>
                 Send back with a note
               </Button>
-              <Button onClick={() => publish([current.cls])}>
-                Approve and publish
-              </Button>
+              <VerificationGate variant="primary" label="Approve and publish">
+                <Button onClick={() => publish([current.cls])}>
+                  Approve and publish
+                </Button>
+              </VerificationGate>
             </div>
           ) : null}
           {stage === 'published' ? (

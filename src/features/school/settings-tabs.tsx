@@ -2,6 +2,7 @@ import { CreditCard, Download, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Bar, Card, CardHeader, CardRow, Pill } from '@/components/app/kit'
 import { useNotify } from '@/components/app/toast'
+import { VerificationGate } from '@/components/app/verification-lock'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -261,9 +262,11 @@ export function BillingTab() {
             <Button variant="secondary" onClick={() => notify('Plans', 'Our team will call you to talk through options.')}>
               Change plan
             </Button>
-            <Button variant="secondary" onClick={() => notify('SMS top-up requested', 'We’ll send an invoice for 2,000 credits.')}>
-              Buy SMS credits
-            </Button>
+            <VerificationGate label="Buy SMS credits">
+              <Button variant="secondary" onClick={() => notify('SMS top-up requested', 'We’ll send an invoice for 2,000 credits.')}>
+                Buy SMS credits
+              </Button>
+            </VerificationGate>
           </div>
         </Card>
 

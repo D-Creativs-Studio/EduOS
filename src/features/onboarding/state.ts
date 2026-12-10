@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react'
 import { isSchoolId, makeSchoolId } from '@/lib/school-id'
+import { initialKyc } from '@/lib/kyc'
+import type { KycRecord } from '@/lib/kyc'
 import { STARTER_WORKFLOWS } from '@/lib/workflows'
 
 export interface AccountSetup {
@@ -31,7 +33,10 @@ export interface OnboardingState {
   /** Made once at sign-up and never changed, e.g. EDU-7K3Q9P. */
   schoolId: string
   account: AccountSetup
+  /** Sign-in email confirmed (onboarding). Not the same as school KYC. */
   verified: boolean
+  /** School documents and proprietor KYC, by KYC_ITEMS id. */
+  kyc: Record<string, KycRecord>
   profile: BrandProfile
   term: TermSetup
   workflows: Record<string, boolean>
@@ -46,6 +51,7 @@ export function createInitialState(): OnboardingState {
     schoolId: makeSchoolId(),
     account: { schoolName: '', fullName: '', email: '', phone: '' },
     verified: false,
+    kyc: initialKyc(),
     profile: {
       logo: null,
       cover: null,
@@ -82,6 +88,7 @@ export function loadState(): OnboardingState {
       profile: { ...initial.profile, ...parsed.profile },
       term: { ...initial.term, ...parsed.term },
       workflows: { ...initial.workflows, ...parsed.workflows },
+      kyc: { ...initial.kyc, ...parsed.kyc },
     }
     // A new or older save gets its School ID now, and keeps it from here on:
     // other parts (staff IDs) read it before the app saves anything.
@@ -98,10 +105,14 @@ export interface OnboardingContextValue {
   state: OnboardingState
   activeWorkflows: number
   termComplete: boolean
+  /** Every KYC item approved: the school is verified. */
+  kycComplete: boolean
   patchAccount: (patch: Partial<AccountSetup>) => void
   patchProfile: (patch: Partial<BrandProfile>) => void
   patchTerm: (patch: Partial<TermSetup>) => void
   setVerified: (verified: boolean) => void
+  /** Hand in one KYC item; it goes to review. */
+  submitKyc: (id: string, note: string) => void
   setWorkflow: (id: string, on: boolean) => void
   markWorkflowsReviewed: () => void
   complete: () => void

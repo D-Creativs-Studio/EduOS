@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { preloadAuthPages } from '@/features/auth/load-auth-pages'
 import { usePageTitle } from '@/lib/use-page-title'
 import { useOnboarding } from '@/features/onboarding/state'
 import { Features } from './features'
@@ -22,6 +24,8 @@ export function LandingPage() {
   usePageTitle('The operating system for Nigerian schools')
   const { state } = useOnboarding()
   const signedUp = Boolean(state.completedAt)
+  // Sign-in and setup are a click away: fetch them once this page is idle.
+  useEffect(() => preloadAuthPages(), [])
 
   return (
     <div className="min-h-svh overflow-x-clip bg-canvas [scroll-behavior:smooth]">

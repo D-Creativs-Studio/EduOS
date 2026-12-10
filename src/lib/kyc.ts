@@ -79,6 +79,7 @@ export const LOCKED_ACTIONS = [
   'Publishing results to parents',
   'Sending announcements and fee reminders',
   'Buying SMS credits',
+  'Using EduOS AI',
 ]
 
 export function initialKyc(): Record<string, KycRecord> {

@@ -9,8 +9,6 @@ import { useOnboarding } from '@/features/onboarding/state'
 import { KYC_ITEMS, LOCKED_ACTIONS, kycApproved } from '@/lib/kyc'
 import type { KycItem, KycStatus } from '@/lib/kyc'
 
-const MAX_MB = 5
-
 const STATUS: Record<KycStatus, { label: string; tone: PillTone }> = {
   missing: { label: 'Needed', tone: 'amber' },
   review: { label: 'In review', tone: 'grey' },
@@ -46,6 +44,9 @@ export function VerificationTab() {
           </div>
           <Bar value={(done / total) * 100} label="Verification progress" />
         </div>
+        <p className="rounded-lg border border-line bg-head px-3 py-2.5 text-xs leading-relaxed text-muted">
+          This is a preview build: any file or number is accepted and approved a few seconds later.
+        </p>
         <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
           <p className="text-[0.9375rem] font-semibold">Locked until you’re verified</p>
           <ul className="flex flex-col gap-1.5">
@@ -93,10 +94,6 @@ function ItemRow({ item }: { item: KycItem }) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (file.size > MAX_MB * 1024 * 1024) {
-      notify('That file is too big', `Use a PDF or photo under ${MAX_MB} MB.`)
-      return
-    }
     submitKyc(item.id, file.name)
     notify(`${item.title} sent`, 'We’ll review it and let you know.')
   }
@@ -104,8 +101,9 @@ function ItemRow({ item }: { item: KycItem }) {
   function onNumber(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (item.kind !== 'number') return
-    if (value.length !== item.digits) {
-      setError(`Enter all ${item.digits} digits.`)
+    // Prototype: any number goes through.
+    if (!value) {
+      setError('Enter a number.')
       return
     }
     submitKyc(item.id, `•••• ${value.slice(-4)}`)
@@ -148,7 +146,6 @@ function ItemRow({ item }: { item: KycItem }) {
         <input
           ref={fileInput}
           type="file"
-          accept="application/pdf,image/png,image/jpeg,image/webp"
           className="sr-only"
           tabIndex={-1}
           aria-hidden="true"

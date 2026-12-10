@@ -1,7 +1,9 @@
-import { ArrowUp, Check, Copy, FileSpreadsheet, FileText, ImageIcon, RotateCcw, X } from 'lucide-react'
+import { ArrowUp, Check, Copy, FileSpreadsheet, FileText, ImageIcon, Lock, RotateCcw, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { ClipboardEvent, DragEvent, FormEvent, KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useNotify } from '@/components/app/toast'
+import { VERIFICATION_PATH } from '@/components/app/verification-lock'
 import { findNavItem, shellTitle } from '@/lib/nav'
 import { readScreen } from './screen'
 import { useRoster } from '@/features/classes/roster'
@@ -321,7 +323,7 @@ const ATTACH_BUTTONS: { picker: Picker; title: string; icon: typeof ImageIcon; t
  * makes changes after they confirm.
  */
 export function Assistant() {
-  const open = useAssistantOpen()
+  const panelOpen = useAssistantOpen()
   const [draft, setDraft] = useState('')
   const [thinking, setThinking] = useState(false)
   const [files, setFiles] = useState<Attachment[]>([])
@@ -331,7 +333,10 @@ export function Assistant() {
   const list = useMessages()
   const roster = useRoster()
   const staff = useStaff()
-  const { state, setWorkflow } = useOnboarding()
+  const { state, setWorkflow, kycComplete } = useOnboarding()
+  const notify = useNotify()
+  // The assistant is for verified schools only.
+  const open = panelOpen && kycComplete
   const { setPref } = useTheme()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -451,12 +456,21 @@ export function Assistant() {
         <button
           ref={button}
           type="button"
-          onClick={() => setAssistantOpen(true)}
-          aria-label="Ask EduOS AI"
+          onClick={() => {
+            if (kycComplete) {
+              setAssistantOpen(true)
+              return
+            }
+            notify('Verify your school first', 'EduOS AI unlocks once your documents are approved.')
+            navigate(VERIFICATION_PATH)
+          }}
+          aria-label={kycComplete ? 'Ask EduOS AI' : 'Ask EduOS AI (locked until your school is verified)'}
+          title={kycComplete ? undefined : 'Locked until your school is verified'}
           className="group fixed bottom-10 right-6 z-40 hidden h-14 items-center gap-2.5 rounded-full border border-line bg-surface pl-3 pr-5 text-[0.9375rem] font-semibold text-ink shadow-[0_0.625rem_1.875rem_-0.5rem_rgb(12_91_60/0.45),0_0_0_0.25rem_rgb(34_201_138/0.12)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/30 motion-reduce:transition-none lg:flex"
         >
           <SparkleMark className="size-8 transition-transform group-hover:rotate-12 motion-reduce:transition-none" />
           Ask AI
+          {kycComplete ? null : <Lock className="size-4 text-muted" aria-hidden="true" />}
         </button>
       )}
 

@@ -17,6 +17,7 @@ import { SelectField } from '@/components/ui/select'
 import { useOnboarding } from '@/features/onboarding/state'
 import { usePageTitle } from '@/lib/use-page-title'
 import { cn } from '@/lib/utils'
+import { lockPageScroll } from '@/lib/scroll-lock'
 import { AUDIENCES, THREADS } from './data'
 import type { Thread, ThreadType } from './data'
 
@@ -65,13 +66,9 @@ export function MessagesPage() {
   // conversation list scrolls, inside its card.
   useEffect(() => {
     if (!wide) return
-    const root = document.documentElement
-    const prev = root.style.overflow
-    root.style.overflow = 'hidden'
+    const release = lockPageScroll()
     window.scrollTo(0, 0)
-    return () => {
-      root.style.overflow = prev
-    }
+    return release
   }, [wide])
   useEffect(() => {
     if (!pageOpen) return
@@ -187,7 +184,12 @@ export function MessagesPage() {
           )}
         >
           {wide ? (
-            <div className="flex shrink-0 flex-col gap-3 border-b border-line-soft px-[1.125rem] py-3.5">
+            // The tour's Messages step highlights this (the page header is
+            // hidden on desktop).
+            <div
+              data-tour="page-actions"
+              className="flex shrink-0 flex-col gap-3 border-b border-line-soft px-[1.125rem] py-3.5"
+            >
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-[1.25rem] text-ink">Conversations</h2>
                 <VerificationGate variant="primary" size="sm" label="New announcement">

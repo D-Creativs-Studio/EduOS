@@ -1,5 +1,6 @@
 import { EduosLoader } from '@/components/brand/eduos-loader'
 import { PAGE_LOADER_MS } from '@/lib/loading'
+import { clearStrayScrollLock } from '@/lib/scroll-lock'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import {
@@ -433,15 +434,22 @@ export function AppShell() {
   // Show the EduOS loader for a moment whenever the page changes. Query
   // changes (search, filters) don't count. The first page is covered by the
   // start-up splash, so it starts out ready.
+  // Never leave a page unable to scroll because a lock wasn't let go.
+  useEffect(() => {
+    clearStrayScrollLock()
+  }, [pathname])
+
+  // Skipped during the product tour, which moves between pages on its own.
+  const touring = tour?.status === 'running'
   const [readyPath, setReadyPath] = useState(pathname)
-  const pageLoading = readyPath !== pathname
+  const pageLoading = readyPath !== pathname && !touring
   useEffect(() => {
     const timer = window.setTimeout(
       () => setReadyPath(pathname),
-      PAGE_LOADER_MS,
+      touring ? 0 : PAGE_LOADER_MS,
     )
     return () => window.clearTimeout(timer)
-  }, [pathname])
+  }, [pathname, touring])
 
   // Brand tokens live on <html> so portalled dialogs, menus and toasts get
   // the school's colour too.

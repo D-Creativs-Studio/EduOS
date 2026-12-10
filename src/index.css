@@ -139,14 +139,35 @@
   }
 }
 
+/* Dialogs are centred with Tailwind's `translate` property, which adds to
+   `transform`: so the keyframes carry only the small rise and scale. */
 @keyframes eduos-pop {
   from {
     opacity: 0;
-    transform: translate(-50%, -49%) scale(0.98);
+    transform: translateY(6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: none;
+  }
+}
+
+@keyframes eduos-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes eduos-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes eduos-sheet-out {
+  to {
+    transform: translateY(100%);
   }
 }
 
@@ -186,11 +207,22 @@
   animation: eduos-slide 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Closing: Radix marks dialogs, overlays and sheets data-state="closed" and
+   waits for this animation before removing them. */
+.animate-pop[data-state='closed'] {
+  animation: eduos-pop-out 140ms ease-in forwards;
+}
+.animate-fade[data-state='closed'] {
+  animation: eduos-fade-out 140ms ease-in forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-fade,
   .animate-pop,
-  .animate-slide {
+  .animate-slide,
+  .animate-pop[data-state='closed'],
+  .animate-fade[data-state='closed'] {
     animation: none;
   }
 }
@@ -225,8 +257,12 @@
 .animate-sheet {
   animation: eduos-sheet 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.animate-sheet[data-state='closed'] {
+  animation: eduos-sheet-out 200ms ease-in forwards;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-sheet { animation: none; }
+  .animate-sheet,
+  .animate-sheet[data-state='closed'] { animation: none; }
 }
 
 /* Printing a report card: only the card, at real A4 size. */
@@ -248,15 +284,17 @@
 /* A glassy frame around the highlighted part: a thin rim of light that is
    brightest at two opposite corners, with a green bloom spilling outwards.
    The light drifts slowly round the frame. EduOS greens throughout. */
-@property --tour-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
+/* The light turns by rotating a square gradient layer (::before) with
+   transform, which the compositor handles: animating the gradient's angle
+   repainted all three blurred, masked layers every frame. --tour-d (set
+   from the tour) is the frame's diagonal, so the square covers it at any
+   angle. */
 @keyframes tour-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
   to {
-    --tour-angle: 360deg;
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
@@ -271,20 +309,34 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  animation: tour-spin 9s linear infinite;
+  overflow: hidden;
+  /* Same timing as the highlight and the card, so all of it moves as one. */
   transition:
-    top 300ms ease-out,
-    left 300ms ease-out,
-    width 300ms ease-out,
-    height 300ms ease-out;
+    top 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour-glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--tour-d, 200%);
+  height: var(--tour-d, 200%);
+  background: var(--tour-light);
+  transform: translate(-50%, -50%);
+  animation: tour-spin 9s linear infinite;
+  will-change: transform;
 }
 
 /* The rim: white-hot at two opposite corners, neon green elsewhere. */
 .tour-glow-edge {
   border-radius: 12px;
   padding: 2px;
-  background: conic-gradient(
-    from var(--tour-angle),
+  --tour-light: conic-gradient(
+    from 0deg,
     #ffffff 0deg,
     #8dffc8 18deg,
     #2ee592 60deg,
@@ -305,8 +357,8 @@
 .tour-glow-near {
   border-radius: 14px;
   padding: 3px;
-  background: conic-gradient(
-    from var(--tour-angle),
+  --tour-light: conic-gradient(
+    from 0deg,
     #c9ffe4 0deg,
     #34e89e 40deg,
     #1aa866 90deg,
@@ -325,8 +377,8 @@
 .tour-glow-soft {
   border-radius: 22px;
   padding: 12px;
-  background: conic-gradient(
-    from var(--tour-angle),
+  --tour-light: conic-gradient(
+    from 0deg,
     #6dffb5 0deg,
     #22c978 40deg,
     rgb(20 140 85 / 0.45) 90deg,
@@ -369,8 +421,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tour-glow {
-    animation: none;
     transition: none;
+  }
+  .tour-glow::before {
+    animation: none;
   }
 }
 

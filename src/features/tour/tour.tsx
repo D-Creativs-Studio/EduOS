@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog'
 import { useOnboarding } from '@/features/onboarding/state'
 import { cn } from '@/lib/utils'
+import { lockPageScroll } from '@/lib/scroll-lock'
 import { endTour, goToStep, startTour, useTour } from './store'
 
 interface TourStep {
@@ -151,11 +152,10 @@ function useScrollLock() {
     const body = document.body
     const gutter = window.innerWidth - root.clientWidth
     const before = {
-      overflow: root.style.overflow,
       overscroll: root.style.overscrollBehavior,
       padding: body.style.paddingRight,
     }
-    root.style.overflow = 'hidden'
+    const release = lockPageScroll()
     root.style.overscrollBehavior = 'none'
     if (gutter > 0) body.style.paddingRight = `${gutter}px`
 
@@ -167,7 +167,7 @@ function useScrollLock() {
     document.addEventListener('touchmove', stopTouch, { passive: false })
     document.addEventListener('wheel', stopWheel, { passive: false })
     return () => {
-      root.style.overflow = before.overflow
+      release()
       root.style.overscrollBehavior = before.overscroll
       body.style.paddingRight = before.padding
       document.removeEventListener('touchmove', stopTouch)
@@ -232,7 +232,7 @@ function useViewport() {
  * which shows the card in the middle instead.
  */
 function useTargetBox(step: number, target: string | undefined, ready: boolean) {
-  // Tagged with the step so a box from the previous step is never shown.
+  // Tagged with the step, so we know when the box is still the last step's.
   const [found, setFound] = useState<{
     step: number
     box: Box | null
@@ -280,9 +280,30 @@ function useTargetBox(step: number, target: string | undefined, ready: boolean) 
   }, [step, target, ready])
 
   const current = found.step === step
-  const box = current ? found.box : null
+  // Keep the previous step's box while the next target is found, so the
+  // highlight glides from one to the other instead of vanishing. Steps with
+  // no target sit in the middle.
+  const box = target ? found.box : null
   const searching = Boolean(target) && !(current && (found.box || found.gaveUp))
   return { box, searching }
+}
+
+/** The same imports App.tsx loads each screen with (the bundler shares them). */
+const PRELOAD: Record<string, () => Promise<unknown>> = {
+  '/app': () => import('@/features/dashboard/dashboard'),
+  '/app/attendance': () => import('@/features/attendance/attendance-page'),
+  '/app/fees': () => import('@/features/fees/fees-page'),
+  '/app/messages': () => import('@/features/messages/messages-page'),
+  '/app/results': () => import('@/features/results/results-page'),
+  '/app/school': () => import('@/features/school/school-page'),
+  '/app/staff': () => import('@/features/staff/staff-page'),
+  '/app/students': () => import('@/features/students/students-page'),
+  '/app/workflows': () => import('@/features/workflows/workflows-page'),
+}
+
+/** The spinning glow layer must cover the frame at any angle: its diagonal. */
+function spinSize(width: number, height: number) {
+  return { '--tour-d': `${Math.ceil(Math.hypot(width, height))}px` } as CSSProperties
 }
 
 /** Where the card goes: beside tall targets, else below or above, else docked. */
@@ -319,6 +340,7 @@ function TourCard({
   style,
   cardRef,
   mobile,
+  hidden,
 }: {
   index: number
   onNext: () => void
@@ -328,6 +350,8 @@ function TourCard({
   style: CSSProperties
   cardRef: RefObject<HTMLDivElement | null>
   mobile: boolean
+  /** Between steps: faded out and not reachable, but still mounted. */
+  hidden: boolean
 }) {
   const step = STEPS[index]
   const last = index === STEPS.length - 1
@@ -361,7 +385,12 @@ function TourCard({
       tabIndex={-1}
       onKeyDown={trapFocus}
       style={style}
-      className="fixed z-[62] w-[min(22.5rem,calc(100vw-1.5rem))] tour-glass rounded-2xl p-5 phone:p-4 transition-[top,left] duration-300 ease-out focus:outline-none motion-reduce:transition-none"
+      inert={hidden}
+      aria-hidden={hidden || undefined}
+      className={cn(
+        'fixed left-0 top-0 z-[62] w-[min(22.5rem,calc(100vw-1.5rem))] tour-glass rounded-2xl p-5 phone:p-4 transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform focus:outline-none motion-reduce:transition-none',
+        hidden && 'pointer-events-none opacity-0',
+      )}
     >
       <div className="flex items-start justify-between gap-3">
         <h2 id="tour-title" className="font-display text-[1.35rem] leading-tight text-ink">
@@ -456,6 +485,12 @@ function Walkthrough({ index }: { index: number }) {
     if (!onPage) navigate(step.route)
   }, [onPage, step.route, navigate])
 
+  // Fetch the next screen's code now, so moving there doesn't wait on it.
+  const nextRoute = STEPS[index + 1]?.route
+  useEffect(() => {
+    if (nextRoute) void PRELOAD[nextRoute]?.()
+  }, [nextRoute])
+
   useLayoutEffect(() => {
     const el = cardRef.current
     if (!el) return
@@ -523,7 +558,8 @@ function Walkthrough({ index }: { index: number }) {
         aria-hidden="true"
         className={cn(
           'fixed inset-0 z-[60]',
-          hole ? 'bg-transparent' : 'animate-fade bg-scrim/60',
+          // Same dim as the highlight's shadow, so nothing flashes between them.
+          hole ? 'bg-transparent' : 'animate-fade bg-[rgb(4_12_9/0.74)]',
         )}
       />
       {hole ? (
@@ -531,7 +567,7 @@ function Walkthrough({ index }: { index: number }) {
           {/* Dims everything outside the highlighted part. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[61] rounded-[0.875rem] transition-all duration-300 ease-out motion-reduce:transition-none"
+            className="pointer-events-none fixed z-[61] rounded-[0.875rem] transition-[top,left,width,height] duration-[380ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
             style={{
               ...hole,
               // An even neon haze all round, then a deep dim so it stands out.
@@ -551,6 +587,7 @@ function Walkthrough({ index }: { index: number }) {
               left: hole.left - GLOW,
               width: hole.width + GLOW * 2,
               height: hole.height + GLOW * 2,
+              ...spinSize(hole.width + GLOW * 2, hole.height + GLOW * 2),
             }}
           />
           <div
@@ -561,27 +598,28 @@ function Walkthrough({ index }: { index: number }) {
               left: hole.left - NEAR,
               width: hole.width + NEAR * 2,
               height: hole.height + NEAR * 2,
+              ...spinSize(hole.width + NEAR * 2, hole.height + NEAR * 2),
             }}
           />
           <div
             aria-hidden="true"
             className="tour-glow tour-glow-edge z-[61]"
-            style={hole}
+            style={{ ...hole, ...spinSize(hole.width, hole.height) }}
           />
         </>
       ) : null}
-      {waiting ? null : (
-        <TourCard
-          index={index}
-          onNext={next}
-          onBack={back}
-          onClose={() => finish()}
-          onTask={(to) => finish(to)}
-          style={{ top: spot.top, left: spot.left }}
-          cardRef={cardRef}
-          mobile={mobile}
-        />
-      )}
+      {/* Stays mounted between steps and glides to the next spot. */}
+      <TourCard
+        index={index}
+        onNext={next}
+        onBack={back}
+        onClose={() => finish()}
+        onTask={(to) => finish(to)}
+        style={{ transform: `translate3d(${spot.left}px, ${spot.top}px, 0)` }}
+        cardRef={cardRef}
+        mobile={mobile}
+        hidden={waiting}
+      />
     </>
   )
 }

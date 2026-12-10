@@ -77,8 +77,25 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const classLink = (cls: string) => `/app/classes/${encodeURIComponent(cls)}`
 
 /** Classes named in the text, in the order they appear. */
+/**
+ * Writes class names the way EduOS stores them: "JS1", "J.S.S 1", "jss one"
+ * become JSS1; "SSS2", "S.S 2", "ss two" become SS2.
+ */
+function canonClasses(text: string) {
+  const nums: Record<string, string> = { one: '1', two: '2', three: '3' }
+  return text
+    .replace(/\bj\.?\s*s\.?\s*s?\.?\s*(one|two|three|[1-3])\b/gi, (_, n: string) => `JSS${nums[n.toLowerCase()] ?? n}`)
+    .replace(/\bs\.?\s*s\.?\s*s?\.?\s*(one|two|three|[1-3])\b/gi, (_, n: string) => `SS${nums[n.toLowerCase()] ?? n}`)
+}
+
+/** Levels named in the text ("JSS1", "SS2"), whether or not an arm is given. */
+function findLevels(text: string) {
+  const found = canonClasses(text).toUpperCase().match(/\b(JSS|SS)[1-3]\b/g) ?? []
+  return [...new Set(found)]
+}
+
 function findClasses(text: string) {
-  const t = squash(text)
+  const t = squash(canonClasses(text))
   return CLASSES.map((c) => ({ c, at: t.indexOf(squash(c.name)) }))
     .filter((x) => x.at >= 0)
     .sort((a, b) => a.at - b.at)
@@ -286,7 +303,35 @@ export function respond(input: string, ctx: AssistantContext): Reply {
     }
   }
 
-  if (has(t, /how many (students|pupils|children)/)) {
+  if (has(t, /how many (students|pupils|children|kids)/, /\b(students|pupils) (are )?in\b/, /\bclass size\b/)) {
+    // One class arm, a whole level ("JSS1"), or the whole school.
+    const levels = findLevels(text)
+    const arms = classes.length
+      ? CLASSES.filter((c) => classes.includes(c.name))
+      : CLASSES.filter((c) => levels.includes(c.level))
+    if (arms.length) {
+      const total = arms.reduce((n, c) => n + c.students, 0)
+      const label = classes.length === 1 ? classes[0] : levels.length === 1 && !classes.length ? levels[0] : 'Those classes'
+      return {
+        text:
+          arms.length === 1
+            ? `${arms[0].name} has ${plural(total, 'student')}. Class teacher: ${arms[0].teacher}.`
+            : `${label} has ${plural(total, 'student')} across ${plural(arms.length, 'arm')}:`,
+        items:
+          arms.length > 1
+            ? arms.map((c) => ({ title: `${c.name} · ${plural(c.students, 'student')}`, sub: `Class teacher: ${c.teacher}`, to: classLink(c.name) }))
+            : undefined,
+        links: arms.length === 1 ? [{ label: `Open ${arms[0].name}`, to: classLink(arms[0].name) }] : [{ label: 'Open Classes', to: '/app/classes' }],
+      }
+    }
+    if (levels.length) {
+      // They named a level the school doesn't have on EduOS yet.
+      const have = [...new Set(CLASSES.map((c) => c.level))].join(', ')
+      return {
+        text: `I can’t find ${levels.join(' or ')} on EduOS yet. The classes set up so far are in ${have}.`,
+        links: [{ label: 'Open Classes', to: '/app/classes' }],
+      }
+    }
     return {
       text: `${school.account.schoolName || 'Your school'} has ${STUDENT_TOTALS.all} students across ${CLASSES.length} classes. ${STUDENT_TOTALS.new} joined this term.`,
       links: [{ label: 'Open Students', to: '/app/students' }],

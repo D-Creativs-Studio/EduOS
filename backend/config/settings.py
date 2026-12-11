@@ -161,6 +161,14 @@ else:
 # Only on when the app servers sit behind a load balancer that sets it.
 TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
 
+# Paystack. The secret key (sk_test_... while testing, sk_live_... when
+# live) stays on the server. Schools are Paystack subaccounts, so money
+# goes straight to each school's bank account.
+PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
+PAYSTACK_BASE_URL = os.environ.get("PAYSTACK_BASE_URL", "https://api.paystack.co")
+# Who pays Paystack's fee: "subaccount" (the school) or "account" (EduOS).
+PAYSTACK_BEARER = os.environ.get("PAYSTACK_BEARER", "subaccount")
+
 # Where links in emails point (password reset).
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
@@ -191,6 +199,10 @@ REST_FRAMEWORK = {
 CELERY_BROKER_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", DEBUG)
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    # Catch any Paystack payment whose webhook didn't arrive.
+    "paystack-reconcile": {"task": "fees.tasks.paystack_reconcile", "schedule": 60 * 60 * 6},
+}
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

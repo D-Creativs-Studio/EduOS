@@ -4,6 +4,7 @@ from rest_framework.routers import SimpleRouter
 from academics import api as academics
 from audit.views import audit_list
 from fees import api as fees
+from fees import online_api
 from people import api as people
 from people.views import staff_access
 from plans.views import my_plan
@@ -38,5 +39,8 @@ urlpatterns = [
     path("fees/bill-term", fees.bill_term),
     path("fees/debtors", fees.debtors),
     path("fees/families/<int:guardian_id>", fees.family),
+    path("fees/invoices/<int:invoice_id>/pay-online", online_api.pay_online),
+    path("paystack/webhook", online_api.webhook),
+    path("paystack/payments/<str:reference>", online_api.payment_status),
     path("", include(router.urls)),
 ]

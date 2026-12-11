@@ -33,6 +33,7 @@ CAPABILITIES: dict[str, set[str]] = {
     "fees.record_payment": {R.PROPRIETOR, R.BURSAR},
     "fees.manage": {R.PROPRIETOR, R.BURSAR},
     "fees.approve_discount": {R.PROPRIETOR, R.PRINCIPAL},
+    "fees.online_link": {R.PROPRIETOR, R.BURSAR},  # Paystack payment links
     "staff.salary": {R.PROPRIETOR, R.BURSAR},  # salary bank details
     "messages.send": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER, R.AUTOMATION_ADMIN},
     "workflows.manage": {R.PROPRIETOR, R.AUTOMATION_ADMIN},

@@ -222,3 +222,53 @@ class Allocation(TenantModel):
 
     def __str__(self) -> str:
         return f"{self.amount} of {self.payment} to {self.invoice}"
+
+
+class PaystackCharge(TenantModel):
+    """A Paystack payment link for a bill. When Paystack confirms it, a
+    Payment is recorded (once) and linked here."""
+
+    class Status(models.TextChoices):
+        STARTED = "started", "Waiting for the parent"
+        SUCCESS = "success", "Paid"
+        FAILED = "failed", "Failed"
+        ABANDONED = "abandoned", "Not completed"
+
+    reference = models.CharField(max_length=60, unique=True)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="paystack_charges")
+    payer = models.ForeignKey("people.Guardian", on_delete=models.PROTECT, related_name="paystack_charges")
+    amount = models.BigIntegerField(help_text="Asked for, in kobo.")
+    email = models.EmailField()
+    authorization_url = models.URLField(max_length=300)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.STARTED)
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="paystack_charge")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    paid_at = models.DateTimeField(null=True, blank=True)
+    channel = models.CharField(max_length=30, blank=True, help_text="card, bank, ussd, bank_transfer, ...")
+    paystack_fees = models.BigIntegerField(null=True, blank=True, help_text="Paystack's charge, in kobo.")
+    problem = models.CharField(max_length=255, blank=True, help_text="Anything that needs a person to look.")
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="paystack_charge_positive")]
+
+    def __str__(self) -> str:
+        return f"{self.reference} ({self.get_status_display()})"
+
+
+class PaystackEvent(models.Model):
+    """Every webhook Paystack sends, kept as received, so a resent notice is
+    recognised and anything odd can be looked into later."""
+
+    body_hash = models.CharField(max_length=64, unique=True)
+    event = models.CharField(max_length=60)
+    reference = models.CharField(max_length=60, blank=True, db_index=True)
+    body = models.JSONField()
+    received_at = models.DateTimeField(auto_now_add=True)
+    outcome = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["-received_at"]
+
+    def __str__(self) -> str:
+        return f"{self.event} {self.reference}"

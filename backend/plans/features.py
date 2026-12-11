@@ -26,4 +26,5 @@ CAPABILITY_FEATURES: dict[str, str] = {
     "workflows.manage": "workflows",
     "approvals.decide": "approvals",
     "audit.view": "audit_log",
+    "fees.online_link": "online_payments",
 }

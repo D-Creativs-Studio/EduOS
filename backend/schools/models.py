@@ -39,6 +39,11 @@ class School(models.Model):
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     registration_number = models.CharField(max_length=100, blank=True, help_text="State registration number.")
+    paystack_subaccount = models.CharField(
+        max_length=40, blank=True,
+        help_text="Paystack subaccount code (ACCT_...). Online fee payments go to the school's bank account "
+        "through it. Set by EduOS once the school's bank details are checked.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     # Running numbers for staff and student IDs; see next_number().

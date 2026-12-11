@@ -59,6 +59,21 @@ Everything is under `/api/`. The school comes from the address
 | People | `staff` (+ `staff/<staff id>/access`), `students`, `guardians`, `guardian-links` (+ `consent`), `enrolments` |
 | Fees | `fees/items`, `fees/rates`, `fees/bill-term`, `fees/invoices` (+ `cancel`, `discount`, `approve-discount`), `fees/payments` (+ `reverse`), `fees/debtors`, `fees/families/<id>` |
 
+### Paystack
+
+Schools are subaccounts of EduOS's Paystack account, so online payments go
+straight to each school's bank. Set `PAYSTACK_SECRET_KEY` in `backend/.env`
+and the school's subaccount code (`ACCT_...`) in the admin panel.
+
+- `POST fees/invoices/<id>/pay-online` makes a payment link for a parent.
+- `POST paystack/webhook` is the URL to give Paystack (Settings → API Keys &
+  Webhooks). Only notices signed with the secret key are accepted.
+- `GET paystack/payments/<reference>` is for the page parents return to.
+- `python manage.py paystack_reconcile` (and every 6 hours through Celery
+  Beat) records any payment whose webhook didn't arrive.
+
+A payment is recorded once, whichever of these sees it first.
+
 ### Packages
 
 What each subscription package includes is data, edited in the admin panel

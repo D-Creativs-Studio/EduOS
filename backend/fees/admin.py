@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Allocation, FeeItem, FeeRate, Invoice, InvoiceLine, Payment
+from .models import Allocation, FeeItem, FeeRate, Invoice, InvoiceLine, Payment, PaystackCharge, PaystackEvent
 from .money import naira
 
 
@@ -68,3 +68,16 @@ class PaymentAdmin(ReadOnly):
 class AllocationAdmin(ReadOnly):
     list_display = ("payment", "invoice", "amount")
     list_filter = ("school",)
+
+
+@admin.register(PaystackCharge)
+class PaystackChargeAdmin(ReadOnly):
+    list_display = ("reference", "school", "invoice", "amount", "status", "problem", "created_at")
+    list_filter = ("status", "school")
+    search_fields = ("reference", "invoice__number")
+
+
+@admin.register(PaystackEvent)
+class PaystackEventAdmin(ReadOnly):
+    list_display = ("received_at", "event", "reference", "outcome")
+    search_fields = ("reference",)

@@ -1,21 +1,126 @@
 """
-Schools and tenancy. Every school's data carries a school_id (TenantModel),
-and queries go through TenantModel.objects.for_school(...), so one school can
-never read another's records (PRD NFR-01).
+Schools and tenancy (PRD NFR-01). Every table that belongs to a school
+extends TenantModel: it carries a school, queries go through
+.for_school(...), and a record can never point at another school's record.
 """
 
 from django.conf import settings
-from django.db import models
+from django.core.exceptions import ValidationError
+from django.db import models, transaction
+from django.db.models import F
+
+from .ids import is_school_id, make_school_id, school_code
+from .naming import first_free, id_code_problem, subdomain_problem, suggest_id_code, suggest_subdomain
 
 
 class School(models.Model):
+    class Kind(models.TextChoices):
+        NURSERY_PRIMARY = "nursery_primary", "Nursery and primary"
+        SECONDARY = "secondary", "Secondary"
+        NURSERY_TO_SECONDARY = "nursery_to_secondary", "Nursery to secondary"
+
+    school_id = models.CharField(max_length=10, unique=True, editable=False, help_text="e.g. EDU-7K3Q9P. Never changes.")
     name = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True, help_text="Short name used in links, e.g. 'greenfield-academy'.")
+    subdomain = models.CharField(
+        max_length=30, unique=True, blank=True,
+        help_text="The school's web address: academia → academia.eduos.com. Suggested from the name if left blank.",
+    )
+    id_code = models.CharField(
+        max_length=5, unique=True, blank=True,
+        help_text="Starts every staff, student and parent ID, e.g. AES → AES-STF-002. "
+        "Suggested from the name if left blank; fixed once the first ID is given out.",
+    )
+    kind = models.CharField(max_length=24, choices=Kind.choices, blank=True)
+    motto = models.CharField(max_length=200, blank=True)
     brand_colour = models.CharField(max_length=7, default="#14523a")
+    street = models.CharField(max_length=255, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    state = models.CharField(max_length=50, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    email = models.EmailField(blank=True)
+    registration_number = models.CharField(max_length=100, blank=True, help_text="State registration number.")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # Running numbers for staff and student IDs; see next_number().
+    last_staff_number = models.PositiveIntegerField(default=0, editable=False)
+    last_student_number = models.PositiveIntegerField(default=0, editable=False)
+    last_guardian_number = models.PositiveIntegerField(default=0, editable=False)
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def code(self) -> str:
+        """The six characters inside the School ID (EDU-7K3Q9P -> 7K3Q9P)."""
+        return school_code(self.school_id)
+
+    @property
+    def web_address(self) -> str:
+        return f"https://{self.subdomain}.{settings.EDUOS_ROOT_DOMAIN}"
+
+    @property
+    def has_issued_ids(self) -> bool:
+        return bool(self.last_staff_number or self.last_student_number or self.last_guardian_number)
+
+    def make_id(self, kind: str) -> str:
+        """The next ID for a person: AES-STF-002, AES-STU-0042, AES-PAR-0007."""
+        part, width = {"staff": ("STF", 3), "student": ("STU", 4), "guardian": ("PAR", 4)}[kind]
+        return f"{self.id_code}-{part}-{self.next_number(kind):0{width}d}"
+
+    def _fill_in_names(self):
+        others = School.objects.exclude(pk=self.pk)
+        if not self.subdomain:
+            self.subdomain = first_free(
+                suggest_subdomain(self.name),
+                lambda v: bool(subdomain_problem(v)) or others.filter(subdomain=v).exists(),
+                30, "-",
+            )
+        if not self.id_code:
+            self.id_code = first_free(
+                suggest_id_code(self.name),
+                lambda v: bool(id_code_problem(v)) or others.filter(id_code=v).exists(),
+                5,
+            )
+        self.subdomain = self.subdomain.lower()
+        self.id_code = self.id_code.upper()
+        if problem := subdomain_problem(self.subdomain):
+            raise ValidationError({"subdomain": problem})
+        if problem := id_code_problem(self.id_code):
+            raise ValidationError({"id_code": problem})
+        if others.filter(subdomain=self.subdomain).exists():
+            raise ValidationError({"subdomain": "Another school already uses that address."})
+        if others.filter(id_code=self.id_code).exists():
+            raise ValidationError({"id_code": "Another school already uses that code."})
+        if self.pk:
+            before = School.objects.filter(pk=self.pk).values("id_code", "last_staff_number",
+                                                             "last_student_number", "last_guardian_number").first()
+            if before and before["id_code"] != self.id_code and any(
+                before[k] for k in ("last_staff_number", "last_student_number", "last_guardian_number")
+            ):
+                raise ValidationError({"id_code": "This code is already on staff, student or parent IDs, so it can't change."})
+
+    def save(self, *args, **kwargs):
+        self._fill_in_names()
+        if not self.school_id:
+            while True:
+                candidate = make_school_id()
+                if not School.objects.filter(school_id=candidate).exists():
+                    self.school_id = candidate
+                    break
+        if not is_school_id(self.school_id):
+            raise ValidationError({"school_id": "Not a valid School ID."})
+        super().save(*args, **kwargs)
+
+    def next_number(self, kind: str) -> int:
+        """The next staff or student number. Safe with several app servers:
+        the database adds one in a single statement and locks the row."""
+        field = {"staff": "last_staff_number", "student": "last_student_number",
+                 "guardian": "last_guardian_number"}[kind]
+        with transaction.atomic():
+            School.objects.filter(pk=self.pk).update(**{field: F(field) + 1})
+            value = School.objects.select_for_update().values_list(field, flat=True).get(pk=self.pk)
+        setattr(self, field, value)
+        return value
 
 
 class Role(models.TextChoices):
@@ -30,18 +135,39 @@ class Role(models.TextChoices):
     FORMER_STUDENT = "former_student", "Former student"
 
 
+# PRD NFR-02: these roles must use two-step verification.
+SENIOR_ROLES = {Role.PROPRIETOR, Role.AUTOMATION_ADMIN, Role.BURSAR, Role.PRINCIPAL}
+
+
 class Membership(models.Model):
-    """A person's place in one school. One person can hold several roles."""
+    """A person's place in one school. One person can hold several roles,
+    and a parent with children in two schools has two memberships."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships")
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="memberships")
     roles = models.JSONField(default=list, help_text="Role values, e.g. ['bursar', 'teacher'].")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "school"], name="one_membership_per_school")]
 
     def __str__(self) -> str:
         return f"{self.user} at {self.school}"
+
+    def clean(self):
+        valid = set(Role.values)
+        if not isinstance(self.roles, list) or not self.roles or not set(self.roles) <= valid:
+            raise ValidationError({"roles": f"Give one or more of: {', '.join(sorted(valid))}."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        self.roles = sorted(set(self.roles))
+        super().save(*args, **kwargs)
+
+    @property
+    def needs_two_step(self) -> bool:
+        return bool(SENIOR_ROLES & set(self.roles))
 
 
 class TenantQuerySet(models.QuerySet):
@@ -54,8 +180,29 @@ class TenantModel(models.Model):
     """Base for every table that belongs to a school."""
 
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     objects = TenantQuerySet.as_manager()
 
     class Meta:
         abstract = True
+
+    def check_same_school(self):
+        """Refuse links to another school's records (e.g. a student of school
+        A placed in a class of school B)."""
+        for field in self._meta.concrete_fields:
+            if not field.is_relation or field.name == "school":
+                continue
+            if not issubclass(field.related_model, TenantModel):
+                continue
+            related_id = getattr(self, field.attname)
+            if related_id is None:
+                continue
+            other_school = field.related_model._base_manager.filter(pk=related_id).values_list("school_id", flat=True).first()
+            if other_school is not None and other_school != self.school_id:
+                raise ValidationError({field.name: "That belongs to another school."})
+
+    def save(self, *args, **kwargs):
+        self.check_same_school()
+        super().save(*args, **kwargs)

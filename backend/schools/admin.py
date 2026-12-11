@@ -5,12 +5,13 @@ from .models import Membership, School
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "created_at")
-    prepopulated_fields = {"slug": ("name",)}
-    search_fields = ("name", "slug")
+    list_display = ("name", "subdomain", "id_code", "school_id", "state", "created_at")
+    readonly_fields = ("school_id", "last_staff_number", "last_student_number", "last_guardian_number")
+    search_fields = ("name", "subdomain", "id_code", "school_id")
 
 
 @admin.register(Membership)
 class MembershipAdmin(admin.ModelAdmin):
-    list_display = ("user", "school", "roles")
-    list_filter = ("school",)
+    list_display = ("user", "school", "roles", "is_active")
+    list_filter = ("school", "is_active")
+    search_fields = ("user__email",)

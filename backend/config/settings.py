@@ -12,6 +12,22 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def load_env_file(path: Path) -> None:
+    """Read KEY=value lines from backend/.env on a laptop. Real environment
+    variables (as set on the servers) always win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file(BASE_DIR / ".env")
+
+
 def env_bool(name: str, default: bool = False) -> bool:
     return os.environ.get(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
 
@@ -29,7 +45,13 @@ if not SECRET_KEY:
         raise RuntimeError("Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=true for local work).")
     SECRET_KEY = "dev-only-not-secret"
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Each school is reached at <subdomain>.<EDUOS_ROOT_DOMAIN>, e.g. academia.eduos.com.
+EDUOS_ROOT_DOMAIN = os.environ.get("EDUOS_ROOT_DOMAIN", "eduos.com").strip().lower().strip(".")
+
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1") + [
+    EDUOS_ROOT_DOMAIN,
+    f".{EDUOS_ROOT_DOMAIN}",  # every school subdomain
+]
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
@@ -40,8 +62,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "accounts",
     "schools",
+    "academics",
+    "people",
 ]
+
+AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -76,8 +103,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # PostgreSQL in production (DATABASE_URL); SQLite on a laptop.
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        os.environ.get("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=60,
         conn_health_checks=True,
     )

@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "academics",
     "people",
     "audit",
+    "fees",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

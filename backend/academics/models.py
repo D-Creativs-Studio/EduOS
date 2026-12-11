@@ -38,6 +38,7 @@ class Term(TenantModel):
     starts_on = models.DateField(null=True, blank=True)
     ends_on = models.DateField(null=True, blank=True)
     is_current = models.BooleanField(default=False)
+    fees_due_on = models.DateField(null=True, blank=True, help_text="When this term's fees are due.")
 
     class Meta:
         ordering = ["session__starts_on", "number"]

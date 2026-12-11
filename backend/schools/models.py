@@ -45,6 +45,8 @@ class School(models.Model):
     last_staff_number = models.PositiveIntegerField(default=0, editable=False)
     last_student_number = models.PositiveIntegerField(default=0, editable=False)
     last_guardian_number = models.PositiveIntegerField(default=0, editable=False)
+    last_invoice_number = models.PositiveIntegerField(default=0, editable=False)
+    last_receipt_number = models.PositiveIntegerField(default=0, editable=False)
 
     def __str__(self) -> str:
         return self.name
@@ -63,8 +65,9 @@ class School(models.Model):
         return bool(self.last_staff_number or self.last_student_number or self.last_guardian_number)
 
     def make_id(self, kind: str) -> str:
-        """The next ID for a person: AES-STF-002, AES-STU-0042, AES-PAR-0007."""
-        part, width = {"staff": ("STF", 3), "student": ("STU", 4), "guardian": ("PAR", 4)}[kind]
+        """The next ID: AES-STF-002, AES-STU-0042, AES-PAR-0007, AES-INV-00042, AES-RCT-00042."""
+        part, width = {"staff": ("STF", 3), "student": ("STU", 4), "guardian": ("PAR", 4),
+                       "invoice": ("INV", 5), "receipt": ("RCT", 5)}[kind]
         return f"{self.id_code}-{part}-{self.next_number(kind):0{width}d}"
 
     def _fill_in_names(self):
@@ -115,7 +118,8 @@ class School(models.Model):
         """The next staff or student number. Safe with several app servers:
         the database adds one in a single statement and locks the row."""
         field = {"staff": "last_staff_number", "student": "last_student_number",
-                 "guardian": "last_guardian_number"}[kind]
+                 "guardian": "last_guardian_number", "invoice": "last_invoice_number",
+                 "receipt": "last_receipt_number"}[kind]
         with transaction.atomic():
             School.objects.filter(pk=self.pk).update(**{field: F(field) + 1})
             value = School.objects.select_for_update().values_list(field, flat=True).get(pk=self.pk)

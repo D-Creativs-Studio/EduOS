@@ -6,7 +6,8 @@ from .models import Membership, School
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
     list_display = ("name", "subdomain", "id_code", "school_id", "state", "created_at")
-    readonly_fields = ("school_id", "last_staff_number", "last_student_number", "last_guardian_number")
+    readonly_fields = ("school_id", "last_staff_number", "last_student_number", "last_guardian_number",
+                       "last_invoice_number", "last_receipt_number")
     search_fields = ("name", "subdomain", "id_code", "school_id")
 
 

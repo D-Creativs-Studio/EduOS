@@ -666,3 +666,56 @@ html:has(.ai-panel:hover) {
 @media (prefers-reduced-motion: reduce) {
   .auth-panel-bg { transition: none; }
 }
+
+/* ---------- BoardOS ---------- */
+
+/* Shapes and graph lines draw themselves in (the element sets pathLength=1). */
+@keyframes board-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.board-draw-in {
+  stroke-dasharray: 1;
+  animation: board-draw 0.7s ease-out both;
+}
+.board-snap {
+  stroke-dasharray: 1;
+  animation: board-draw 0.35s ease-out both;
+}
+/* The name tag that pops over a recognised shape, then fades. */
+@keyframes board-tag {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  12% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.board-tag {
+  animation: board-tag 1.8s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-draw-in,
+  .board-snap { animation: none; stroke-dasharray: none; }
+}
+
+/* BoardOS tutors: eyes blink now and then; the mouth moves while speaking. */
+@keyframes tutor-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.tutor-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tutor-blink 4.5s infinite;
+}
+@keyframes tutor-talk {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1.5); }
+}
+.tutor-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tutor-talk 0.24s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutor-blink, .tutor-talk { animation: none; }
+}

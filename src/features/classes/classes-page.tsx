@@ -1,3 +1,4 @@
+import { useSession } from '@/lib/session'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -27,6 +28,7 @@ const resultTone: Record<ResultStatus, string> = {
 
 export function ClassesPage() {
   usePageTitle('Classes')
+  const teacher = useSession().role === 'teacher'
   const navigate = useNavigate()
   const notify = useNotify()
   const [classes, setClasses] = useState(CLASSES)
@@ -47,7 +49,7 @@ export function ClassesPage() {
         title="Classes"
         subtitle={`${classes.length} arms across ${LEVELS.length} levels · ${total} students`}
         actions={
-          <>
+          teacher ? undefined : <>
             <Button
               variant="secondary"
               onClick={() =>
@@ -85,7 +87,7 @@ export function ClassesPage() {
             title="No classes at this level"
             body="Add a class, then import its students by hand or from a CSV."
             action={
-              <Button onClick={() => setAdding(true)}>Add a class</Button>
+              teacher ? undefined : <Button onClick={() => setAdding(true)}>Add a class</Button>
             }
           />
         ) : null}
@@ -96,6 +98,7 @@ export function ClassesPage() {
               arm={c}
               selected={c.name === detail.name}
               onSelect={() => setSelected(c.name)}
+              showFees={!teacher}
             />
           ))}
         </div>
@@ -177,10 +180,13 @@ function ClassCard({
   arm,
   selected,
   onSelect,
+  showFees = true,
 }: {
   arm: ClassArm
   selected: boolean
   onSelect: () => void
+  /** Fees are the bursar's and the admin's, not a teacher's. */
+  showFees?: boolean
 }) {
   const unmarked = arm.today === 'Not marked'
   return (
@@ -200,7 +206,7 @@ function ClassCard({
         <span className="text-sm text-muted">{arm.students} students</span>
       </span>
       <span className="text-sm text-ink-soft">Form teacher: {arm.teacher}</span>
-      <span className="grid w-full grid-cols-3 gap-2 text-[0.8125rem]">
+      <span className={cn('grid w-full gap-2 text-[0.8125rem]', showFees ? 'grid-cols-3' : 'grid-cols-2')}>
         <span>
           <span className="block text-muted">Today</span>
           <span
@@ -212,10 +218,12 @@ function ClassCard({
             {arm.today}
           </span>
         </span>
-        <span>
-          <span className="block text-muted">Fees paid</span>
-          <span className="block text-[0.9375rem] font-bold">{arm.feesPaid}</span>
-        </span>
+        {showFees ? (
+          <span>
+            <span className="block text-muted">Fees paid</span>
+            <span className="block text-[0.9375rem] font-bold">{arm.feesPaid}</span>
+          </span>
+        ) : null}
         <span>
           <span className="block text-muted">Results</span>
           <span
@@ -224,7 +232,8 @@ function ClassCard({
               resultTone[arm.results],
             )}
           >
-            {arm.results}
+            {/* "Waiting on you" is the admin's to approve. */}
+            {!showFees && arm.results === 'Waiting on you' ? 'With the admin' : arm.results}
           </span>
         </span>
       </span>

@@ -1,3 +1,4 @@
+import { useSession } from '@/lib/session'
 import * as Checkbox from '@radix-ui/react-checkbox'
 import { Check, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -56,6 +57,8 @@ const SORTS: { value: Sort; label: string }[] = [
 
 export function StudentsPage() {
   usePageTitle('Students')
+  // Teachers see their students' learning, not what their families owe.
+  const teacher = useSession().role === 'teacher'
   const navigate = useNavigate()
   const notify = useNotify()
   const [params, setParams] = useSearchParams()
@@ -120,13 +123,17 @@ export function StudentsPage() {
               className="w-full sm:w-60 [&>label]:sr-only"
               value={filter}
               onValueChange={(v) => setFilter(v as Filter)}
-              options={FILTERS.map((f) => ({
+              options={FILTERS.filter((f) => !teacher || f.id !== 'owing').map((f) => ({
                 value: f.id,
                 label: `${f.id === 'all' ? 'All students' : f.label} · ${STUDENT_TOTALS[f.id]}`,
               }))}
             />
-            <Button variant="secondary">Import CSV</Button>
-            <Button>Add student</Button>
+            {teacher ? null : (
+              <>
+                <Button variant="secondary">Import CSV</Button>
+                <Button>Add student</Button>
+              </>
+            )}
           </>
         }
       />
@@ -231,7 +238,7 @@ export function StudentsPage() {
                 <Th>Student</Th>
                 <Th>Class</Th>
                 <Th>Parent</Th>
-                <Th>Fees</Th>
+                {teacher ? null : <Th>Fees</Th>}
                 <Th>Attendance</Th>
                 <Th>Term score</Th>
                 <Th>
@@ -281,9 +288,11 @@ export function StudentsPage() {
                       {s.phone ?? 'No phone on file'}
                     </span>
                   </Td>
-                  <Td>
-                    <Pill tone={FEE[s.fee].tone}>{FEE[s.fee].label}</Pill>
-                  </Td>
+                  {teacher ? null : (
+                    <Td>
+                      <Pill tone={FEE[s.fee].tone}>{FEE[s.fee].label}</Pill>
+                    </Td>
+                  )}
                   <Td
                     className={
                       s.attendance < 85 ? 'font-semibold text-owe' : undefined
@@ -306,7 +315,7 @@ export function StudentsPage() {
                           label: 'Message parent',
                           onSelect: () => navigate('/app/messages'),
                         },
-                        ...(s.fee !== 'paid'
+                        ...(s.fee !== 'paid' && !teacher
                           ? [
                               {
                                 label: 'Record a payment',

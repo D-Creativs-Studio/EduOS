@@ -5,6 +5,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import {
   ChevronDown,
+  ArrowLeftRight,
   Compass,
   Monitor,
   Moon,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import type { CSSProperties, FormEvent, ReactNode } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { SchoolMark } from '@/components/brand/school-mark'
@@ -33,7 +34,8 @@ import { PANEL_WIDTH, useAssistantOpen } from '@/features/assistant/panel'
 import { brandVars } from '@/lib/brand'
 import { useTheme } from '@/lib/theme'
 import type { ThemePref } from '@/lib/theme'
-import { NAV_SECTIONS, findNavItem, shellTitle } from '@/lib/nav'
+import { findNavItem, navFor, shellTitle } from '@/lib/nav'
+import { DEMO_TEACHER, canOpen, homeFor, signInAsAdmin, signInAsTeacher, useSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
 const COLLAPSE_KEY = 'eduos.sidebar.collapsed'
@@ -96,9 +98,10 @@ function NavList({
   onNavigate?: () => void
   collapsed?: boolean
 }) {
+  const { role } = useSession()
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
-      {NAV_SECTIONS.map((section, index) => (
+      {navFor(role).map((section, index) => (
         <div key={section.title ?? index} className="flex flex-col gap-0.5">
           {section.title ? (
             collapsed ? (
@@ -292,7 +295,10 @@ function UserMenu() {
   const { state } = useOnboarding()
   const theme = useTheme()
   const navigate = useNavigate()
-  const fullName = state.account.fullName.trim() || 'School admin'
+  const session = useSession()
+  const teacher = session.role === 'teacher'
+  const fullName = (teacher ? session.name : state.account.fullName).trim() || (teacher ? 'Teacher' : 'School admin')
+  const email = teacher ? session.email : state.account.email
   const [changing, setChanging] = useState(false)
 
   return (
@@ -303,7 +309,7 @@ function UserMenu() {
         <button
           type="button"
           className="flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left transition-colors hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-btn/20 sm:pr-2"
-          aria-label={`Account menu for ${fullName}, Proprietor`}
+          aria-label={`Account menu for ${fullName}, ${session.title}`}
         >
           <span
             aria-hidden="true"
@@ -315,8 +321,8 @@ function UserMenu() {
             <span className="block max-w-[9.375rem] truncate text-[0.9375rem] font-semibold leading-tight text-ink">
               {fullName}
             </span>
-            <span className="block text-xs leading-tight text-muted">
-              Proprietor
+            <span className="block max-w-[9.375rem] truncate text-xs leading-tight text-muted">
+              {session.title}
             </span>
           </span>
           <ChevronDown
@@ -336,7 +342,7 @@ function UserMenu() {
               {fullName}
             </p>
             <p className="truncate text-xs text-muted">
-              {state.account.email || 'demo@eduos.app'}
+              {email || 'demo@eduos.app'}
             </p>
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
@@ -365,16 +371,33 @@ function UserMenu() {
             })}
           </DropdownMenu.RadioGroup>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item
-            onSelect={() => {
-              navigate('/app')
-              startTour()
-            }}
-            className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
-          >
-            <Compass className="size-4" aria-hidden="true" />
-            Take the tour
-          </DropdownMenu.Item>
+          {/* The demo moves between the two views; a real teacher can't. */}
+          {!teacher || session.demo ? (
+            <DropdownMenu.Item
+              onSelect={() => {
+                if (teacher) signInAsAdmin()
+                else signInAsTeacher(DEMO_TEACHER)
+                navigate(homeFor(teacher ? 'admin' : 'teacher'))
+              }}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
+            >
+              <ArrowLeftRight className="size-4" aria-hidden="true" />
+              {teacher ? 'Switch to the admin view' : 'See the teacher view'}
+            </DropdownMenu.Item>
+          ) : null}
+          {/* The tour walks through the admin pages. */}
+          {teacher ? null : (
+            <DropdownMenu.Item
+              onSelect={() => {
+                navigate('/app')
+                startTour()
+              }}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
+            >
+              <Compass className="size-4" aria-hidden="true" />
+              Take the tour
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item
             onSelect={() => setChanging(true)}
             className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink outline-none data-[highlighted]:bg-canvas"
@@ -383,7 +406,10 @@ function UserMenu() {
             Change password
           </DropdownMenu.Item>
           <DropdownMenu.Item
-            onSelect={() => navigate('/signin')}
+            onSelect={() => {
+              signInAsAdmin()
+              navigate('/signin')
+            }}
             className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#B42318] outline-none data-[highlighted]:bg-canvas"
           >
             <LogOut className="size-4" aria-hidden="true" />
@@ -428,7 +454,9 @@ export function AppShell() {
   const headerTitle = shellTitle(pathname)
   const offline = useOffline()
   const tour = useTour()
-  const assistantOpen = useAssistantOpen()
+  const { role } = useSession()
+  // The assistant knows the whole school (fees, staff, workflows): admins only.
+  const assistantOpen = useAssistantOpen() && role === 'admin'
   // The panel hides while offline or during the tour, so only make room when it shows.
   const docked = assistantOpen && !offline && tour?.status !== 'running'
 
@@ -547,7 +575,10 @@ export function AppShell() {
             {offline ? <OfflineState /> : null}
             {/* Hidden, not removed, while offline so anything typed is kept. */}
             <div hidden={offline}>
-              {pageLoading ? (
+              {!canOpen(role, pathname) ? (
+                // Teachers land on their own home instead of admin pages.
+                <Navigate to={homeFor(role)} replace />
+              ) : pageLoading ? (
                 <EduosLoader label={`Loading ${current?.label ?? 'page'}`} />
               ) : (
                 <Suspense fallback={<EduosLoader label="Loading page" />}>
@@ -559,8 +590,8 @@ export function AppShell() {
         </div>
 
         <MobileNav />
-        {offline ? null : <ProductTour />}
-        {offline ? null : <Assistant />}
+        {offline || role === 'teacher' ? null : <ProductTour />}
+        {offline || role === 'teacher' ? null : <Assistant />}
       </div>
     </ToastProvider>
   )

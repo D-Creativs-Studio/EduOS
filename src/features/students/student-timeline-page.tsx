@@ -1,3 +1,4 @@
+import { useSession } from '@/lib/session'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -24,6 +25,7 @@ export function StudentTimelinePage() {
   const student = findStudent(id)
   usePageTitle(student ? student.name : 'Student not found')
   const [requested, setRequested] = useState<Set<string>>(() => new Set())
+  const teacher = useSession().role === 'teacher'
 
   if (!student) {
     return (
@@ -99,7 +101,7 @@ export function StudentTimelinePage() {
           valueTone={student.attendance < 85 ? 'owe' : 'ink'}
           note={student.attendance < 85 ? 'Below the 85% line' : 'This term'}
         />
-        <StatTile
+        {teacher ? null : <StatTile
           label="Fees"
           value={<Pill tone={FEE[student.fee].tone} className="align-middle text-sm">{FEE[student.fee].label}</Pill>}
           note={
@@ -111,7 +113,7 @@ export function StudentTimelinePage() {
               </Link>
             )
           }
-        />
+        />}
         <StatTile
           label="Parent"
           value={<span className="text-xl">{student.parent}</span>}

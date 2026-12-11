@@ -6,6 +6,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   MessagesSquare,
+  Presentation,
   School,
   ScrollText,
   Users,
@@ -13,6 +14,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { Role } from './session'
 
 export interface NavItem {
   label: string
@@ -34,6 +36,7 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { label: 'Classes', icon: BookOpen, to: '/app/classes' },
       { label: 'Attendance', icon: CalendarCheck, to: '/app/attendance' },
       { label: 'Results', icon: ClipboardCheck, to: '/app/results', badge: 2 },
+      { label: 'Teaching', icon: Presentation, to: '/app/teach' },
     ],
   },
   {
@@ -49,6 +52,25 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
 ]
 
 const ALL = NAV_SECTIONS.flatMap((section) => section.items)
+
+const item = (to: string) => ALL.find((i) => i.to === to)!
+
+/** A teacher's menu: their teaching first, then their classes. No admin badges. */
+const TEACHER_SECTIONS: { title?: string; items: NavItem[] }[] = [
+  { items: [item('/app/teach')] },
+  {
+    title: 'My classes',
+    items: ['/app/classes', '/app/students', '/app/attendance', '/app/results'].map((to) => ({
+      ...item(to),
+      badge: undefined,
+    })),
+  },
+  { title: 'Talk', items: [item('/app/messages')] },
+]
+
+export function navFor(role: Role) {
+  return role === 'teacher' ? TEACHER_SECTIONS : NAV_SECTIONS
+}
 
 export function findNavItem(pathname: string): NavItem {
   return (

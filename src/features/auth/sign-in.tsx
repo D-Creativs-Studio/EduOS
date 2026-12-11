@@ -1,4 +1,4 @@
-import { ArrowRight, Info } from 'lucide-react'
+import { ArrowRight, Info, Presentation } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -18,6 +18,7 @@ import { PasswordField, TextField } from '@/components/ui/field'
 import type { StaffMember } from '@/features/staff/data'
 import { findByEmail, updateStaff } from '@/features/staff/store'
 import { usePageTitle } from '@/lib/use-page-title'
+import { DEMO_TEACHER, homeFor, signInAsAdmin, signInAsTeacher } from '@/lib/session'
 import { useAuthSwap } from './auth-swap'
 import { useOnboarding } from '@/features/onboarding/state'
 import { Testimonials } from './testimonials'
@@ -78,7 +79,28 @@ export function SignInPage() {
     if (member?.id) {
       updateStaff(member.id, { details: { ...member.details, lastSignIn: new Date().toISOString() } })
     }
-    navigate('/app')
+    enter(member)
+  }
+
+  /** Teachers get the teacher view; everyone else the school admin's. */
+  function enter(member?: StaffMember) {
+    if (member?.group === 'teacher') {
+      const subject = member.classes.split('·')[1]?.trim()
+      signInAsTeacher({
+        name: member.name,
+        email: member.email ?? member.contact,
+        title: subject ? `${member.role} · ${subject}` : member.role,
+      })
+      navigate(homeFor('teacher'))
+    } else {
+      signInAsAdmin()
+      navigate(homeFor('admin'))
+    }
+  }
+
+  function tryAsTeacher() {
+    signInAsTeacher(DEMO_TEACHER)
+    navigate(homeFor('teacher'))
   }
 
   function sendReset(event: FormEvent<HTMLFormElement>) {
@@ -133,7 +155,7 @@ export function SignInPage() {
                       passwordSet: now,
                     },
                   })
-                  navigate('/app')
+                  enter(firstLogin)
                 }}
               />
             ) : (
@@ -240,9 +262,15 @@ export function SignInPage() {
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
 
+              <Button type="button" variant="outline" size="lg" className="w-full" onClick={tryAsTeacher}>
+                <Presentation className="size-4" aria-hidden="true" />
+                Try as a teacher
+              </Button>
+
               <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted">
                 <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                Preview build — any valid email and password will sign you in.
+                Preview build: any valid email and password signs you in as the school admin. Try as a teacher
+                opens Mr. Adeyemi’s view, with his timetable and BoardOS.
               </p>
             </form>
             )}

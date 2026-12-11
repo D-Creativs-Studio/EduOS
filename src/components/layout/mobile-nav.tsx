@@ -4,22 +4,34 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { SchoolMark } from '@/components/brand/school-mark'
 import { useOnboarding } from '@/features/onboarding/state'
-import { NAV_SECTIONS, findNavItem } from '@/lib/nav'
+import { findNavItem, navFor } from '@/lib/nav'
 import type { NavItem } from '@/lib/nav'
+import { useSession } from '@/lib/session'
+import type { Role } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
 /** The pages that get their own button on the bar; the rest live in More. */
-const PRIMARY = ['/app', '/app/students', '/app/fees', '/app/messages']
+const PRIMARY: Record<Role, string[]> = {
+  admin: ['/app', '/app/students', '/app/fees', '/app/messages'],
+  teacher: ['/app/teach', '/app/classes', '/app/attendance', '/app/messages'],
+}
 
-const ALL = NAV_SECTIONS.flatMap((s) => s.items)
-const primaryItems = PRIMARY.map((to) => ALL.find((i) => i.to === to)!)
-const moreSections = NAV_SECTIONS.map((s) => ({
-  ...s,
-  items: s.items.filter((i) => !PRIMARY.includes(i.to)),
-})).filter((s) => s.items.length > 0)
-const moreBadge = moreSections
-  .flatMap((s) => s.items)
-  .reduce((sum, i) => sum + (i.badge ?? 0), 0)
+function barFor(role: Role) {
+  const sections = navFor(role)
+  const all = sections.flatMap((s) => s.items)
+  const primary = PRIMARY[role]
+  const more = sections
+    .map((s) => ({ ...s, items: s.items.filter((i) => !primary.includes(i.to)) }))
+    .filter((s) => s.items.length > 0)
+  return {
+    primary,
+    primaryItems: primary.map((to) => all.find((i) => i.to === to)!),
+    moreSections: more,
+    moreBadge: more.flatMap((s) => s.items).reduce((sum, i) => sum + (i.badge ?? 0), 0),
+  }
+}
+
+const BARS: Record<Role, ReturnType<typeof barFor>> = { admin: barFor('admin'), teacher: barFor('teacher') }
 
 const barButton =
   'relative flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
@@ -62,7 +74,8 @@ export function MobileNav() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const { state } = useOnboarding()
-  const inMore = !PRIMARY.includes(findNavItem(pathname).to)
+  const { primary, primaryItems, moreSections, moreBadge } = BARS[useSession().role]
+  const inMore = !primary.includes(findNavItem(pathname).to)
   const school = state.account.schoolName || 'Your school'
   const place = [state.profile.city, state.profile.state].filter(Boolean).join(', ')
 

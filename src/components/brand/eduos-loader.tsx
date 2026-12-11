@@ -40,18 +40,27 @@ export function EduosLoaderMark({ size = 144, className }: { size?: number; clas
   )
 }
 
+const BRANDS = {
+  eduos: { first: 'Edu', tagline: 'One Platform. Smarter Education.', label: 'Loading EduOS' },
+  boardos: { first: 'Board', tagline: 'The classroom board, from EduOS.', label: 'Loading BoardOS' },
+}
+
 /**
- * Loading screen: the drawing mark over the EduOS wordmark.
+ * Loading screen: the drawing mark over the EduOS (or BoardOS) wordmark.
+ * White with the green mark, or dark when the device is set to dark.
  * `fullscreen` covers the viewport (app start); otherwise it fills the
  * content area of a page while that page loads.
  */
 export function EduosLoader({
   fullscreen = false,
-  label = 'Loading EduOS',
+  label,
+  brand = 'eduos',
 }: {
   fullscreen?: boolean
   label?: string
+  brand?: keyof typeof BRANDS
 }) {
+  const b = BRANDS[brand]
   return (
     <div
       role="status"
@@ -61,16 +70,16 @@ export function EduosLoader({
         fullscreen ? 'fixed inset-0 z-[100] bg-white dark:bg-canvas' : 'min-h-[60vh] w-full',
       )}
     >
-      <EduosLoaderMark size={fullscreen ? 144 : 112} />
+      <EduosLoaderMark size={fullscreen ? (brand === 'boardos' ? 168 : 144) : 112} />
       <div className="text-center" aria-hidden="true">
-        <p className="font-display text-[1.75rem] leading-none text-ink">
-          Edu<span className="text-brand-btn">OS</span>
+        <p className={cn('font-display leading-none text-ink', brand === 'boardos' ? 'text-[2.75rem]' : 'text-[1.75rem]')}>
+          {b.first}<span className="text-brand-btn">OS</span>
         </p>
-        <p className="mt-1.5 text-[0.8125rem] font-medium tracking-wide text-muted">
-          One Platform. Smarter Education.
+        <p className={cn('mt-1.5 font-medium tracking-wide text-muted', brand === 'boardos' ? 'mt-2.5 text-[0.9375rem]' : 'text-[0.8125rem]')}>
+          {b.tagline}
         </p>
       </div>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? b.label}</span>
     </div>
   )
 }

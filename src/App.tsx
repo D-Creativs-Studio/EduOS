@@ -12,7 +12,7 @@ import { PhoneNotice } from '@/components/app/device-gate'
 import { RouteError } from '@/components/app/route-error'
 import { useIsPhone } from '@/lib/use-is-phone'
 import { EduosLoader } from '@/components/brand/eduos-loader'
-import { SPLASH_MS } from '@/lib/loading'
+import { BOARD_SPLASH_MS, SPLASH_MS } from '@/lib/loading'
 import { AuthFrame } from '@/features/auth/auth-frame'
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { OnboardingProvider } from '@/features/onboarding/context'
@@ -115,6 +115,15 @@ const StudentsPage = lazy(() =>
     default: m.StudentsPage,
   })),
 )
+const TeachPage = lazy(() =>
+  import('@/features/teach/teach-page').then((m) => ({ default: m.TeachPage })),
+)
+const BoardPage = lazy(() =>
+  import('@/features/board/board-page').then((m) => ({ default: m.BoardPage })),
+)
+const PlayPage = lazy(() =>
+  import('@/features/board/play-page').then((m) => ({ default: m.PlayPage })),
+)
 const WorkflowsPage = lazy(() =>
   import('@/features/workflows/workflows-page').then((m) => ({
     default: m.WorkflowsPage,
@@ -127,10 +136,10 @@ const WorkflowsPage = lazy(() =>
 function RootLayout() {
   const phone = useIsPhone()
   const { pathname } = useLocation()
-  // Phones get the landing page only; the app asks for a tablet.
-  if (phone && pathname !== '/') return <PhoneNotice />
+  // Phones get the landing page and the class quiz only; the app asks for a tablet.
+  if (phone && pathname !== '/' && pathname !== '/play') return <PhoneNotice />
   return (
-    <Suspense fallback={<EduosLoader fullscreen />}>
+    <Suspense fallback={<EduosLoader fullscreen brand={pathname === '/board' ? 'boardos' : 'eduos'} />}>
       <Outlet />
     </Suspense>
   )
@@ -174,6 +183,7 @@ const router = createBrowserRouter(
         <Route path="attendance/take" element={<TakeRegisterPage />} />
         <Route path="results" element={<ResultsPage />} />
         <Route path="results/template" element={<ReportCardTemplatePage />} />
+        <Route path="teach" element={<TeachPage />} />
         <Route path="fees" element={<FeesPage />} />
         <Route path="workflows" element={<WorkflowsPage />} />
         <Route path="approvals" element={<ApprovalsPage />} />
@@ -182,6 +192,11 @@ const router = createBrowserRouter(
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
+      {/* BoardOS runs full screen on the classroom board, outside the app frame. */}
+      <Route path="/board" element={<BoardPage />} />
+      {/* Students join a BoardOS quiz here, on any device. */}
+      <Route path="/play" element={<PlayPage />} />
+
       <Route path="*" element={<NotFoundPage standalone />} />
     </Route>,
   ),
@@ -189,16 +204,19 @@ const router = createBrowserRouter(
 
 function App() {
   // The splash is for the app; the public landing page shows straight away.
-  const [booting, setBooting] = useState(() => window.location.pathname !== '/')
+  // BoardOS gets its own short splash; the quiz join screen, none.
+  const [start] = useState(() => window.location.pathname)
+  const board = start === '/board'
+  const [booting, setBooting] = useState(() => !['/', '/play'].includes(start))
   useEffect(() => {
     if (!booting) return
-    const timer = window.setTimeout(() => setBooting(false), SPLASH_MS)
+    const timer = window.setTimeout(() => setBooting(false), board ? BOARD_SPLASH_MS : SPLASH_MS)
     return () => window.clearTimeout(timer)
-  }, [booting])
+  }, [booting, board])
 
   return (
     <>
-      {booting ? <EduosLoader fullscreen /> : null}
+      {booting ? <EduosLoader fullscreen brand={board ? 'boardos' : 'eduos'} /> : null}
       <OnboardingProvider>
         <RouterProvider router={router} />
       </OnboardingProvider>

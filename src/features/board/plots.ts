@@ -2,7 +2,8 @@
 import { readFormula, readPoint } from './expr'
 import type { Fn, Fn2, Formula } from './expr'
 
-export const PLOT_COLOURS = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#c084fc']
+// Theme colours (index.css), so each curve reads on the light board and the dark one.
+export const PLOT_COLOURS = ['var(--plot-0)', 'var(--plot-1)', 'var(--plot-2)', 'var(--plot-3)', 'var(--plot-4)', 'var(--plot-5)']
 
 export interface Param {
   name: string

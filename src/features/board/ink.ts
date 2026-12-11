@@ -111,6 +111,18 @@ export const PAD_RATIO = 16 / 9
 export const INK_COLOURS = ['#f8fafc', '#facc15', '#38bdf8', '#f472b6', '#4ade80']
 export const INK_WIDTHS = [4, 8, 14]
 
+/** How a pen colour shows: chalk on the dark board, ink on the light one. */
+export function penShown(colour: string) {
+  const i = INK_COLOURS.indexOf(colour)
+  return i < 0 ? colour : `var(--pen-${i})`
+}
+
+/** A colour the way a canvas needs it, with CSS variables looked up on an element. */
+export function solidColour(colour: string, el: Element) {
+  const m = /^var\((--[\w-]+)\)$/.exec(colour)
+  return m ? getComputedStyle(el).getPropertyValue(m[1]).trim() || '#000' : colour
+}
+
 /** What the AI made of a sketched mechanical part. */
 export interface PartReading {
   name: string

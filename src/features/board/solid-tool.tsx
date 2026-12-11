@@ -170,7 +170,7 @@ export function SolidTool({
     faces.push({
       pts: moved,
       fill: shade(colour, cap ? 0.75 + 0.25 * light : light),
-      stroke: solid.curved && !cap ? shade(colour, light) : cap ? '#facc15' : 'rgb(255 255 255 / 0.85)',
+      stroke: solid.curved && !cap ? shade(colour, light) : cap ? 'var(--b-hi)' : 'rgb(var(--b-ink-rgb) / 0.85)',
       alpha,
       cap,
       index,
@@ -322,7 +322,7 @@ export function SolidTool({
                 <IconButton label="Reset view" onClick={() => setRot({ yaw: 0.6, pitch: 0.42 })}>
                   <RotateCcw className="size-4.5" />
                 </IconButton>
-                <span className="mx-1 h-6 w-px bg-white/10" />
+                <span className="mx-1 h-6 w-px bg-b-ink/10" />
               </>
             ) : null}
             <Segmented
@@ -372,14 +372,14 @@ export function SolidTool({
               const q = toScreen(b)
               return <line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="white" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="7 6" />
             })}
-            {planeFrame.length ? <path d={pathOf(planeFrame)} fill="none" stroke="#facc15" strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="10 6" /> : null}
+            {planeFrame.length ? <path d={pathOf(planeFrame)} fill="none" stroke="var(--b-hi)" strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="10 6" /> : null}
             {mode === 'turn' && pick ? <PickMarks pick={pick} solid={solid} outward={outward} front={front} toScreen={toScreen} /> : null}
             {letters && mode === 'turn'
               ? solid.letters.map((l, i) => {
                   const v = solid.vertices[i]
                   const p = toScreen(add(v, scale(unit(sub(v, centre)), radius * 0.13)))
                   return (
-                    <text key={l} x={p.x} y={p.y + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill="white">
+                    <text key={l} x={p.x} y={p.y + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill="var(--b-ink)">
                       {l}
                     </text>
                   )
@@ -394,8 +394,8 @@ export function SolidTool({
           picked ? (
             <PartCard info={picked} onClose={() => setPick(null)} />
           ) : (
-            <p className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-[#1e1e1e]/85 px-3 py-2 text-sm text-white/70">
-              <MousePointerClick className="size-4 text-[#facc15]" />
+            <p className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-b-field/85 px-3 py-2 text-sm text-b-ink/70">
+              <MousePointerClick className="size-4 text-b-hi" />
               {solid.kind === 'sphere' ? 'Tap the sphere to learn about its surface' : 'Tap a corner, an edge or a face to learn about it'}
             </p>
           )
@@ -414,7 +414,7 @@ export function SolidTool({
               aria-pressed={s.kind === kind}
               onClick={() => choose(s.kind)}
               className={cn(
-                'rounded-md border border-white/10 px-1.5 py-2 text-[0.8125rem] font-semibold leading-tight text-white/75 hover:bg-white/10',
+                'rounded-md border border-b-ink/10 px-1.5 py-2 text-[0.8125rem] font-semibold leading-tight text-b-ink/75 hover:bg-b-ink/10',
                 s.kind === kind && 'border-transparent text-[#1a1a1a]',
               )}
               style={s.kind === kind ? { background: s.colour } : undefined}
@@ -428,7 +428,7 @@ export function SolidTool({
         <Panel title="Size">
         <div className="flex flex-wrap gap-2">
           {DIM_FIELDS[kind].map((f) => (
-            <label key={f.key} className="flex items-center gap-2 rounded-md bg-black/25 px-3 py-1.5 text-sm text-white/70">
+            <label key={f.key} className="flex items-center gap-2 rounded-md bg-b-shade/25 px-3 py-1.5 text-sm text-b-ink/70">
               {f.label}
               <input
                 type="number"
@@ -440,7 +440,7 @@ export function SolidTool({
                   const v = Math.min(20, Math.max(1, Number(e.target.value) || 1))
                   setDims((d) => (kind === 'cube' || kind === 'sphere' ? { a: v, b: v, c: v } : { ...d, [f.key]: v }))
                 }}
-                className="w-14 rounded-md bg-transparent text-right font-mono text-base text-white focus:outline-none"
+                className="w-14 rounded-md bg-transparent text-right font-mono text-base text-b-ink focus:outline-none"
               />
               cm
             </label>
@@ -471,8 +471,8 @@ export function SolidTool({
               <Fact label="Vertices" value={facts.vertices} />
             </dl>
             {facts.euler ? (
-              <p className="text-sm text-white/60">
-                Euler’s rule, faces + vertices − edges: <b className="text-white">{facts.euler}</b>
+              <p className="text-sm text-b-ink/60">
+                Euler’s rule, faces + vertices − edges: <b className="text-b-ink">{facts.euler}</b>
               </p>
             ) : null}
           </Panel>
@@ -498,8 +498,8 @@ export function SolidTool({
                     setAt(0.5)
                   }}
                   className={cn(
-                    'rounded-full border border-white/15 px-3 py-1 text-sm text-white/75 hover:bg-white/10',
-                    Math.abs(tilt - p.tilt) < 0.1 && Math.abs(turn - p.turn) < 0.1 && 'border-[#facc15] text-[#facc15]',
+                    'rounded-full border border-b-ink/15 px-3 py-1 text-sm text-b-ink/75 hover:bg-b-ink/10',
+                    Math.abs(tilt - p.tilt) < 0.1 && Math.abs(turn - p.turn) < 0.1 && 'border-b-hi text-b-hi',
                   )}
                 >
                   {p.label}
@@ -519,23 +519,23 @@ export function SolidTool({
 
         {mode === 'net' ? (
           <Panel title="Net">
-          <p className="text-sm leading-relaxed text-white/65">
+          <p className="text-sm leading-relaxed text-b-ink/65">
             The net is the flat shape you cut out and fold to make this {meta.name.toLowerCase()}. Its area is the surface
-            area: <b className="text-white">{f1(facts.area.value)} cm²</b>.
+            area: <b className="text-b-ink">{f1(facts.area.value)} cm²</b>.
           </p>
           </Panel>
         ) : null}
 
         <Panel title="Surface area and volume">
         <div className="flex flex-col gap-2 text-sm">
-          <p className="text-white/60">
-            Surface area <b className="float-right text-white">{f1(facts.area.value)} cm²</b>
+          <p className="text-b-ink/60">
+            Surface area <b className="float-right text-b-ink">{f1(facts.area.value)} cm²</b>
           </p>
-          <p className="font-mono text-xs leading-relaxed text-white/50">{facts.area.working}</p>
-          <p className="text-white/60">
-            Volume <b className="float-right text-white">{f1(facts.volume.value)} cm³</b>
+          <p className="font-mono text-xs leading-relaxed text-b-ink/50">{facts.area.working}</p>
+          <p className="text-b-ink/60">
+            Volume <b className="float-right text-b-ink">{f1(facts.volume.value)} cm³</b>
           </p>
-          <p className="font-mono text-xs leading-relaxed text-white/50">{facts.volume.working}</p>
+          <p className="font-mono text-xs leading-relaxed text-b-ink/50">{facts.volume.working}</p>
         </div>
         </Panel>
       </Sidebar>
@@ -559,12 +559,12 @@ function Tag({ x, y, text, tone, w }: { x: number; y: number; text: string; tone
         width={tw}
         height={26}
         rx={6}
-        fill="#1e1e1e"
+        fill="var(--b-field)"
         fillOpacity={0.92}
-        stroke={tone === 'measure' ? '#facc15' : 'rgb(255 255 255 / 0.35)'}
+        stroke={tone === 'measure' ? 'var(--b-hi)' : 'rgb(var(--b-ink-rgb) / 0.35)'}
         strokeWidth={1}
       />
-      <text x={cx} y={y + 5} textAnchor="middle" fontSize={13.5} fontWeight={600} fill={tone === 'measure' ? '#fde047' : 'white'}>
+      <text x={cx} y={y + 5} textAnchor="middle" fontSize={13.5} fontWeight={600} fill={tone === 'measure' ? 'var(--b-hint)' : 'var(--b-ink)'}>
         {text}
       </text>
     </g>
@@ -628,15 +628,15 @@ function Labels({
             <g key={i}>
               {l.inside ? null : (
                 <>
-                  <line x1={p.x} y1={p.y} x2={a.x + nx * 4} y2={a.y + ny * 4} stroke="#facc15" strokeOpacity={0.5} strokeWidth={1} />
-                  <line x1={q.x} y1={q.y} x2={b.x + nx * 4} y2={b.y + ny * 4} stroke="#facc15" strokeOpacity={0.5} strokeWidth={1} />
+                  <line x1={p.x} y1={p.y} x2={a.x + nx * 4} y2={a.y + ny * 4} stroke="var(--b-hi)" strokeOpacity={0.5} strokeWidth={1} />
+                  <line x1={q.x} y1={q.y} x2={b.x + nx * 4} y2={b.y + ny * 4} stroke="var(--b-hi)" strokeOpacity={0.5} strokeWidth={1} />
                 </>
               )}
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#facc15" strokeWidth={2} strokeDasharray={l.inside ? '6 4' : undefined} />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--b-hi)" strokeWidth={2} strokeDasharray={l.inside ? '6 4' : undefined} />
               {l.inside ? null : (
                 <>
-                  <line x1={a.x - nx * tick} y1={a.y - ny * tick} x2={a.x + nx * tick} y2={a.y + ny * tick} stroke="#facc15" strokeWidth={2} />
-                  <line x1={b.x - nx * tick} y1={b.y - ny * tick} x2={b.x + nx * tick} y2={b.y + ny * tick} stroke="#facc15" strokeWidth={2} />
+                  <line x1={a.x - nx * tick} y1={a.y - ny * tick} x2={a.x + nx * tick} y2={a.y + ny * tick} stroke="var(--b-hi)" strokeWidth={2} />
+                  <line x1={b.x - nx * tick} y1={b.y - ny * tick} x2={b.x + nx * tick} y2={b.y + ny * tick} stroke="var(--b-hi)" strokeWidth={2} />
                 </>
               )}
               <Tag x={mx + nx * (off + 20)} y={Math.min(h - 16, Math.max(16, my + ny * (off + 20)))} text={l.text} tone="measure" w={w} />
@@ -662,7 +662,7 @@ function Labels({
         return (
           <g key={i}>
             <line x1={a.x} y1={a.y} x2={t.x} y2={t.y} stroke="white" strokeOpacity={0.7} strokeWidth={1.5} />
-            <circle cx={a.x} cy={a.y} r={4} fill="white" stroke="#1e1e1e" strokeWidth={1.5} />
+            <circle cx={a.x} cy={a.y} r={4} fill="var(--b-ink)" stroke="var(--b-field)" strokeWidth={1.5} />
             <Tag x={t.x} y={t.y} text={l.text} tone="part" w={w} />
           </g>
         )
@@ -681,7 +681,7 @@ function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean
       onClick={() => onChange(!on)}
       className={cn(
         'rounded-full border px-3 py-1.5 text-sm font-semibold',
-        on ? 'border-[#facc15] bg-[#facc15]/12 text-[#facc15]' : 'border-white/15 text-white/60 hover:text-white',
+        on ? 'border-b-hi bg-b-hi/12 text-b-hi' : 'border-b-ink/15 text-b-ink/60 hover:text-b-ink',
       )}
     >
       {children}
@@ -691,9 +691,9 @@ function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md bg-black/25 px-2 py-2">
-      <dt className="text-xs text-white/50">{label}</dt>
-      <dd className="mt-0.5 text-sm font-semibold leading-tight text-white">{value}</dd>
+    <div className="rounded-md bg-b-shade/25 px-2 py-2">
+      <dt className="text-xs text-b-ink/50">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold leading-tight text-b-ink">{value}</dd>
     </div>
   )
 }
@@ -716,10 +716,10 @@ function Slider({
   show: string
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm text-white/70">
+    <label className="flex flex-col gap-1 text-sm text-b-ink/70">
       <span className="flex justify-between">
         {label}
-        <b className="font-mono text-white">{show}</b>
+        <b className="font-mono text-b-ink">{show}</b>
       </span>
       <input
         type="range"
@@ -728,7 +728,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-7 accent-[#facc15]"
+        className="h-7 accent-b-hi"
       />
     </label>
   )
@@ -737,7 +737,7 @@ function Slider({
 /** The cut face drawn flat, with its sides, angles and area. */
 function SectionCard({ info }: { info: ReturnType<typeof describeSection> }) {
   if (!info) {
-    return <p className="rounded-md border border-white/10 p-3 text-sm text-white/55">The cut misses the solid. Move it with “Where it cuts”.</p>
+    return <p className="rounded-md border border-b-ink/10 p-3 text-sm text-b-ink/55">The cut misses the solid. Move it with “Where it cuts”.</p>
   }
   const pts = info.corners.length ? info.corners : []
   const W = 300
@@ -754,14 +754,14 @@ function SectionCard({ info }: { info: ReturnType<typeof describeSection> }) {
     const cyy = P.reduce((a, p) => a + p[1], 0) / P.length
     shape = (
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden="true">
-        <polygon points={P.map((p) => p.join(',')).join(' ')} fill="rgb(253 224 71 / 0.25)" stroke="#facc15" strokeWidth={2.5} strokeLinejoin="round" />
+        <polygon points={P.map((p) => p.join(',')).join(' ')} fill="rgb(253 224 71 / 0.25)" stroke="var(--b-hi)" strokeWidth={2.5} strokeLinejoin="round" />
         {P.map((p, i) => {
           const q = P[(i + 1) % P.length]
           const mx = (p[0] + q[0]) / 2
           const my = (p[1] + q[1]) / 2
           const away = Math.hypot(mx - cx, my - cyy) || 1
           return (
-            <text key={`s${i}`} x={mx + ((mx - cx) / away) * 16} y={my + ((my - cyy) / away) * 16 + 4} textAnchor="middle" fontSize={12} fill="white">
+            <text key={`s${i}`} x={mx + ((mx - cx) / away) * 16} y={my + ((my - cyy) / away) * 16 + 4} textAnchor="middle" fontSize={12} fill="var(--b-ink)">
               {f1(info.sides[i])}
             </text>
           )
@@ -770,7 +770,7 @@ function SectionCard({ info }: { info: ReturnType<typeof describeSection> }) {
           ? P.map((p, i) => {
               const away = Math.hypot(p[0] - cx, p[1] - cyy) || 1
               return (
-                <text key={`a${i}`} x={p[0] - ((p[0] - cx) / away) * 20} y={p[1] - ((p[1] - cyy) / away) * 20 + 4} textAnchor="middle" fontSize={11} fill="#fde047">
+                <text key={`a${i}`} x={p[0] - ((p[0] - cx) / away) * 20} y={p[1] - ((p[1] - cyy) / away) * 20 + 4} textAnchor="middle" fontSize={11} fill="var(--b-hint)">
                   {Math.round(info.angles[i])}°
                 </text>
               )
@@ -780,23 +780,23 @@ function SectionCard({ info }: { info: ReturnType<typeof describeSection> }) {
     )
   }
   return (
-    <div className="rounded-md border border-[#facc15]/40 bg-[#facc15]/[0.06] p-3">
-      <p className="text-xs font-bold uppercase tracking-wide text-[#facc15]">Cross-section</p>
-      <p className="mt-1 font-display text-2xl text-white">{info.name}</p>
+    <div className="rounded-md border border-b-hi/40 bg-b-hi/[0.06] p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-b-hi">Cross-section</p>
+      <p className="mt-1 font-display text-2xl text-b-ink">{info.name}</p>
       {shape}
       <dl className="mt-1 grid grid-cols-2 gap-2 text-sm">
         <div>
-          <dt className="text-white/50">Area</dt>
-          <dd className="font-semibold text-white">{f1(info.area)} cm²</dd>
+          <dt className="text-b-ink/50">Area</dt>
+          <dd className="font-semibold text-b-ink">{f1(info.area)} cm²</dd>
         </div>
         <div>
-          <dt className="text-white/50">Perimeter</dt>
-          <dd className="font-semibold text-white">{f1(info.perimeter)} cm</dd>
+          <dt className="text-b-ink/50">Perimeter</dt>
+          <dd className="font-semibold text-b-ink">{f1(info.perimeter)} cm</dd>
         </div>
         {!info.curved && info.angles.length ? (
           <div className="col-span-2">
-            <dt className="text-white/50">Angles add up to</dt>
-            <dd className="font-semibold text-white">
+            <dt className="text-b-ink/50">Angles add up to</dt>
+            <dd className="font-semibold text-b-ink">
               {Math.round(info.angles.reduce((a, b) => a + b, 0))}° = ({info.angles.length} − 2) × 180°
             </dd>
           </div>
@@ -809,7 +809,7 @@ function SectionCard({ info }: { info: ReturnType<typeof describeSection> }) {
 /** The flat net, scaled to fit, with each piece's size. */
 function NetView({ pieces, colour, w, h }: { pieces: NetPiece[] | null; colour: string; w: number; h: number }) {
   if (!pieces || !w || !h) {
-    return <div className="grid h-full place-items-center text-lg text-white/50">A sphere has no flat net: it can’t be unfolded without stretching.</div>
+    return <div className="grid h-full place-items-center text-lg text-b-ink/50">A sphere has no flat net: it can’t be unfolded without stretching.</div>
   }
   const pts: V2[] = pieces.flatMap((p): V2[] =>
     p.kind === 'poly'
@@ -850,7 +850,7 @@ function NetView({ pieces, colour, w, h }: { pieces: NetPiece[] | null; colour: 
           <g key={i} fill={colour} fillOpacity={0.22} stroke={colour} strokeWidth={2.5} strokeLinejoin="round">
             {el}
             {p.label ? (
-              <text x={X(c[0])} y={Y(c[1]) + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill="white" fillOpacity={0.9} stroke="none">
+              <text x={X(c[0])} y={Y(c[1]) + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--b-ink)" fillOpacity={0.9} stroke="none">
                 {p.label}
               </text>
             ) : null}
@@ -882,7 +882,7 @@ function inside(p: Pt, poly: Pt[]) {
   return hit
 }
 
-const YELLOW = '#facc15'
+const YELLOW = 'var(--b-hi)'
 
 /** The tapped part, picked out in yellow on the solid. */
 function PickMarks({

@@ -73,6 +73,100 @@
   --color-brand-fg: var(--brand-fg);
 }
 
+/* BoardOS (the smartboard) colours, from the EduOS palette. Light by
+   default; .boardos-dark on the board's root switches to the dark set.
+   --b-ink-rgb lets drawings use the ink colour at any opacity. */
+:root {
+  --b-app: #e6e0d4;
+  --b-bar: #ffffff;
+  --b-work: #fbfaf7;
+  --b-side: #ffffff;
+  --b-phead: #f1eee7;
+  --b-phover: #e9e4d9;
+  --b-panel: #faf8f4;
+  --b-field: #f3f0e9;
+  --b-chip: #ffffff;
+  --b-ink: #18231e;
+  --b-ink-rgb: 24 35 30;
+  --b-shade: #6b5d45;
+  --b-hi: #14523a;
+  --b-hi-hover: #0d3b2a;
+  --b-on-hi: #ffffff;
+  --b-hint: #a8532b;
+  --b-bad: #b42318;
+  --b-good: #157347;
+  --b-warn: #9a5f0a;
+  --b-info: #0369a1;
+  /* Pens: chalk colours become inks on the light board. */
+  --pen-0: #18231e;
+  --pen-1: #b45309;
+  --pen-2: #0369a1;
+  --pen-3: #be185d;
+  --pen-4: #15803d;
+  --plot-0: #14523a;
+  --plot-1: #0284c7;
+  --plot-2: #db2777;
+  --plot-3: #b45309;
+  --plot-4: #7c3aed;
+  --plot-5: #0d9488;
+}
+
+.boardos-dark {
+  --b-app: #0b100e;
+  --b-bar: #121916;
+  --b-work: #161d1a;
+  --b-side: #1a221e;
+  --b-phead: #24302a;
+  --b-phover: #2c3a33;
+  --b-panel: #1e2823;
+  --b-field: #0f1512;
+  --b-chip: #33423a;
+  --b-ink: #e6ede9;
+  --b-ink-rgb: 230 237 233;
+  --b-shade: #000000;
+  --b-hi: #6fd3a0;
+  --b-hi-hover: #94e0b8;
+  --b-on-hi: #0b1310;
+  --b-hint: #f0b27a;
+  --b-bad: #fca5a5;
+  --b-good: #86efac;
+  --b-warn: #fdba74;
+  --b-info: #7dd3fc;
+  --pen-0: #f8fafc;
+  --pen-1: #facc15;
+  --pen-2: #38bdf8;
+  --pen-3: #f472b6;
+  --pen-4: #4ade80;
+  --plot-0: #6fd3a0;
+  --plot-1: #38bdf8;
+  --plot-2: #f472b6;
+  --plot-3: #facc15;
+  --plot-4: #c084fc;
+  --plot-5: #fb923c;
+}
+
+@theme inline {
+  --color-b-app: var(--b-app);
+  --color-b-bar: var(--b-bar);
+  --color-b-work: var(--b-work);
+  --color-b-side: var(--b-side);
+  --color-b-phead: var(--b-phead);
+  --color-b-phover: var(--b-phover);
+  --color-b-panel: var(--b-panel);
+  --color-b-field: var(--b-field);
+  --color-b-chip: var(--b-chip);
+  --color-b-ink: var(--b-ink);
+  --color-b-shade: var(--b-shade);
+  --color-b-hi: var(--b-hi);
+  --color-b-hi-hover: var(--b-hi-hover);
+  --color-b-on-hi: var(--b-on-hi);
+  --color-b-hint: var(--b-hint);
+  --color-b-bad: var(--b-bad);
+  --color-b-good: var(--b-good);
+  --color-b-warn: var(--b-warn);
+  --color-b-info: var(--b-info);
+}
+
 @layer base {
   html {
     color-scheme: light;

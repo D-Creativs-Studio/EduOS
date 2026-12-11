@@ -13,8 +13,10 @@ import {
   LogOut,
   Maximize,
   Minimize,
+  Moon,
   PenLine,
   Presentation,
+  Sun,
   Timer,
   X,
 } from 'lucide-react'
@@ -37,6 +39,7 @@ import { LESSONS, findLesson } from './lessons'
 import type { Lesson, Slide } from './lessons'
 import { Whiteboard } from './whiteboard'
 import { Area } from './board-ui'
+import { setBoardTheme, themeClass, useBoardTheme } from './board-theme'
 
 const SAVE_KEY = 'eduos.board'
 
@@ -81,6 +84,7 @@ const clean = (s: unknown, max: number) =>
     : ''
 
 export function BoardPage() {
+  const look = useBoardTheme()
   const [saved] = useState(loadSaved)
   const [code, setCode] = useState(saved.code)
   /** Who is connected: a teacher's name, '' for "no tablet", null when waiting. */
@@ -241,13 +245,13 @@ export function BoardPage() {
   const graphSource = graphSlide >= 0 ? lesson?.slides[graphSlide] : undefined
 
   return (
-    <div className="board-root fixed inset-0 flex flex-col bg-[#141414] text-white">
+    <div className={cn('board-root fixed inset-0 flex flex-col bg-b-app text-b-ink', themeClass(look))}>
       {/* Top bar: name, the workspaces (one per tool), then what's going on. */}
-      <header className="flex h-14 shrink-0 items-center gap-3 bg-[#232323] pl-3 pr-2">
+      <header className="flex h-14 shrink-0 items-center gap-3 bg-b-bar pl-3 pr-2">
         <div className="flex shrink-0 items-center gap-2 pr-1">
-          <EduosMark className="size-7 text-[#facc15]" />
+          <EduosMark className="size-7 text-b-hi" />
           <span className="font-display text-[1.375rem] leading-none">
-            Board<span className="text-[#facc15]">OS</span>
+            Board<span className="text-b-hi">OS</span>
           </span>
         </div>
         <nav aria-label="Board tools" className="flex h-full items-end gap-0.5 self-stretch pt-2">
@@ -255,17 +259,17 @@ export function BoardPage() {
             <DockTab key={w.tool} icon={w.icon} label={w.label} tool={w.tool} state={state} onPick={(tool) => update({ tool })} />
           ))}
         </nav>
-        <p className="ml-2 min-w-0 flex-1 truncate text-sm text-white/55">
+        <p className="ml-2 min-w-0 flex-1 truncate text-sm text-b-ink/55">
           {lesson ? (
             <>
-              <b className="font-semibold text-white/85">{lesson.cls}</b> · {lesson.subject} · {lesson.topic}
+              <b className="font-semibold text-b-ink/85">{lesson.cls}</b> · {lesson.subject} · {lesson.topic}
             </>
           ) : (
             'Free board'
           )}
         </p>
         {state.timer ? <TimerBadge timer={state.timer} onStop={() => update({ timer: null })} /> : null}
-        <Clock className="px-2 text-base text-white/70" />
+        <Clock className="px-2 text-base text-b-ink/70" />
       </header>
 
       <main className="relative min-h-0 flex-1 p-1">
@@ -275,8 +279,8 @@ export function BoardPage() {
           ) : (
             <Area className="h-full" icon={<Presentation className="size-4" />} title="Lesson" bodyClassName="grid place-items-center text-center">
               <div>
-                <p className="font-display text-3xl text-white/50">No lesson loaded</p>
-                <p className="mt-2 text-lg text-white/40">Use Draw or Graph above, or connect a tablet to load notes.</p>
+                <p className="font-display text-3xl text-b-ink/50">No lesson loaded</p>
+                <p className="mt-2 text-lg text-b-ink/40">Use Draw or Graph above, or connect a tablet to load notes.</p>
               </div>
             </Area>
           )}
@@ -328,14 +332,14 @@ export function BoardPage() {
       </main>
 
       {/* Status bar: slides on the left, timers and the screen on the right. */}
-      <footer className="flex h-12 shrink-0 items-center gap-2 bg-[#232323] px-2 text-sm">
+      <footer className="flex h-12 shrink-0 items-center gap-2 bg-b-bar px-2 text-sm">
         {lesson ? (
           <div className="flex items-center gap-0.5">
             <DockButton label="Previous slide" disabled={state.slide === 0} onClick={() => update({ slide: state.slide - 1, reveal: false, tool: 'lesson' })}>
               <ChevronLeft className="size-5" />
             </DockButton>
-            <span className="min-w-24 text-center text-white/70 tabular-nums">
-              Slide <b className="font-semibold text-white">{state.slide + 1}</b> of {lesson.slides.length}
+            <span className="min-w-24 text-center text-b-ink/70 tabular-nums">
+              Slide <b className="font-semibold text-b-ink">{state.slide + 1}</b> of {lesson.slides.length}
             </span>
             <DockButton
               label="Next slide"
@@ -346,21 +350,21 @@ export function BoardPage() {
             </DockButton>
           </div>
         ) : (
-          <span className="px-2 text-white/45">No lesson loaded</span>
+          <span className="px-2 text-b-ink/45">No lesson loaded</span>
         )}
-        <span className="mx-1 h-6 w-px bg-white/10" />
+        <span className="mx-1 h-6 w-px bg-b-ink/10" />
         <span
           className={cn(
             'flex items-center gap-2 rounded-md px-2.5 py-1.5 font-semibold',
-            teacher ? 'text-[#86efac]' : 'text-white/50',
+            teacher ? 'text-b-good' : 'text-b-ink/50',
           )}
         >
-          <span className={cn('size-2 rounded-full', teacher ? 'bg-[#4ade80]' : 'bg-white/35')} />
+          <span className={cn('size-2 rounded-full', teacher ? 'bg-[#4ade80]' : 'bg-b-ink/35')} />
           {teacher ? `${teacher}’s tablet` : 'No tablet'}
         </span>
 
         <div className="ml-auto flex items-center gap-0.5">
-          <span className="px-2 text-white/45">Timer</span>
+          <span className="px-2 text-b-ink/45">Timer</span>
           {[1, 3, 5].map((min) => (
             <button
               key={min}
@@ -368,12 +372,15 @@ export function BoardPage() {
               onClick={() => update({ timer: { endsAt: Date.now() + min * 60_000, total: min * 60 } })}
               aria-label={`${min} minute timer`}
               title={`${min} minute timer`}
-              className="flex h-9 items-center gap-1.5 rounded-md px-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white"
+              className="flex h-9 items-center gap-1.5 rounded-md px-2.5 font-semibold text-b-ink/75 hover:bg-b-ink/10 hover:text-b-ink"
             >
               <Timer className="size-4" /> {min}m
             </button>
           ))}
-          <span className="mx-1 h-6 w-px bg-white/10" />
+          <span className="mx-1 h-6 w-px bg-b-ink/10" />
+          <DockButton label={look === 'dark' ? 'Light board' : 'Dark board'} onClick={() => setBoardTheme(look === 'dark' ? 'light' : 'dark')}>
+            {look === 'dark' ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
+          </DockButton>
           <DockButton label={full ? 'Leave full screen' : 'Full screen'} onClick={toggleFull}>
             {full ? <Minimize className="size-4.5" /> : <Maximize className="size-4.5" />}
           </DockButton>
@@ -404,22 +411,23 @@ function Clock({ className }: { className?: string }) {
 /* ---------- Pairing ---------- */
 
 function Pairing({ code, onStart }: { code: string; onStart: (lessonId: string | null) => void }) {
+  const look = useBoardTheme()
   const steps = [
-    <>On your tablet, open EduOS and go to <b className="text-white">Teaching</b>.</>,
-    <>Tap <b className="text-white">Connect to BoardOS</b> and type the code.</>,
+    <>On your tablet, open EduOS and go to <b className="text-b-ink">Teaching</b>.</>,
+    <>Tap <b className="text-b-ink">Connect to BoardOS</b> and type the code.</>,
     <>Your lesson opens here, and your tablet becomes the remote.</>,
   ]
   return (
     // Fills the whole board: classroom screens are wide, so nothing sits in a narrow column.
-    <div className="board-root fixed inset-0 flex flex-col overflow-y-auto bg-[#1d1d1d] text-white lg:overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-[clamp(1.5rem,3vw,3.5rem)] py-5">
+    <div className={cn('board-root fixed inset-0 flex flex-col overflow-y-auto bg-b-app text-b-ink lg:overflow-hidden', themeClass(look))}>
+      <header className="flex shrink-0 items-center justify-between border-b border-b-ink/10 px-[clamp(1.5rem,3vw,3.5rem)] py-5">
         <div className="flex items-center gap-3">
-          <EduosMark className="size-10 text-[#facc15]" />
+          <EduosMark className="size-10 text-b-hi" />
           <span className="font-display text-[1.75rem] leading-none">
-            Board<span className="text-[#facc15]">OS</span>
+            Board<span className="text-b-hi">OS</span>
           </span>
         </div>
-        <Clock className="text-xl text-white/70" />
+        <Clock className="text-xl text-b-ink/70" />
       </header>
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,30%)]">
@@ -428,12 +436,12 @@ function Pairing({ code, onStart }: { code: string; onStart: (lessonId: string |
           className="relative flex min-h-0 flex-col justify-between gap-10 px-[clamp(1.5rem,4vw,5rem)] py-[clamp(1.5rem,5vh,4rem)]"
           style={{
             backgroundImage:
-              'linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px)',
+              'linear-gradient(rgb(var(--b-ink-rgb) / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--b-ink-rgb) / 0.035) 1px, transparent 1px)',
             backgroundSize: '48px 48px',
           }}
         >
           <div>
-            <p className="text-[clamp(1rem,1.4vw,1.375rem)] font-semibold text-[#facc15]">Connect a teacher’s tablet</p>
+            <p className="text-[clamp(1rem,1.4vw,1.375rem)] font-semibold text-b-hi">Connect a teacher’s tablet</p>
             <h1 className="mt-3 font-display text-[clamp(2.5rem,4.4vw,4.75rem)] leading-[1.05]">
               Type this code in EduOS
             </h1>
@@ -451,23 +459,23 @@ function Pairing({ code, onStart }: { code: string; onStart: (lessonId: string |
           <div>
             <ol className="grid gap-2.5 xl:grid-cols-3 xl:gap-3">
               {steps.map((step, i) => (
-                <li key={i} className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#1d1d1d]/80 px-4 py-3 xl:items-start xl:py-4 text-[clamp(1rem,1.15vw,1.1875rem)] leading-snug text-white/75 backdrop-blur">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#facc15] text-sm font-bold text-[#1a1a1a]">
+                <li key={i} className="flex items-center gap-3 rounded-lg border border-b-ink/10 bg-b-app/80 px-4 py-3 xl:items-start xl:py-4 text-[clamp(1rem,1.15vw,1.1875rem)] leading-snug text-b-ink/75 backdrop-blur">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-b-hi text-sm font-bold text-b-on-hi">
                     {i + 1}
                   </span>
                   <span>{step}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-sm text-white/45">
+            <p className="mt-4 text-sm text-b-ink/45">
               Demo: open EduOS Teaching in another tab of this browser to act as the tablet.
             </p>
           </div>
         </section>
 
         {/* Starting without a tablet: today's lessons, or a blank board. */}
-        <aside className="flex min-h-0 flex-col border-t border-white/10 bg-white/[0.03] px-[clamp(1.25rem,2vw,2.25rem)] py-[clamp(1.5rem,5vh,4rem)] lg:border-l lg:border-t-0">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/50">Or start without a tablet</p>
+        <aside className="flex min-h-0 flex-col border-t border-b-ink/10 bg-b-ink/[0.03] px-[clamp(1.25rem,2vw,2.25rem)] py-[clamp(1.5rem,5vh,4rem)] lg:border-l lg:border-t-0">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-b-ink/50">Or start without a tablet</p>
           <h2 className="mt-2 font-display text-[clamp(1.5rem,2vw,2.125rem)] leading-tight">Today’s lessons</h2>
           <ul className="mt-5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
             {LESSONS.map((l) => (
@@ -475,18 +483,18 @@ function Pairing({ code, onStart }: { code: string; onStart: (lessonId: string |
                 <button
                   type="button"
                   onClick={() => onStart(l.id)}
-                  className="group flex w-full items-center gap-4 rounded-lg border border-white/10 px-4 py-4 text-left transition-colors hover:border-[#facc15]/60 hover:bg-white/[0.05]"
+                  className="group flex w-full items-center gap-4 rounded-lg border border-b-ink/10 px-4 py-4 text-left transition-colors hover:border-b-hi/60 hover:bg-b-ink/[0.05]"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-white/[0.07] text-[#facc15]">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-b-ink/[0.07] text-b-hi">
                     <Presentation className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-white/55">
+                    <span className="block text-sm text-b-ink/55">
                       {l.cls} · {l.time}
                     </span>
                     <span className="mt-0.5 block text-[1.0625rem] font-semibold leading-snug">{l.topic}</span>
                   </span>
-                  <ChevronRight className="size-5 shrink-0 text-white/30 transition-colors group-hover:text-[#facc15]" />
+                  <ChevronRight className="size-5 shrink-0 text-b-ink/30 transition-colors group-hover:text-b-hi" />
                 </button>
               </li>
             ))}
@@ -494,14 +502,14 @@ function Pairing({ code, onStart }: { code: string; onStart: (lessonId: string |
           <button
             type="button"
             onClick={() => onStart(null)}
-            className="mt-4 flex w-full items-center gap-4 rounded-lg border border-dashed border-white/20 px-4 py-4 text-left text-white/80 hover:bg-white/[0.05]"
+            className="mt-4 flex w-full items-center gap-4 rounded-lg border border-dashed border-b-ink/20 px-4 py-4 text-left text-b-ink/80 hover:bg-b-ink/[0.05]"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-md bg-white/[0.07]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-md bg-b-ink/[0.07]">
               <PenLine className="size-5" />
             </span>
             <span>
               <span className="block font-semibold">Just the board</span>
-              <span className="block text-sm text-white/55">Draw, graph, 3D, tutors and quizzes</span>
+              <span className="block text-sm text-b-ink/55">Draw, graph, 3D, tutors and quizzes</span>
             </span>
           </button>
         </aside>
@@ -548,27 +556,27 @@ function LessonView({
         <h1 className="font-display text-[3.25rem] leading-[1.1]">{slide.title}</h1>
         <ul className="mt-8 flex flex-col gap-5">
           {slide.points.map((p, i) => (
-            <li key={i} className="flex gap-4 text-[1.75rem] leading-snug text-white/90">
-              <span className="mt-[0.55em] size-3 shrink-0 rounded-full bg-[#facc15]" />
+            <li key={i} className="flex gap-4 text-[1.75rem] leading-snug text-b-ink/90">
+              <span className="mt-[0.55em] size-3 shrink-0 rounded-full bg-b-hi" />
               {p}
             </li>
           ))}
         </ul>
         {slide.question ? (
-          <div className="mt-10 rounded-lg border border-white/12 bg-white/[0.05] p-6">
+          <div className="mt-10 rounded-lg border border-b-ink/12 bg-b-ink/[0.05] p-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[1.625rem] font-semibold leading-snug">{slide.question}</p>
               <button
                 type="button"
                 onClick={onReveal}
-                className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-white/15 px-3.5 text-sm font-semibold text-white/80 hover:bg-white/10"
+                className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-b-ink/15 px-3.5 text-sm font-semibold text-b-ink/80 hover:bg-b-ink/10"
               >
                 {reveal ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
                 {reveal ? 'Hide answer' : 'Show answer'}
               </button>
             </div>
             {reveal ? (
-              <p className="animate-rise mt-4 text-[1.625rem] font-bold text-[#86efac]">{slide.answer}</p>
+              <p className="animate-rise mt-4 text-[1.625rem] font-bold text-b-good">{slide.answer}</p>
             ) : null}
           </div>
         ) : null}
@@ -576,7 +584,7 @@ function LessonView({
       {graph ? (
         <Area className="w-[44%] shrink-0" icon={<LineChart className="size-4" />} title="Graph for this slide">
           <GraphCanvas plots={graph} marks={marks} className="absolute inset-0" />
-          <div className="absolute left-3 top-3 flex flex-col gap-1 rounded-md bg-black/40 px-3 py-2">
+          <div className="absolute left-3 top-3 flex flex-col gap-1 rounded-md bg-b-shade/40 px-3 py-2">
             {graph.map((g) => (
               <span key={g.id} className="flex items-center gap-2 font-serif text-lg italic">
                 <span className="h-1 w-5 rounded-full" style={{ background: g.colour }} />
@@ -605,17 +613,17 @@ function TimerBadge({ timer, onStop }: { timer: { endsAt: number; total: number 
       aria-live={done ? 'assertive' : 'off'}
       className={cn(
         'flex h-10 items-center gap-2 rounded-md border pl-1.5 pr-0.5',
-        done ? 'animate-pulse border-[#f87171] bg-[#7f1d1d]' : 'border-white/10 bg-[#2e2e2e]',
+        done ? 'animate-pulse border-[#f87171] bg-b-bad/25' : 'border-b-ink/10 bg-b-side',
       )}
     >
       <svg width={36} height={36} viewBox="0 0 36 36" aria-hidden="true">
-        <circle cx={18} cy={18} r={r} fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth={4} />
+        <circle cx={18} cy={18} r={r} fill="none" stroke="rgb(var(--b-ink-rgb) / 0.15)" strokeWidth={4} />
         <circle
           cx={18}
           cy={18}
           r={r}
           fill="none"
-          stroke={done ? '#f87171' : '#facc15'}
+          stroke={done ? '#f87171' : 'var(--b-hi)'}
           strokeWidth={4}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -627,7 +635,7 @@ function TimerBadge({ timer, onStop }: { timer: { endsAt: number; total: number 
       <span className="font-mono text-2xl font-bold tabular-nums">
         {done ? 'Time’s up!' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}
       </span>
-      <button type="button" aria-label="Stop the timer" onClick={onStop} className="grid size-9 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
+      <button type="button" aria-label="Stop the timer" onClick={onStop} className="grid size-9 place-items-center rounded-lg text-b-ink/60 hover:bg-b-ink/10 hover:text-b-ink">
         <X className="size-4.5" />
       </button>
     </div>
@@ -650,10 +658,10 @@ function PickOverlay({ names, chosen, onClose }: { names: string[]; chosen: stri
   }, [])
   const shown = landed ? chosen : names[(tick * 7) % names.length]
   return (
-    <div className="animate-fade absolute inset-0 z-30 grid place-items-center bg-black/55 backdrop-blur-sm" onClick={onClose}>
-      <div className="animate-pop rounded-[2rem] border border-white/15 bg-[#2e2e2e] px-16 py-12 text-center shadow-2xl">
-        <p className="text-lg font-semibold text-[#facc15]">{landed ? 'Your turn!' : 'Picking a student…'}</p>
-        <p className={cn('mt-4 font-display text-6xl', landed ? 'text-white' : 'text-white/60')}>{shown}</p>
+    <div className="animate-fade absolute inset-0 z-30 grid place-items-center bg-b-shade/55 backdrop-blur-sm" onClick={onClose}>
+      <div className="animate-pop rounded-[2rem] border border-b-ink/15 bg-b-side px-16 py-12 text-center shadow-2xl">
+        <p className="text-lg font-semibold text-b-hi">{landed ? 'Your turn!' : 'Picking a student…'}</p>
+        <p className={cn('mt-4 font-display text-6xl', landed ? 'text-b-ink' : 'text-b-ink/60')}>{shown}</p>
       </div>
     </div>
   )
@@ -683,7 +691,7 @@ function DockTab({
       className={cn(
         // Workspace tabs: the open one joins the area below it.
         'flex h-full items-center gap-2 rounded-t-md px-3.5 text-[0.9375rem] font-semibold',
-        active ? 'bg-[#141414] text-white shadow-[inset_0_2px_0_#facc15]' : 'text-white/60 hover:bg-white/[0.06] hover:text-white',
+        active ? 'bg-b-app text-b-ink shadow-[inset_0_2px_0_var(--b-hi)]' : 'text-b-ink/60 hover:bg-b-ink/[0.06] hover:text-b-ink',
       )}
     >
       {icon}
@@ -710,7 +718,7 @@ function DockButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-9 place-items-center rounded-md text-white/75 hover:bg-white/10 hover:text-white disabled:opacity-30"
+      className="grid size-9 place-items-center rounded-md text-b-ink/75 hover:bg-b-ink/10 hover:text-b-ink disabled:opacity-30"
     >
       {children}
     </button>

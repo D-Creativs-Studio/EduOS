@@ -188,7 +188,7 @@ export function MechTool({
       scr,
       drawn: list.map(({ f, i }) => {
         const n = turnV(f.n)
-        const fill = f.tag === pick ? lit('#facc15', n, mat) : lit(mat.colour, n, mat)
+        const fill = f.tag === pick ? lit('var(--b-hi)', n, mat) : lit(mat.colour, n, mat)
         const lines = perFace[i]
           .filter((e) => e.sharp || e.other < 0 || !front[e.other])
           .map((e) => `M${scr[e.a][0].toFixed(1)} ${scr[e.a][1].toFixed(1)}L${scr[e.b][0].toFixed(1)} ${scr[e.b][1].toFixed(1)}`)
@@ -249,7 +249,7 @@ export function MechTool({
                 <IconButton label="Reset view" onClick={() => setRot({ yaw: 0.75, pitch: 0.45 })}>
                   <RotateCcw className="size-4.5" />
                 </IconButton>
-                <span className="mx-1 h-6 w-px bg-white/10" />
+                <span className="mx-1 h-6 w-px bg-b-ink/10" />
               </>
             ) : null}
             <Segmented
@@ -270,7 +270,7 @@ export function MechTool({
       >
         <div ref={ref} className="absolute inset-0 overflow-hidden">
           {!mesh ? (
-            <p className="grid h-full place-items-center p-6 text-center text-white/60">
+            <p className="grid h-full place-items-center p-6 text-center text-b-ink/60">
               {kind === 'sketch'
                 ? 'Draw the outline of a part in Draw, then choose “Make a 3D part”.'
                 : 'Plot a curve in Graph, then choose “Spin it round the x-axis”.'}
@@ -298,8 +298,8 @@ export function MechTool({
               {picked ? (
                 <PartCard info={{ title: picked.name, what: picked.what, lines: picked.lines }} onClose={() => setPick(null)} />
               ) : (
-                <p className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-[#1e1e1e]/85 px-3 py-2 text-sm text-white/70">
-                  <MousePointerClick className="size-4 text-[#facc15]" />
+                <p className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-b-field/85 px-3 py-2 text-sm text-b-ink/70">
+                  <MousePointerClick className="size-4 text-b-hi" />
                   Tap a surface to learn what it is
                 </p>
               )}
@@ -317,7 +317,7 @@ export function MechTool({
         <Panel title="Part">
           {(['Steel sections', 'Turned parts', 'Machine parts'] as const).map((group) => (
             <div key={group}>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-white/45">{group}</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-b-ink/45">{group}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {PARTS.filter((p) => p.group === group).map((p) => (
                   <PartButton key={p.kind} on={p.kind === kind} onClick={() => choose(p.kind)}>
@@ -329,7 +329,7 @@ export function MechTool({
           ))}
           {sketch ? (
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-white/45">From the board</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-b-ink/45">From the board</p>
               <PartButton on={kind === 'sketch'} onClick={() => choose('sketch')}>
                 {sketch.name}
               </PartButton>
@@ -337,30 +337,30 @@ export function MechTool({
           ) : null}
           {rev ? (
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-white/45">From the graph</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-b-ink/45">From the graph</p>
               <PartButton on={kind === 'revolve'} onClick={() => choose('revolve')}>
                 {rev.label} spun round
               </PartButton>
             </div>
           ) : null}
-          <p className="text-sm leading-relaxed text-white/60">{def.blurb}</p>
+          <p className="text-sm leading-relaxed text-b-ink/60">{def.blurb}</p>
         </Panel>
 
         {kind === 'sketch' && sk ? (
           <Panel title="Your sketch">
             {ai.state === 'reading' ? (
-              <p className="flex items-center gap-2 text-sm text-white/70">
-                <LoaderCircle className="size-4 animate-spin text-[#facc15]" /> The AI is looking at your sketch…
+              <p className="flex items-center gap-2 text-sm text-b-ink/70">
+                <LoaderCircle className="size-4 animate-spin text-b-hi" /> The AI is looking at your sketch…
               </p>
             ) : ai.state === 'done' ? (
-              <div className="rounded-md bg-[#facc15]/10 px-3 py-2">
-                <p className="flex items-center gap-2 text-sm font-semibold text-[#fde047]">
+              <div className="rounded-md bg-b-hi/10 px-3 py-2">
+                <p className="flex items-center gap-2 text-sm font-semibold text-b-hint">
                   <Sparkles className="size-4" /> {sk.name}
                 </p>
-                {ai.about ? <p className="mt-1 text-sm leading-relaxed text-white/75">{ai.about}</p> : null}
+                {ai.about ? <p className="mt-1 text-sm leading-relaxed text-b-ink/75">{ai.about}</p> : null}
               </div>
             ) : ai.state === 'failed' ? (
-              <p className="text-sm text-white/55">{ai.message}</p>
+              <p className="text-sm text-b-ink/55">{ai.message}</p>
             ) : null}
             <Segmented
               label="How to make it 3D"
@@ -371,15 +371,15 @@ export function MechTool({
                 ['revolve', 'Revolve'],
               ]}
             />
-            <p className="text-sm leading-relaxed text-white/60">
+            <p className="text-sm leading-relaxed text-b-ink/60">
               {sk.op === 'extrude'
                 ? 'Extrude: the outline is pushed straight out to the thickness below.'
                 : sk.source.axis
                   ? 'Revolve: the outline is spun a full turn round the centre line you drew.'
                   : 'Revolve: the outline is spun a full turn round its bottom edge. Draw a long straight centre line to choose another axis.'}
             </p>
-            <p className="text-sm leading-relaxed text-white/60">
-              BoardOS straightened your lines, squared the corners, lined up the steps{sk.source.holes.length ? ' and made the holes round' : ''}. See it in <b className="text-white/85">Section</b>.
+            <p className="text-sm leading-relaxed text-b-ink/60">
+              BoardOS straightened your lines, squared the corners, lined up the steps{sk.source.holes.length ? ' and made the holes round' : ''}. See it in <b className="text-b-ink/85">Section</b>.
             </p>
           </Panel>
         ) : null}
@@ -413,7 +413,7 @@ export function MechTool({
                 ['third', 'Third angle'],
               ]}
             />
-            <p className="text-sm leading-relaxed text-white/60">
+            <p className="text-sm leading-relaxed text-b-ink/60">
               {angle === 'first'
                 ? 'First angle: the plan goes below the front view, and the view from the left goes on the right.'
                 : 'Third angle: the plan goes above the front view, and the view from the right goes on the right.'}
@@ -444,8 +444,8 @@ export function MechTool({
                 aria-pressed={m.key === matKey}
                 onClick={() => setMatKey(m.key)}
                 className={cn(
-                  'flex items-center gap-2 rounded-md border border-white/10 px-2 py-1.5 text-left text-[0.8125rem] font-semibold text-white/75 hover:bg-white/10',
-                  m.key === matKey && 'border-[#facc15] text-white',
+                  'flex items-center gap-2 rounded-md border border-b-ink/10 px-2 py-1.5 text-left text-[0.8125rem] font-semibold text-b-ink/75 hover:bg-b-ink/10',
+                  m.key === matKey && 'border-b-hi text-b-ink',
                 )}
               >
                 <span className="size-3.5 shrink-0 rounded-full" style={{ background: m.colour }} />
@@ -453,19 +453,19 @@ export function MechTool({
               </button>
             ))}
           </div>
-          <p className="text-sm text-white/55">
-            Density ρ = <b className="text-white/85">{nice(mat.density)} kg/m³</b>
+          <p className="text-sm text-b-ink/55">
+            Density ρ = <b className="text-b-ink/85">{nice(mat.density)} kg/m³</b>
           </p>
         </Panel>
 
         {props.map((g) => (
           <Panel key={g.title} title={g.title}>
-            <dl className="-my-1 divide-y divide-white/5">
+            <dl className="-my-1 divide-y divide-b-ink/5">
               {g.lines.map((l, i) => (
                 <div key={i} className="py-2">
-                  <dt className="text-[0.8125rem] font-medium text-white/55">{l.label}</dt>
-                  <dd className="text-base font-semibold text-white">{l.value}</dd>
-                  {l.working ? <dd className="mt-0.5 font-mono text-xs leading-snug text-[#fde047]/85">{l.working}</dd> : null}
+                  <dt className="text-[0.8125rem] font-medium text-b-ink/55">{l.label}</dt>
+                  <dd className="text-base font-semibold text-b-ink">{l.value}</dd>
+                  {l.working ? <dd className="mt-0.5 font-mono text-xs leading-snug text-b-hint/85">{l.working}</dd> : null}
                 </div>
               ))}
             </dl>
@@ -512,8 +512,8 @@ function PartButton({ on, onClick, children }: { on: boolean; onClick: () => voi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        'min-h-10 rounded-md border border-white/10 px-1.5 py-1.5 text-[0.8125rem] font-semibold leading-tight text-white/75 hover:bg-white/10',
-        on && 'border-transparent bg-[#facc15] text-[#1a1a1a] hover:bg-[#fde047]',
+        'min-h-10 rounded-md border border-b-ink/10 px-1.5 py-1.5 text-[0.8125rem] font-semibold leading-tight text-b-ink/75 hover:bg-b-ink/10',
+        on && 'border-transparent bg-b-hi text-b-on-hi hover:bg-b-hi-hover',
       )}
     >
       {children}
@@ -527,7 +527,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn('rounded-full border px-3 py-1.5 text-sm font-semibold', on ? 'border-[#facc15] text-[#facc15]' : 'border-white/15 text-white/60 hover:bg-white/10')}
+      className={cn('rounded-full border px-3 py-1.5 text-sm font-semibold', on ? 'border-b-hi text-b-hi' : 'border-b-ink/15 text-b-ink/60 hover:bg-b-ink/10')}
     >
       {children}
     </button>

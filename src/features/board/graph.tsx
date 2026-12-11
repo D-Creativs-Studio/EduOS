@@ -223,17 +223,17 @@ export function GraphCanvas({
           aria-label={plots.length ? `Graph of ${plots.map((p) => p.label).join(', ')}` : 'Empty graph'}
         >
           {grid.xs.map((x) => (
-            <line key={`gx${x}`} x1={toX(x)} x2={toX(x)} y1={0} y2={h} stroke="rgb(255 255 255 / 0.08)" />
+            <line key={`gx${x}`} x1={toX(x)} x2={toX(x)} y1={0} y2={h} stroke="rgb(var(--b-ink-rgb) / 0.08)" />
           ))}
           {grid.ys.map((y) => (
-            <line key={`gy${y}`} y1={toY(y)} y2={toY(y)} x1={0} x2={w} stroke="rgb(255 255 255 / 0.08)" />
+            <line key={`gy${y}`} y1={toY(y)} y2={toY(y)} x1={0} x2={w} stroke="rgb(var(--b-ink-rgb) / 0.08)" />
           ))}
-          <line x1={0} x2={w} y1={axisY} y2={axisY} stroke="rgb(255 255 255 / 0.7)" strokeWidth={1.5} />
-          <line y1={0} y2={h} x1={axisX} x2={axisX} stroke="rgb(255 255 255 / 0.7)" strokeWidth={1.5} />
-          <text x={w - 14} y={axisY - 10} fill="white" fontSize={18} fontStyle="italic" textAnchor="end">
+          <line x1={0} x2={w} y1={axisY} y2={axisY} stroke="rgb(var(--b-ink-rgb) / 0.7)" strokeWidth={1.5} />
+          <line y1={0} y2={h} x1={axisX} x2={axisX} stroke="rgb(var(--b-ink-rgb) / 0.7)" strokeWidth={1.5} />
+          <text x={w - 14} y={axisY - 10} fill="var(--b-ink)" fontSize={18} fontStyle="italic" textAnchor="end">
             x
           </text>
-          <text x={axisX + 12} y={20} fill="white" fontSize={18} fontStyle="italic">
+          <text x={axisX + 12} y={20} fill="var(--b-ink)" fontSize={18} fontStyle="italic">
             y
           </text>
           {grid.xs.map((x) =>
@@ -242,7 +242,7 @@ export function GraphCanvas({
                 key={`lx${x}`}
                 x={toX(x)}
                 y={labelBelow ? axisY + 18 : axisY - 8}
-                fill="rgb(255 255 255 / 0.6)"
+                fill="rgb(var(--b-ink-rgb) / 0.6)"
                 fontSize={12}
                 textAnchor="middle"
               >
@@ -256,7 +256,7 @@ export function GraphCanvas({
                 key={`ly${y}`}
                 x={axisX > 40 ? axisX - 7 : axisX + 7}
                 y={toY(y) + 4}
-                fill="rgb(255 255 255 / 0.6)"
+                fill="rgb(var(--b-ink-rgb) / 0.6)"
                 fontSize={12}
                 textAnchor={axisX > 40 ? 'end' : 'start'}
               >
@@ -265,7 +265,7 @@ export function GraphCanvas({
             ),
           )}
           {toX(0) > 0 && toX(0) < w && toY(0) > 0 && toY(0) < h ? (
-            <text x={toX(0) - 7} y={toY(0) + 16} fill="rgb(255 255 255 / 0.6)" fontSize={12} textAnchor="end">
+            <text x={toX(0) - 7} y={toY(0) + 16} fill="rgb(var(--b-ink-rgb) / 0.6)" fontSize={12} textAnchor="end">
               0
             </text>
           ) : null}
@@ -320,15 +320,15 @@ export function GraphCanvas({
           {extras?.points?.map((p, i) => (
             <g key={`cp${i}`}>
               <circle cx={toX(p.x)} cy={toY(p.y)} r={7} fill={extras.colour} stroke="#1a1a1a" strokeWidth={2} />
-              <text x={toX(p.x) + 11} y={toY(p.y) - 11} fill="white" fontSize={14} fontWeight={700} stroke="#262626" strokeWidth={4} paintOrder="stroke">
+              <text x={toX(p.x) + 11} y={toY(p.y) - 11} fill="var(--b-ink)" fontSize={14} fontWeight={700} stroke="var(--b-work)" strokeWidth={4} paintOrder="stroke">
                 {p.label}
               </text>
             </g>
           ))}
           {marks.map((m, i) => (
             <g key={i}>
-              <circle cx={toX(m.x)} cy={toY(m.y)} r={6} fill="white" stroke="#262626" strokeWidth={2} />
-              <text x={toX(m.x) + 10} y={toY(m.y) - 10} fill="white" fontSize={13} fontWeight={600}>
+              <circle cx={toX(m.x)} cy={toY(m.y)} r={6} fill="var(--b-ink)" stroke="var(--b-work)" strokeWidth={2} />
+              <text x={toX(m.x) + 10} y={toY(m.y) - 10} fill="var(--b-ink)" fontSize={13} fontWeight={600}>
                 ({fmt(m.x)}, {fmt(m.y)})
               </text>
             </g>
@@ -336,7 +336,7 @@ export function GraphCanvas({
         </svg>
       ) : null}
       {interactive && cursor ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-black/45 px-2.5 py-1 font-mono text-sm text-white/85 tabular-nums">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-b-shade/45 px-2.5 py-1 font-mono text-sm text-b-ink/85 tabular-nums">
           x {fmt(Math.round(cursor.x * 100) / 100)} · y {fmt(Math.round(cursor.y * 100) / 100)}
         </div>
       ) : null}
@@ -460,10 +460,10 @@ export function GraphTool({
             Plot a graph or a point
           </label>
           <div className="flex gap-2">
-            <div className="flex min-w-0 flex-1 items-center rounded-md border border-white/15 bg-black/30 focus-within:border-[#facc15]">
+            <div className="flex min-w-0 flex-1 items-center rounded-md border border-b-ink/15 bg-b-shade/30 focus-within:border-b-hi">
               {/* Typing your own "=" (x² + y² = 25) replaces the "y =". */}
               {text.includes('=') ? null : (
-                <span className="pl-3 font-serif text-lg italic text-white/60">y =</span>
+                <span className="pl-3 font-serif text-lg italic text-b-ink/60">y =</span>
               )}
               <input
                 id="board-formula"
@@ -476,15 +476,15 @@ export function GraphTool({
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="A sin x + B,  x² + y² = 25  or  (2, 3)"
-                className="h-12 min-w-0 flex-1 bg-transparent px-2 text-lg text-white placeholder:text-white/30 focus:outline-none"
+                className="h-12 min-w-0 flex-1 bg-transparent px-2 text-lg text-b-ink placeholder:text-b-ink/30 focus:outline-none"
               />
             </div>
-            <button type="submit" className="h-12 rounded-md bg-[#facc15] px-4 font-bold text-[#1a1a1a] hover:bg-[#fde047]">
+            <button type="submit" className="h-12 rounded-md bg-b-hi px-4 font-bold text-b-on-hi hover:bg-b-hi-hover">
               Plot
             </button>
           </div>
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-[#fca5a5]">
+            <p role="alert" className="mt-2 text-sm text-b-bad">
               {error}
             </p>
           ) : null}
@@ -504,7 +504,7 @@ export function GraphTool({
               key={ex}
               type="button"
               onClick={() => add(ex)}
-              className="rounded-full border border-white/15 px-3 py-1 text-sm text-white/75 hover:bg-white/10"
+              className="rounded-full border border-b-ink/15 px-3 py-1 text-sm text-b-ink/75 hover:bg-b-ink/10"
             >
               {ex}
             </button>
@@ -515,20 +515,20 @@ export function GraphTool({
         <Panel title={`On the board${plots.length + marks.length ? ` · ${plots.length + marks.length}` : ''}`} grow>
         <div>
           {plots.length === 0 && marks.length === 0 ? (
-            <p className="text-sm leading-relaxed text-white/50">
-              Type a formula like <b className="text-white/80">x² − 4</b> or a point like <b className="text-white/80">(2, 3)</b>.
-              Use letters such as <b className="text-white/80">A</b>, <b className="text-white/80">m</b> or{' '}
-              <b className="text-white/80">c</b> to get sliders. You can also write an equation by hand in Draw.
+            <p className="text-sm leading-relaxed text-b-ink/50">
+              Type a formula like <b className="text-b-ink/80">x² − 4</b> or a point like <b className="text-b-ink/80">(2, 3)</b>.
+              Use letters such as <b className="text-b-ink/80">A</b>, <b className="text-b-ink/80">m</b> or{' '}
+              <b className="text-b-ink/80">c</b> to get sliders. You can also write an equation by hand in Draw.
             </p>
           ) : null}
           <ul className="flex flex-col gap-2">
             {plots.map((p) => (
-              <li key={p.id} className="rounded-md bg-white/[0.05] py-2 pl-3 pr-1.5">
+              <li key={p.id} className="rounded-md bg-b-ink/[0.05] py-2 pl-3 pr-1.5">
                 <div className="flex items-center gap-2.5">
                   <span className="h-1 w-6 shrink-0 rounded-full" style={{ background: p.colour }} />
-                  <span className="min-w-0 flex-1 truncate font-serif text-lg italic text-white">{p.label}</span>
+                  <span className="min-w-0 flex-1 truncate font-serif text-lg italic text-b-ink">{p.label}</span>
                   {p.fromInk ? (
-                    <span className="rounded-full bg-[#facc15]/15 px-2 py-0.5 text-[0.6875rem] font-bold text-[#facc15]">
+                    <span className="rounded-full bg-b-hi/15 px-2 py-0.5 text-[0.6875rem] font-bold text-b-hi">
                       Handwritten
                     </span>
                   ) : null}
@@ -539,7 +539,7 @@ export function GraphTool({
                       setPlots((all) => all.filter((x) => x.id !== p.id))
                       if (playing?.plot === p.id) setPlaying(null)
                     }}
-                    className="grid size-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
+                    className="grid size-8 place-items-center rounded-lg text-b-ink/50 hover:bg-b-ink/10 hover:text-b-ink"
                   >
                     <X className="size-4" />
                   </button>
@@ -550,7 +550,7 @@ export function GraphTool({
                       const live = playing?.plot === p.id && playing.name === param.name
                       return (
                         <div key={param.name} className="flex items-center gap-2">
-                          <label htmlFor={`p${p.id}${param.name}`} className="w-5 font-serif text-lg italic text-white/85">
+                          <label htmlFor={`p${p.id}${param.name}`} className="w-5 font-serif text-lg italic text-b-ink/85">
                             {param.shown}
                           </label>
                           <input
@@ -568,7 +568,7 @@ export function GraphTool({
                             className="h-8 min-w-0 flex-1"
                             style={{ accentColor: p.colour }}
                           />
-                          <span className="w-11 text-right font-mono text-sm tabular-nums text-white/80">
+                          <span className="w-11 text-right font-mono text-sm tabular-nums text-b-ink/80">
                             {fmt(param.value)}
                           </span>
                           <button
@@ -577,8 +577,8 @@ export function GraphTool({
                             aria-pressed={live}
                             onClick={() => setPlaying(live ? null : { plot: p.id, name: param.name })}
                             className={cn(
-                              'grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white',
-                              live && 'bg-white/10 text-white',
+                              'grid size-8 place-items-center rounded-lg text-b-ink/60 hover:bg-b-ink/10 hover:text-b-ink',
+                              live && 'bg-b-ink/10 text-b-ink',
                             )}
                           >
                             {live ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -597,7 +597,7 @@ export function GraphTool({
                             ),
                           )
                         }}
-                        className="flex items-center gap-1.5 self-start rounded-lg px-1.5 py-1 text-xs font-semibold text-white/55 hover:text-white"
+                        className="flex items-center gap-1.5 self-start rounded-lg px-1.5 py-1 text-xs font-semibold text-b-ink/55 hover:text-b-ink"
                       >
                         <Undo2 className="size-3.5" /> Back to the start (dashed line)
                       </button>
@@ -610,7 +610,7 @@ export function GraphTool({
           {marks.length ? (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {marks.map((m, i) => (
-                <span key={i} className="rounded-full bg-white/10 px-2.5 py-1 text-sm text-white/80 tabular-nums">
+                <span key={i} className="rounded-full bg-b-ink/10 px-2.5 py-1 text-sm text-b-ink/80 tabular-nums">
                   ({fmt(m.x)}, {fmt(m.y)})
                 </span>
               ))}
@@ -629,7 +629,7 @@ export function GraphTool({
                 setMarks(marksFrom(lessonMarks))
                 setView(HOME)
               }}
-              className="h-11 flex-1 rounded-md border border-white/15 text-sm font-semibold text-white/85 hover:bg-white/10"
+              className="h-11 flex-1 rounded-md border border-b-ink/15 text-sm font-semibold text-b-ink/85 hover:bg-b-ink/10"
             >
               Lesson graphs
             </button>
@@ -641,7 +641,7 @@ export function GraphTool({
               setPlots([])
               setMarks([])
             }}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md border border-white/15 text-sm font-semibold text-white/85 hover:bg-white/10"
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md border border-b-ink/15 text-sm font-semibold text-b-ink/85 hover:bg-b-ink/10"
           >
             <Trash2 className="size-4" /> Clear graph
           </button>
@@ -744,10 +744,10 @@ function CalcToggle({ on, onClick, children }: { on: boolean; onClick: () => voi
       onClick={onClick}
       className={cn(
         'flex h-10 w-full items-center gap-2.5 rounded-md border px-3 text-left text-sm font-semibold',
-        on ? 'border-[#facc15] bg-[#facc15]/10 text-[#facc15]' : 'border-white/15 text-white/75 hover:bg-white/10',
+        on ? 'border-b-hi bg-b-hi/10 text-b-hi' : 'border-b-ink/15 text-b-ink/75 hover:bg-b-ink/10',
       )}
     >
-      <span className={cn('size-3 rounded-sm border', on ? 'border-[#facc15] bg-[#facc15]' : 'border-white/40')} />
+      <span className={cn('size-3 rounded-sm border', on ? 'border-b-hi bg-b-hi' : 'border-b-ink/40')} />
       {children}
     </button>
   )
@@ -756,9 +756,9 @@ function CalcToggle({ on, onClick, children }: { on: boolean; onClick: () => voi
 function RangeRow({ label, value, min, max, onChange, colour }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; colour: string }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="w-14 shrink-0 font-serif text-lg italic text-white/85">{label}</span>
+      <span className="w-14 shrink-0 font-serif text-lg italic text-b-ink/85">{label}</span>
       <input type="range" min={min} max={max} step={0.1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-8 min-w-0 flex-1" style={{ accentColor: colour }} />
-      <span className="w-12 text-right font-mono text-sm tabular-nums text-white/85">{fmt(value)}</span>
+      <span className="w-12 text-right font-mono text-sm tabular-nums text-b-ink/85">{fmt(value)}</span>
     </label>
   )
 }
@@ -776,7 +776,7 @@ function lineEq(m: number, c: number) {
 /** Lines of working, one step per line, the way it goes on the board. */
 function Steps({ lines }: { lines: string[] }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md bg-black/25 px-3 py-2 font-mono text-[0.8125rem] leading-snug text-[#fde047]/90">
+    <div className="flex flex-col gap-1 rounded-md bg-b-shade/25 px-3 py-2 font-mono text-[0.8125rem] leading-snug text-b-hint/90">
       {lines.map((l, i) => (
         <p key={i}>{l}</p>
       ))}
@@ -817,7 +817,7 @@ function CalculusPanel({
               onClick={() => set({ plot: p.id })}
               className={cn(
                 'flex items-center gap-2 rounded-full border px-3 py-1 font-serif text-base italic',
-                p.id === work.plot.id ? 'border-white/60 text-white' : 'border-white/15 text-white/60 hover:bg-white/10',
+                p.id === work.plot.id ? 'border-b-ink/60 text-b-ink' : 'border-b-ink/15 text-b-ink/60 hover:bg-b-ink/10',
               )}
             >
               <span className="h-1 w-4 rounded-full" style={{ background: p.colour }} />
@@ -826,14 +826,14 @@ function CalculusPanel({
           ))}
         </div>
       ) : null}
-      <div className="rounded-md bg-black/25 px-3 py-2">
-        <p className="font-serif text-lg italic text-white">{work.plot.label}</p>
-        <p className="mt-1.5 text-xs font-semibold uppercase tracking-wide text-white/45">Differentiate</p>
-        <p className="font-serif text-xl italic text-[#fde047]">dy/dx = {work.derivText}</p>
+      <div className="rounded-md bg-b-shade/25 px-3 py-2">
+        <p className="font-serif text-lg italic text-b-ink">{work.plot.label}</p>
+        <p className="mt-1.5 text-xs font-semibold uppercase tracking-wide text-b-ink/45">Differentiate</p>
+        <p className="font-serif text-xl italic text-b-hint">dy/dx = {work.derivText}</p>
         {work.antiText ? (
           <>
-            <p className="mt-1.5 text-xs font-semibold uppercase tracking-wide text-white/45">Integrate</p>
-            <p className="font-serif text-xl italic text-[#fde047]">∫ y dx = {work.antiText} + C</p>
+            <p className="mt-1.5 text-xs font-semibold uppercase tracking-wide text-b-ink/45">Integrate</p>
+            <p className="font-serif text-xl italic text-b-hint">∫ y dx = {work.antiText} + C</p>
           </>
         ) : null}
       </div>
@@ -859,7 +859,7 @@ function CalculusPanel({
               ]}
             />
           ) : (
-            <p className="text-sm text-white/55">The curve has no gradient there.</p>
+            <p className="text-sm text-b-ink/55">The curve has no gradient there.</p>
           )}
         </>
       ) : null}
@@ -876,7 +876,7 @@ function CalculusPanel({
             )}
           />
         ) : (
-          <p className="text-sm text-white/55">No turning points on screen. Move or zoom the graph to look further.</p>
+          <p className="text-sm text-b-ink/55">No turning points on screen. Move or zoom the graph to look further.</p>
         )
       ) : null}
 
@@ -899,16 +899,16 @@ function CalculusPanel({
             ]}
           />
           {work.volume !== null ? (
-            <div className="flex flex-col gap-2 rounded-md border border-white/10 p-3">
-              <p className="text-sm text-white/70">
-                Spin it round the x-axis: volume <b className="font-serif text-base italic text-white">V = π ∫ y² dx</b> ={' '}
-                <b className="text-white">{r(work.volume)}</b> cubic units
+            <div className="flex flex-col gap-2 rounded-md border border-b-ink/10 p-3">
+              <p className="text-sm text-b-ink/70">
+                Spin it round the x-axis: volume <b className="font-serif text-base italic text-b-ink">V = π ∫ y² dx</b> ={' '}
+                <b className="text-b-ink">{r(work.volume)}</b> cubic units
               </p>
               {onRevolve ? (
                 <button
                   type="button"
                   onClick={() => onRevolve({ label: work.plot.label, fn: work.plot.fn, a: Math.min(calc.a, calc.b), b: Math.max(calc.a, calc.b) })}
-                  className="flex h-11 items-center justify-center gap-2 rounded-md bg-[#facc15] font-bold text-[#1a1a1a] hover:bg-[#fde047]"
+                  className="flex h-11 items-center justify-center gap-2 rounded-md bg-b-hi font-bold text-b-on-hi hover:bg-b-hi-hover"
                 >
                   <Box className="size-4.5" /> Spin it round the x-axis in 3D
                 </button>
@@ -940,8 +940,8 @@ export function ToolIcon({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'grid size-11 place-items-center rounded-md border border-white/10 bg-[#2e2e2e]/90 text-white/80 backdrop-blur hover:bg-white/15 hover:text-white',
-        active && 'border-[#facc15] bg-[#facc15]/15 text-[#facc15]',
+        'grid size-11 place-items-center rounded-md border border-b-ink/10 bg-b-side/90 text-b-ink/80 backdrop-blur hover:bg-b-ink/15 hover:text-b-ink',
+        active && 'border-b-hi bg-b-hi/15 text-b-hi',
       )}
     >
       {children}

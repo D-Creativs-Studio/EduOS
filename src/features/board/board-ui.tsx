@@ -9,10 +9,11 @@ import { useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-// The greys, darkest to lightest: #141414 between areas, #232323 top and
-// status bars, #2a2a2a work surfaces, #2e2e2e sidebars and area headers,
-// #383838 panel headers over #323232 bodies, #1e1e1e text fields. Yellow
-// #facc15 marks what is active.
+// Colours come from the EduOS palette as theme tokens (index.css): b-app
+// between areas, b-bar for the top and status bars, b-work for work
+// surfaces, b-side for sidebars and area headers, b-phead over b-panel for
+// panels, b-field for text fields. b-hi (EduOS green) marks what is active.
+// Light by default; .boardos-dark swaps in the dark set.
 
 /** A work area: a slim header strip over its content. */
 export function Area({
@@ -32,11 +33,11 @@ export function Area({
   bodyClassName?: string
 }) {
   return (
-    <section className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md bg-[#2a2a2a]', className)}>
+    <section className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md bg-b-work', className)}>
       {title || tools ? (
-        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-black/40 bg-[#2e2e2e] px-2.5">
-          {icon ? <span className="text-white/55">{icon}</span> : null}
-          {title ? <span className="min-w-0 truncate text-sm font-semibold text-white/80">{title}</span> : null}
+        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-b-shade/40 bg-b-side px-2.5">
+          {icon ? <span className="text-b-ink/55">{icon}</span> : null}
+          {title ? <span className="min-w-0 truncate text-sm font-semibold text-b-ink/80">{title}</span> : null}
           <div className="ml-auto flex items-center gap-1">{tools}</div>
         </header>
       ) : null}
@@ -48,8 +49,8 @@ export function Area({
 /** The settings sidebar beside a work area. */
 export function Sidebar({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <aside className={cn('flex w-[23rem] shrink-0 flex-col overflow-hidden rounded-md bg-[#2e2e2e] max-lg:w-full', className)}>
-      <header className="flex h-11 shrink-0 items-center border-b border-black/40 px-3 text-sm font-semibold text-white/80">
+    <aside className={cn('flex w-[23rem] shrink-0 flex-col overflow-hidden rounded-md bg-b-side max-lg:w-full', className)}>
+      <header className="flex h-11 shrink-0 items-center border-b border-b-shade/40 px-3 text-sm font-semibold text-b-ink/80">
         {title}
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5">{children}</div>
@@ -73,9 +74,9 @@ export function Panel({
   grow?: boolean
 }) {
   return (
-    <details open={open} className={cn('group shrink-0 overflow-hidden rounded-md bg-[#323232]', grow && 'flex min-h-0 flex-1 flex-col open:shrink', className)}>
-      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 bg-[#383838] px-2.5 text-sm font-semibold text-white/85 select-none hover:bg-[#404040] [&::-webkit-details-marker]:hidden">
-        <ChevronDown className="size-4 -rotate-90 text-white/50 transition-transform group-open:rotate-0" aria-hidden="true" />
+    <details open={open} className={cn('group shrink-0 overflow-hidden rounded-md bg-b-panel', grow && 'flex min-h-0 flex-1 flex-col open:shrink', className)}>
+      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 bg-b-phead px-2.5 text-sm font-semibold text-b-ink/85 select-none hover:bg-b-phover [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="size-4 -rotate-90 text-b-ink/50 transition-transform group-open:rotate-0" aria-hidden="true" />
         {title}
       </summary>
       <div className={cn('flex flex-col gap-3 p-3', grow && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
@@ -98,7 +99,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="group" aria-label={label} className={cn('flex rounded-md bg-[#1e1e1e] p-0.5', className)}>
+    <div role="group" aria-label={label} className={cn('flex rounded-md bg-b-field p-0.5', className)}>
       {options.map(([v, text, disabled]) => (
         <button
           key={v}
@@ -107,8 +108,8 @@ export function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(v)}
           className={cn(
-            'h-9 flex-1 whitespace-nowrap rounded px-3 text-sm font-semibold text-white/65 hover:text-white disabled:opacity-30',
-            value === v && 'bg-[#4a4a4a] text-white shadow-[inset_0_-2px_0_#facc15]',
+            'h-9 flex-1 whitespace-nowrap rounded px-3 text-sm font-semibold text-b-ink/65 hover:text-b-ink disabled:opacity-30',
+            value === v && 'bg-b-chip text-b-ink shadow-[inset_0_-2px_0_var(--b-hi)]',
           )}
         >
           {text}
@@ -140,8 +141,8 @@ export function IconButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'grid size-9 place-items-center rounded-md text-white/70 hover:bg-white/10 hover:text-white',
-        active && 'bg-[#facc15]/15 text-[#facc15] hover:bg-[#facc15]/20 hover:text-[#facc15]',
+        'grid size-9 place-items-center rounded-md text-b-ink/70 hover:bg-b-ink/10 hover:text-b-ink',
+        active && 'bg-b-hi/15 text-b-hi hover:bg-b-hi/20 hover:text-b-hi',
         className,
       )}
     >
@@ -168,29 +169,29 @@ export function PartCard({
     <section
       aria-live={moving ? 'off' : 'polite'}
       className={cn(
-        'absolute bottom-3 left-3 flex max-h-[calc(100%-1.5rem)] w-[min(27rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-md border border-white/10 bg-[#1e1e1e]/95 shadow-2xl',
+        'absolute bottom-3 left-3 flex max-h-[calc(100%-1.5rem)] w-[min(27rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-md border border-b-ink/10 bg-b-field/95 shadow-2xl',
         className,
       )}
     >
-      <header className="flex items-start gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex items-start gap-3 border-b border-b-ink/10 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-xl text-[#facc15]">{info.title}</h3>
-          <p className="text-sm text-white/65">{info.what}</p>
+          <h3 className="font-display text-xl text-b-hi">{info.title}</h3>
+          <p className="text-sm text-b-ink/65">{info.what}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-md text-b-ink/60 hover:bg-b-ink/10 hover:text-b-ink">
           <X className="size-4" />
         </button>
       </header>
-      <dl className="min-h-0 flex-1 divide-y divide-white/5 overflow-y-auto px-4">
+      <dl className="min-h-0 flex-1 divide-y divide-b-ink/5 overflow-y-auto px-4">
         {info.lines.map((l, i) => (
           <div key={i} className="py-2.5">
-            <dt className="text-[0.8125rem] font-medium text-white/55">{l.label}</dt>
-            <dd className="text-lg font-semibold text-white">{l.value}</dd>
-            {l.working ? <dd className="mt-0.5 font-mono text-[0.8125rem] leading-snug text-[#fde047]/85">{l.working}</dd> : null}
+            <dt className="text-[0.8125rem] font-medium text-b-ink/55">{l.label}</dt>
+            <dd className="text-lg font-semibold text-b-ink">{l.value}</dd>
+            {l.working ? <dd className="mt-0.5 font-mono text-[0.8125rem] leading-snug text-b-hint/85">{l.working}</dd> : null}
           </div>
         ))}
       </dl>
-      {info.hint ? <p className="border-t border-white/10 px-4 py-2 text-[0.8125rem] text-white/55">{info.hint}</p> : null}
+      {info.hint ? <p className="border-t border-b-ink/10 px-4 py-2 text-[0.8125rem] text-b-ink/55">{info.hint}</p> : null}
     </section>
   )
 }
@@ -219,7 +220,7 @@ export function NumField({
     setDraft(null)
   }
   return (
-    <label className="flex flex-col gap-1 rounded-md bg-black/25 px-2.5 py-1.5 text-xs text-white/60">
+    <label className="flex flex-col gap-1 rounded-md bg-b-shade/25 px-2.5 py-1.5 text-xs text-b-ink/60">
       {label}
       <input
         type="number"
@@ -233,7 +234,7 @@ export function NumField({
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
           if (e.key === 'Enter') commit()
         }}
-        className="w-full bg-transparent font-mono text-base text-white focus:outline-none"
+        className="w-full bg-transparent font-mono text-base text-b-ink focus:outline-none"
       />
     </label>
   )

@@ -33,7 +33,7 @@ import { GearView } from './gear-view'
 import { beltsFrom, isRound } from './gears'
 import type { DrawnCircle, DrawnLine } from './gears'
 import { GraphCanvas } from './graph'
-import { INK_COLOURS, INK_WIDTHS, PAD_RATIO, boxOf, inkPath, inkPicture, readHandwriting } from './ink'
+import { INK_COLOURS, INK_WIDTHS, PAD_RATIO, boxOf, inkPath, inkPicture, penShown, readHandwriting, solidColour } from './ink'
 import type { Box, Inbox } from './ink'
 import { plotsFrom } from './plots'
 import { recognize } from './shapes'
@@ -171,7 +171,7 @@ const SOLID_NAMES: Record<SolidKind, string> = {
 function ShapeView({ item }: { item: Extract<Item, { kind: 'shape' }> }) {
   const common = {
     fill: 'none',
-    stroke: item.colour,
+    stroke: penShown(item.colour),
     strokeWidth: item.width,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
@@ -189,14 +189,14 @@ function GraphCard({ item, onOpen }: { item: Extract<Item, { kind: 'graph' }>; o
   const plots = useMemo(() => plotsFrom([item.formula]), [item.formula])
   return (
     <foreignObject x={item.x} y={item.y} width={item.w} height={item.h} data-item={item.id}>
-      <div data-item={item.id} className="animate-pop relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-[#facc15]/50 bg-[#1d1d1d] shadow-2xl">
+      <div data-item={item.id} className="animate-pop relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-b-hi/50 bg-b-app shadow-2xl">
         <div className="flex items-center justify-between gap-2 px-3 py-1.5">
-          <span className="truncate font-serif text-lg italic text-[#facc15]">{plots[0]?.label ?? item.formula}</span>
+          <span className="truncate font-serif text-lg italic text-b-hi">{plots[0]?.label ?? item.formula}</span>
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => onOpen(item.formula)}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-white/10 px-2 py-1 text-xs font-semibold text-white hover:bg-white/20"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-b-ink/10 px-2 py-1 text-xs font-semibold text-b-ink hover:bg-b-ink/20"
           >
             <LineChart className="size-3.5" /> Open in Graph
           </button>
@@ -490,21 +490,21 @@ export function Whiteboard({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.scale(2, 2)
-    ctx.fillStyle = '#262626'
+    ctx.fillStyle = solidColour('var(--b-work)', svg)
     ctx.fillRect(0, 0, svg.clientWidth, svg.clientHeight)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     for (const it of items) {
       if (it.kind === 'graph') {
-        ctx.strokeStyle = '#facc15'
+        ctx.strokeStyle = solidColour('var(--b-hi)', svg)
         ctx.lineWidth = 2
         ctx.strokeRect(it.x, it.y, it.w, it.h)
-        ctx.fillStyle = '#facc15'
+        ctx.fillStyle = solidColour('var(--b-hi)', svg)
         ctx.font = 'italic 20px serif'
         ctx.fillText(plotsFrom([it.formula])[0]?.label ?? it.formula, it.x + 14, it.y + 30)
         continue
       }
-      ctx.strokeStyle = it.colour
+      ctx.strokeStyle = solidColour(penShown(it.colour), svg)
       ctx.lineWidth = it.width
       if (it.kind === 'ink') ctx.stroke(new Path2D(inkPath(it.pts)))
       else {
@@ -542,7 +542,7 @@ export function Whiteboard({
           <PenButton label="Previous page" disabled={page === 0} onClick={() => goTo(page - 1)}>
             <ChevronLeft className="size-5" />
           </PenButton>
-          <span className="min-w-16 text-center text-sm text-white/75 tabular-nums">
+          <span className="min-w-16 text-center text-sm text-b-ink/75 tabular-nums">
             Page {page + 1} of {pages.length}
           </span>
           <PenButton label="Next page" disabled={page >= pages.length - 1} onClick={() => goTo(page + 1)}>
@@ -564,7 +564,7 @@ export function Whiteboard({
           onClick={() => setMagic((m) => !m)}
           className={cn(
             'mx-1 flex h-9 items-center gap-2 rounded-md px-3 text-sm font-semibold',
-            magic ? 'bg-[#facc15]/15 text-[#facc15]' : 'text-white/60 hover:bg-white/10 hover:text-white',
+            magic ? 'bg-b-hi/15 text-b-hi' : 'text-b-ink/60 hover:bg-b-ink/10 hover:text-b-ink',
           )}
         >
           <Sparkles className="size-4.5" />
@@ -576,7 +576,7 @@ export function Whiteboard({
             onClick={makePart}
             disabled={!items.some((i) => i.kind !== 'graph')}
             title="Read this page as the outline of a part and make it 3D"
-            className="mr-1 flex h-9 items-center gap-2 rounded-md border border-[#facc15]/50 px-3 text-sm font-semibold text-[#facc15] hover:bg-[#facc15]/10 disabled:opacity-35"
+            className="mr-1 flex h-9 items-center gap-2 rounded-md border border-b-hi/50 px-3 text-sm font-semibold text-b-hi hover:bg-b-hi/10 disabled:opacity-35"
           >
             <BoxIcon className="size-4.5" />
             Make a 3D part
@@ -589,7 +589,7 @@ export function Whiteboard({
           title="Turn circles drawn touching each other into gears that turn"
           className={cn(
             'mr-1 flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold',
-            showGears ? 'border-[#facc15] bg-[#facc15] text-[#1a1a1a]' : 'border-[#facc15]/50 text-[#facc15] hover:bg-[#facc15]/10',
+            showGears ? 'border-b-hi bg-b-hi text-b-on-hi' : 'border-b-hi/50 text-b-hi hover:bg-b-hi/10',
           )}
         >
           <Cog className="size-4.5" />
@@ -614,7 +614,7 @@ export function Whiteboard({
         </>
       }
     >
-    <div ref={frameRef} className="absolute inset-0 overflow-hidden bg-[#262626]">
+    <div ref={frameRef} className="absolute inset-0 overflow-hidden bg-b-work">
       <svg
         ref={svgRef}
         className={cn('absolute inset-0 size-full touch-none', mode === 'eraser' ? 'cursor-cell' : 'cursor-crosshair')}
@@ -631,7 +631,7 @@ export function Whiteboard({
               key={it.id}
               d={inkPath(it.pts)}
               fill="none"
-              stroke={it.colour}
+              stroke={penShown(it.colour)}
               strokeWidth={it.width}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -644,10 +644,10 @@ export function Whiteboard({
           ),
         )}
         {Object.entries(remote).map(([id, r]) => (
-          <path key={id} d={inkPath(r.pts)} fill="none" stroke={r.colour} strokeWidth={r.width} strokeLinecap="round" strokeLinejoin="round" />
+          <path key={id} d={inkPath(r.pts)} fill="none" stroke={penShown(r.colour)} strokeWidth={r.width} strokeLinecap="round" strokeLinejoin="round" />
         ))}
         {draft ? (
-          <path d={inkPath(draft)} fill="none" stroke={colour} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
+          <path d={inkPath(draft)} fill="none" stroke={penShown(colour)} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
         ) : null}
         {mathBox ? (
           <rect
@@ -657,7 +657,7 @@ export function Whiteboard({
             height={mathBox.maxY - mathBox.minY + 32}
             rx={14}
             fill="rgb(250 204 21 / 0.04)"
-            stroke="#facc15"
+            stroke="var(--b-hi)"
             strokeOpacity={0.6}
             strokeDasharray="8 6"
           />
@@ -677,7 +677,7 @@ export function Whiteboard({
         ) : null}
         {tags.map((t) => (
           <g key={t.id} className="board-tag" style={{ transformOrigin: `${t.x}px ${t.y}px` }}>
-            <rect x={t.x - 52} y={t.y - 17} width={104} height={28} rx={14} fill="#facc15" />
+            <rect x={t.x - 52} y={t.y - 17} width={104} height={28} rx={14} fill="var(--b-hi)" />
             <text x={t.x} y={t.y + 2} textAnchor="middle" fontSize={14} fontWeight={700} fill="#1a1a1a">
               {t.text}
             </text>
@@ -690,17 +690,17 @@ export function Whiteboard({
       {/* What the AI read, under the handwriting. */}
       {mathBox && reading.state !== 'waiting' ? (
         <div
-          className="animate-pop absolute z-10 flex max-w-md items-center gap-2 rounded-lg border border-[#facc15]/40 bg-[#2e2e2e] p-2 pl-3.5 shadow-2xl"
+          className="animate-pop absolute z-10 flex max-w-md items-center gap-2 rounded-lg border border-b-hi/40 bg-b-side p-2 pl-3.5 shadow-2xl"
           style={popAt(mathBox, frame.h)}
         >
           {reading.state === 'reading' ? (
-            <span className="flex items-center gap-2 py-1.5 text-sm font-semibold text-white/80">
+            <span className="flex items-center gap-2 py-1.5 text-sm font-semibold text-b-ink/80">
               <Loader2 className="size-4 animate-spin" /> Reading your writing…
             </span>
           ) : reading.state === 'read' ? (
             <>
-              <span className="font-serif text-lg italic text-[#facc15]">y = {reading.formula}</span>
-              <button type="button" onClick={() => plotHere(reading.formula)} className="h-9 rounded-md bg-[#facc15] px-3 text-sm font-bold text-[#1a1a1a] hover:bg-[#fde047]">
+              <span className="font-serif text-lg italic text-b-hi">y = {reading.formula}</span>
+              <button type="button" onClick={() => plotHere(reading.formula)} className="h-9 rounded-md bg-b-hi px-3 text-sm font-bold text-b-on-hi hover:bg-b-hi-hover">
                 Plot it here
               </button>
               <button
@@ -709,15 +709,15 @@ export function Whiteboard({
                   onFormula?.(reading.formula)
                   endMaths()
                 }}
-                className="h-9 rounded-md border border-white/15 px-3 text-sm font-semibold text-white/85 hover:bg-white/10"
+                className="h-9 rounded-md border border-b-ink/15 px-3 text-sm font-semibold text-b-ink/85 hover:bg-b-ink/10"
               >
                 Graph with sliders
               </button>
             </>
           ) : (
-            <span className="py-1.5 text-sm text-[#fca5a5]">{reading.message}</span>
+            <span className="py-1.5 text-sm text-b-bad">{reading.message}</span>
           )}
-          <button type="button" aria-label="Done with this writing" onClick={endMaths} className="grid size-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white">
+          <button type="button" aria-label="Done with this writing" onClick={endMaths} className="grid size-8 place-items-center rounded-lg text-b-ink/50 hover:bg-b-ink/10 hover:text-b-ink">
             <X className="size-4" />
           </button>
         </div>
@@ -725,10 +725,10 @@ export function Whiteboard({
 
       {showSolid ? (
         <div
-          className="animate-pop absolute z-10 flex items-center gap-2 rounded-lg border border-[#4ade80]/50 bg-[#2e2e2e] p-2 pl-3.5 shadow-2xl"
+          className="animate-pop absolute z-10 flex items-center gap-2 rounded-lg border border-[#4ade80]/50 bg-b-side p-2 pl-3.5 shadow-2xl"
           style={popAt(solid.box, frame.h)}
         >
-          <span className="text-sm font-semibold text-[#86efac]">{SOLID_NAMES[solid.kind]} spotted</span>
+          <span className="text-sm font-semibold text-b-good">{SOLID_NAMES[solid.kind]} spotted</span>
           <button
             type="button"
             onClick={() => {
@@ -739,14 +739,14 @@ export function Whiteboard({
           >
             Make it 3D
           </button>
-          <button type="button" aria-label="Not now" onClick={() => setDismissed((d) => [...d, solid.key])} className="grid size-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white">
+          <button type="button" aria-label="Not now" onClick={() => setDismissed((d) => [...d, solid.key])} className="grid size-8 place-items-center rounded-lg text-b-ink/50 hover:bg-b-ink/10 hover:text-b-ink">
             <X className="size-4" />
           </button>
         </div>
       ) : null}
 
       {partNote ? (
-        <div role="status" className="animate-pop absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-lg border border-[#facc15]/50 bg-[#2e2e2e] px-4 py-2.5 text-sm font-semibold text-[#fde047] shadow-2xl">
+        <div role="status" className="animate-pop absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-lg border border-b-hi/50 bg-b-side px-4 py-2.5 text-sm font-semibold text-b-hint shadow-2xl">
           {partNote}
         </div>
       ) : null}
@@ -754,8 +754,8 @@ export function Whiteboard({
       {empty ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-8 text-center">
           <div className="max-w-2xl">
-            <p className="font-display text-3xl text-white/35">Draw on the board</p>
-            <p className="mt-2 text-lg text-white/30">
+            <p className="font-display text-3xl text-b-ink/35">Draw on the board</p>
+            <p className="mt-2 text-lg text-b-ink/30">
               {mode === 'maths'
                 ? 'Write an equation such as y = x² − 3. BoardOS reads it and plots it.'
                 : (hint ?? 'Sketch a triangle, square or circle and Shape magic neatens it. Draw a cube or cylinder to make it 3D, or the outline of a part and press “Make a 3D part”. Draw circles touching each other, or joined by a line for a belt, and press “Make gears”. Use the Σ pen to write an equation.')}
@@ -765,7 +765,7 @@ export function Whiteboard({
       ) : null}
 
       {/* Pen controls on the left edge. */}
-      <div className="absolute left-2 top-2 flex flex-col gap-1 rounded-md border border-black/40 bg-[#2e2e2e]/95 p-1 shadow-lg">
+      <div className="absolute left-2 top-2 flex flex-col gap-1 rounded-md border border-b-shade/40 bg-b-side/95 p-1 shadow-lg">
         <PenButton label="Pen" active={mode === 'pen'} onClick={() => setMode('pen')}>
           <Pencil className="size-5" />
         </PenButton>
@@ -775,7 +775,7 @@ export function Whiteboard({
         <PenButton label="Eraser: touch a drawing to remove it" active={mode === 'eraser'} onClick={() => setMode('eraser')}>
           <Eraser className="size-5" />
         </PenButton>
-        <span className="mx-1 h-px bg-white/10" />
+        <span className="mx-1 h-px bg-b-ink/10" />
         {INK_COLOURS.map((c, i) => (
           <button
             key={c}
@@ -787,11 +787,11 @@ export function Whiteboard({
               setColour(c)
               if (mode === 'eraser') setMode('pen')
             }}
-            className={cn('mx-auto size-8 rounded-full border-2 border-transparent', colour === c && mode !== 'eraser' && 'border-white ring-2 ring-white/30')}
-            style={{ background: c }}
+            className={cn('mx-auto size-8 rounded-full border-2 border-transparent', colour === c && mode !== 'eraser' && 'border-b-ink ring-2 ring-b-ink/30')}
+            style={{ background: penShown(c) }}
           />
         ))}
-        <span className="mx-1 h-px bg-white/10" />
+        <span className="mx-1 h-px bg-b-ink/10" />
         {INK_WIDTHS.map((w) => (
           <PenButton key={w} label={`Line ${w}px`} active={width === w} onClick={() => setWidth(w)}>
             <span className="rounded-full bg-current" style={{ width: w + 4, height: w + 4 }} />
@@ -826,8 +826,8 @@ function PenButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'grid size-10 place-items-center rounded-md text-white/75 hover:bg-white/10 hover:text-white disabled:opacity-35',
-        active && 'bg-[#facc15]/15 text-[#facc15] hover:bg-[#facc15]/20 hover:text-[#facc15]',
+        'grid size-10 place-items-center rounded-md text-b-ink/75 hover:bg-b-ink/10 hover:text-b-ink disabled:opacity-35',
+        active && 'bg-b-hi/15 text-b-hi hover:bg-b-hi/20 hover:text-b-hi',
       )}
     >
       {children}

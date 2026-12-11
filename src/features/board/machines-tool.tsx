@@ -55,7 +55,7 @@ interface Box {
 }
 type Tap = (id: string, label: string) => SVGProps<SVGGElement>
 
-const YELLOW = '#facc15'
+const YELLOW = 'var(--b-hi)'
 const C = {
   shell: '#3b4048',
   block: '#4d5563',
@@ -111,7 +111,7 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
     role: 'button',
     tabIndex: 0,
     'aria-label': label,
-    className: 'cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#facc15]',
+    className: 'cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-b-hi',
     onClick: (ev) => {
       ev.stopPropagation()
       setPick(id)
@@ -162,7 +162,7 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
             <IconButton label="Back to the start" onClick={() => setTurned(0)}>
               <RotateCcw className="size-4.5" />
             </IconButton>
-            <span className="mx-1 h-6 w-px bg-white/10" />
+            <span className="mx-1 h-6 w-px bg-b-ink/10" />
             <Segmented
               label="Which machine"
               value={machine}
@@ -222,7 +222,7 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
                   ['idler', 'Add an idler'],
                 ]}
               />
-              <p className="text-sm text-white/55">All the gears share one module, the size of their teeth, or they could not mesh.</p>
+              <p className="text-sm text-b-ink/55">All the gears share one module, the size of their teeth, or they could not mesh.</p>
             </Panel>
             <Panel title="Input (the driver)">
               <div className="grid grid-cols-2 gap-2">
@@ -262,7 +262,7 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
               </div>
             </Panel>
             <Panel title="Graph">
-              <div role="group" aria-label="What the graph shows" className="grid grid-cols-3 gap-1 rounded-md bg-[#1e1e1e] p-0.5">
+              <div role="group" aria-label="What the graph shows" className="grid grid-cols-3 gap-1 rounded-md bg-b-field p-0.5">
                 {(
                   [
                     ['strokes', 'Strokes'],
@@ -277,13 +277,13 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
                     type="button"
                     aria-pressed={chart === v}
                     onClick={() => setChart(v)}
-                    className={cn('h-9 rounded px-2 text-sm font-semibold text-white/65 hover:text-white', chart === v && 'bg-[#4a4a4a] text-white shadow-[inset_0_-2px_0_#facc15]')}
+                    className={cn('h-9 rounded px-2 text-sm font-semibold text-b-ink/65 hover:text-b-ink', chart === v && 'bg-b-chip text-b-ink shadow-[inset_0_-2px_0_var(--b-hi)]')}
                   >
                     {text}
                   </button>
                 ))}
               </div>
-              <p className="text-sm text-white/55">{CHART_NOTE[chart]}</p>
+              <p className="text-sm text-b-ink/55">{CHART_NOTE[chart]}</p>
             </Panel>
             <Panel title={engine.cylinders === 1 ? 'Right now' : 'Right now, cylinder 1'}>
               <Lines lines={nowLines(engine, now)} />
@@ -294,13 +294,13 @@ export function MachinesTool({ active = true, switcher }: { active?: boolean; sw
           </>
         )}
         <Panel title="Playback">
-          <label className="flex flex-col gap-1.5 text-sm text-white/70">
+          <label className="flex flex-col gap-1.5 text-sm text-b-ink/70">
             <span>
-              Shown at <b className="text-white">{speed} rpm</b>
+              Shown at <b className="text-b-ink">{speed} rpm</b>
             </span>
             <input type="range" min={1} max={60} step={1} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="h-8 w-full" style={{ accentColor: YELLOW }} />
           </label>
-          <p className="text-sm text-white/55">
+          <p className="text-sm text-b-ink/55">
             {realSpeed > speed
               ? `The sums use the real speed, ${num(realSpeed, 0)} rpm. The board shows it ${num(realSpeed / speed, 0)} times slower so the class can follow it.`
               : `The sums use the real speed, ${num(realSpeed, 0)} rpm.`}
@@ -330,12 +330,12 @@ const CHART_NOTE: Record<Chart, string> = {
 
 function Lines({ lines }: { lines: Line[] }) {
   return (
-    <dl className="-my-1 divide-y divide-white/5">
+    <dl className="-my-1 divide-y divide-b-ink/5">
       {lines.map((l, i) => (
         <div key={i} className="py-2">
-          <dt className="text-[0.8125rem] font-medium text-white/55">{l.label}</dt>
-          <dd className="text-base font-semibold text-white tabular-nums">{l.value}</dd>
-          {l.working ? <dd className="mt-0.5 font-mono text-xs leading-snug text-[#fde047]/85">{l.working}</dd> : null}
+          <dt className="text-[0.8125rem] font-medium text-b-ink/55">{l.label}</dt>
+          <dd className="text-base font-semibold text-b-ink tabular-nums">{l.value}</dd>
+          {l.working ? <dd className="mt-0.5 font-mono text-xs leading-snug text-b-hint/85">{l.working}</dd> : null}
         </div>
       ))}
     </dl>
@@ -478,10 +478,10 @@ function GearScene({
         {labels ? (
           <g pointerEvents="none">
             {placed.map((gp) => (
-              <circle key={gp.key} cx={X(gp.c[0])} cy={Y(gp.c[1])} r={(k * m * gp.N) / 2} fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth={1} strokeDasharray="6 5" />
+              <circle key={gp.key} cx={X(gp.c[0])} cy={Y(gp.c[1])} r={(k * m * gp.N) / 2} fill="none" stroke="rgb(var(--b-ink-rgb) / 0.4)" strokeWidth={1} strokeDasharray="6 5" />
             ))}
             <line x1={X(ends[0][0])} y1={Y(ends[0][1])} x2={X(ends[1][0])} y2={Y(ends[1][1])} stroke="#38bdf8" strokeWidth={2.5} strokeDasharray="9 5" />
-            <rect x={X(ends[1][0]) + 6} y={Y(ends[1][1]) - 4} width={132} height={22} rx={4} fill="#1e1e1e" opacity={0.9} />
+            <rect x={X(ends[1][0]) + 6} y={Y(ends[1][1]) - 4} width={132} height={22} rx={4} fill="var(--b-field)" opacity={0.9} />
             <text x={X(ends[1][0]) + 14} y={Y(ends[1][1]) + 11} fontSize={12} fill="#7dd3fc">
               line of action, 20°
             </text>
@@ -504,17 +504,17 @@ function GearScene({
           return (
             <g key={gp.key} pointerEvents="none">
               <RotArrow cx={cx} cy={cy} R={R} cw={cw} colour={GEAR_COLOUR[gp.key]} />
-              <text x={cx} y={above ? cy - R - 30 : cy + R + 14} textAnchor="middle" fontSize={15} fontWeight={600} fill={pick === gp.key ? YELLOW : 'rgb(255 255 255 / 0.9)'}>
+              <text x={cx} y={above ? cy - R - 30 : cy + R + 14} textAnchor="middle" fontSize={15} fontWeight={600} fill={pick === gp.key ? YELLOW : 'rgb(var(--b-ink-rgb) / 0.9)'}>
                 {GEAR_NAME[gp.key]}
               </text>
-              <text x={cx} y={above ? cy - R - 12 : cy + R + 32} textAnchor="middle" fontSize={13} fill="rgb(255 255 255 / 0.6)">
+              <text x={cx} y={above ? cy - R - 12 : cy + R + 32} textAnchor="middle" fontSize={13} fill="rgb(var(--b-ink-rgb) / 0.6)">
                 {gp.N} teeth · {num(rpm)} rpm · {cw ? 'clockwise' : 'anticlockwise'}
               </text>
             </g>
           )
         })}
 
-        <text x={bw / 2} y={h - 22} textAnchor="middle" fontSize={15} fill="rgb(255 255 255 / 0.75)" pointerEvents="none">
+        <text x={bw / 2} y={h - 22} textAnchor="middle" fontSize={15} fill="rgb(var(--b-ink-rgb) / 0.75)" pointerEvents="none">
           {ratio === 1
             ? 'Same number of teeth: both gears turn at the same speed.'
             : ratio > 1
@@ -522,11 +522,11 @@ function GearScene({
               : `Watch the white dots: the driven gear turns ${num(1 / ratio)} times for each turn of the driver. Faster, but less torque.`}
         </text>
       </svg>
-      <p className="pointer-events-none absolute left-3 top-3 rounded-md bg-[#1e1e1e]/85 px-3 py-2 text-sm tabular-nums text-white/75">
+      <p className="pointer-events-none absolute left-3 top-3 rounded-md bg-b-field/85 px-3 py-2 text-sm tabular-nums text-b-ink/75">
         {placed.map((gp, i) => (
           <span key={gp.key}>
             {i ? ' · ' : ''}
-            {GEAR_NAME[gp.key]} <b className="text-white">{num(turnsOf(gp.N), 1)}</b> turns
+            {GEAR_NAME[gp.key]} <b className="text-b-ink">{num(turnsOf(gp.N), 1)}</b> turns
           </span>
         ))}
       </p>
@@ -839,13 +839,13 @@ function StrokeBanner({ e, cycle, style }: { e: Engine; cycle: number; style: CS
     text = `${st.what} Crank angle ${Math.round(wrapDeg(cycle, 360))}°, ${Math.round(wrapDeg(cycle, 720))}° of the 720° cycle.`
   }
   return (
-    <div className="pointer-events-none absolute flex items-start gap-3 rounded-md bg-[#1e1e1e]/85 px-3 py-2" style={style}>
+    <div className="pointer-events-none absolute flex items-start gap-3 rounded-md bg-b-field/85 px-3 py-2" style={style}>
       <span className="mt-2 size-3 shrink-0 rounded-full" style={{ background: st.colour }} />
       <div className="min-w-0">
         <p className="font-display text-xl leading-tight" style={{ color: st.colour }}>
           {title}
         </p>
-        <p className="text-[0.8125rem] leading-snug text-white/70">{text}</p>
+        <p className="text-[0.8125rem] leading-snug text-b-ink/70">{text}</p>
       </div>
     </div>
   )
@@ -902,7 +902,7 @@ function SparkPlug({ x0, g, cycle, on }: { x0: number; g: Layout; cycle: number;
       <rect x={x0 - 0.008 * B} y={g.yHead - 0.005 * B} width={0.016 * B} height={0.035 * B} fill={C.steel} />
       {spark > 0 ? (
         <>
-          <circle cx={x0} cy={g.yHead + 0.08 * B} r={0.45 * B * spark} fill="#fde047" opacity={0.25 * spark} />
+          <circle cx={x0} cy={g.yHead + 0.08 * B} r={0.45 * B * spark} fill="var(--b-hint)" opacity={0.25 * spark} />
           <path d={toPath(star)} fill="#fef08a" stroke="#f59e0b" strokeWidth={1} vectorEffect={NS} />
         </>
       ) : null}
@@ -930,9 +930,9 @@ function Callouts({ items, X, Y, left, right, pick }: { items: Callout[]; X: (x:
         const tx = c.side === 'left' ? left : right
         return (
           <g key={c.text}>
-            <line x1={ax} y1={ay} x2={c.side === 'left' ? tx + 5 : tx - 5} y2={ay} stroke="rgb(255 255 255 / 0.35)" strokeWidth={1} />
-            <circle cx={ax} cy={ay} r={2.5} fill="rgb(255 255 255 / 0.75)" />
-            <text x={tx} y={ay + 4.5} textAnchor={c.side === 'left' ? 'end' : 'start'} fill={pick === c.id ? YELLOW : 'rgb(255 255 255 / 0.82)'}>
+            <line x1={ax} y1={ay} x2={c.side === 'left' ? tx + 5 : tx - 5} y2={ay} stroke="rgb(var(--b-ink-rgb) / 0.35)" strokeWidth={1} />
+            <circle cx={ax} cy={ay} r={2.5} fill="rgb(var(--b-ink-rgb) / 0.75)" />
+            <text x={tx} y={ay + 4.5} textAnchor={c.side === 'left' ? 'end' : 'start'} fill={pick === c.id ? YELLOW : 'rgb(var(--b-ink-rgb) / 0.82)'}>
               {c.text}
             </text>
           </g>
@@ -1091,7 +1091,7 @@ function SingleEngine({ e, cycle, g, web, cam, labels, pick, tap, box }: PartsPr
       {labels ? (
         <>
           <Callouts items={callouts} X={X} Y={Y} left={X(-g.half) - 10} right={X(g.half) + 10} pick={pick} />
-          <g pointerEvents="none" fontSize={11} fill="rgb(255 255 255 / 0.6)">
+          <g pointerEvents="none" fontSize={11} fill="rgb(var(--b-ink-rgb) / 0.6)">
             {(
               [
                 ['TDC', g.tdc],
@@ -1099,20 +1099,20 @@ function SingleEngine({ e, cycle, g, web, cam, labels, pick, tap, box }: PartsPr
               ] as const
             ).map(([t, y]) => (
               <g key={t}>
-                <line x1={X(-B / 2 - g.wall) - 12} x2={X(B / 2)} y1={Y(y)} y2={Y(y)} stroke="rgb(255 255 255 / 0.45)" strokeDasharray="3 3" />
+                <line x1={X(-B / 2 - g.wall) - 12} x2={X(B / 2)} y1={Y(y)} y2={Y(y)} stroke="rgb(var(--b-ink-rgb) / 0.45)" strokeDasharray="3 3" />
                 <text x={X(-B / 2 - g.wall) - 15} y={Y(y) + 4} textAnchor="end">
                   {t}
                 </text>
               </g>
             ))}
           </g>
-          <text x={X(0)} y={Y(g.caseBottom) + 22} textAnchor="middle" fontSize={13} fill="rgb(255 255 255 / 0.8)" pointerEvents="none">
+          <text x={X(0)} y={Y(g.caseBottom) + 22} textAnchor="middle" fontSize={13} fill="rgb(var(--b-ink-rgb) / 0.8)" pointerEvents="none">
             Crank angle θ = {Math.round(theta)}° from the top
           </text>
-          <text x={X(0)} y={Y(g.coverTop) - 10} textAnchor="middle" fontSize={13} fill={pick === 'spark' ? YELLOW : 'rgb(255 255 255 / 0.82)'} pointerEvents="none">
+          <text x={X(0)} y={Y(g.coverTop) - 10} textAnchor="middle" fontSize={13} fill={pick === 'spark' ? YELLOW : 'rgb(var(--b-ink-rgb) / 0.82)'} pointerEvents="none">
             Spark plug
           </text>
-          <line x1={X(0)} x2={X(0)} y1={Y(g.coverTop) - 6} y2={Y(g.headTop - 0.27 * B)} stroke="rgb(255 255 255 / 0.35)" pointerEvents="none" />
+          <line x1={X(0)} x2={X(0)} y1={Y(g.coverTop) - 6} y2={Y(g.headTop - 0.27 * B)} stroke="rgb(var(--b-ink-rgb) / 0.35)" pointerEvents="none" />
         </>
       ) : null}
     </g>
@@ -1276,7 +1276,7 @@ function FourEngine({ e, cycle, g, web, cam, labels, pick, tap, box }: PartsProp
 
       {cyl.map((c, i) => (
         <g key={i} pointerEvents="none">
-          <text x={X(c.x0)} y={Y(g.caseBottom) + 20} textAnchor="middle" fontSize={15} fontWeight={700} fill={pick === `cyl${i}` ? YELLOW : 'rgb(255 255 255 / 0.9)'}>
+          <text x={X(c.x0)} y={Y(g.caseBottom) + 20} textAnchor="middle" fontSize={15} fontWeight={700} fill={pick === `cyl${i}` ? YELLOW : 'rgb(var(--b-ink-rgb) / 0.9)'}>
             {i + 1}
           </text>
           <text x={X(c.x0)} y={Y(g.caseBottom) + 38} textAnchor="middle" fontSize={13} fontWeight={600} fill={c.st.colour}>
@@ -1309,8 +1309,8 @@ function TimingInset({ cycle, box, pick, tap }: { cycle: number; box: Box; pick:
   const tx = cx + (r2 + 4) * s
   return (
     <g {...tap('belt', 'Timing belt')}>
-      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="#1e1e1e" stroke={on ? YELLOW : 'rgb(255 255 255 / 0.08)'} />
-      <text x={box.x + 12} y={box.y + 18} fontSize={11} fontWeight={600} letterSpacing={1} fill="rgb(255 255 255 / 0.5)">
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="var(--b-field)" stroke={on ? YELLOW : 'rgb(var(--b-ink-rgb) / 0.08)'} />
+      <text x={box.x + 12} y={box.y + 18} fontSize={11} fontWeight={600} letterSpacing={1} fill="rgb(var(--b-ink-rgb) / 0.5)">
         TIMING BELT, 2 : 1
       </text>
       {(
@@ -1329,19 +1329,19 @@ function TimingInset({ cycle, box, pick, tap }: { cycle: number; box: Box; pick:
       ))}
       <path d={belt} fill="none" stroke="#2a2e35" strokeWidth={Math.max(4, 1.4 * s)} strokeLinejoin="round" />
       <path d={belt} fill="none" stroke="#9ca3af" strokeWidth={Math.max(2, 0.8 * s)} strokeDasharray={`${0.8 * s} ${pitch - 0.8 * s}`} strokeDashoffset={-travel} />
-      <text x={tx} y={c2[1] - 4} fontSize={13} fill="rgb(255 255 255 / 0.85)">
+      <text x={tx} y={c2[1] - 4} fontSize={13} fill="rgb(var(--b-ink-rgb) / 0.85)">
         Cam sprocket, {N2} teeth
       </text>
-      <text x={tx} y={c2[1] + 14} fontSize={12} fill="rgb(255 255 255 / 0.55)">
+      <text x={tx} y={c2[1] + 14} fontSize={12} fill="rgb(var(--b-ink-rgb) / 0.55)">
         {num(wrapDeg(cycle / 2, 360), 0)}°, half the crank's speed
       </text>
-      <text x={tx} y={c1[1] - 4} fontSize={13} fill="rgb(255 255 255 / 0.85)">
+      <text x={tx} y={c1[1] - 4} fontSize={13} fill="rgb(var(--b-ink-rgb) / 0.85)">
         Crank sprocket, {N1} teeth
       </text>
-      <text x={tx} y={c1[1] + 14} fontSize={12} fill="rgb(255 255 255 / 0.55)">
+      <text x={tx} y={c1[1] + 14} fontSize={12} fill="rgb(var(--b-ink-rgb) / 0.55)">
         {num(wrapDeg(cycle, 360), 0)}°
       </text>
-      <text x={box.x + 12} y={box.y + box.h - 10} fontSize={12} fill="rgb(255 255 255 / 0.55)">
+      <text x={box.x + 12} y={box.y + box.h - 10} fontSize={12} fill="rgb(var(--b-ink-rgb) / 0.55)">
         {N2} ÷ {N1} = 2: each valve opens once every two turns
       </text>
     </g>
@@ -1442,23 +1442,23 @@ function EngineChart({ e, cycle, box, mode }: { e: Engine; cycle: number; box: B
 
   const frame = (
     <>
-      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="#1e1e1e" stroke="rgb(255 255 255 / 0.08)" />
-      <text x={box.x + 12} y={box.y + 20} fontSize={13} fontWeight={600} fill="rgb(255 255 255 / 0.8)">
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="var(--b-field)" stroke="rgb(var(--b-ink-rgb) / 0.08)" />
+      <text x={box.x + 12} y={box.y + 20} fontSize={13} fontWeight={600} fill="rgb(var(--b-ink-rgb) / 0.8)">
         {title}
       </text>
     </>
   )
   const angleAxis = (
-    <g fontSize={11} fill="rgb(255 255 255 / 0.55)">
+    <g fontSize={11} fill="rgb(var(--b-ink-rgb) / 0.55)">
       {[0, 180, 360, 540, 720].map((v) => {
         const x = L + ((R - L) * v) / 720
         return (
           <g key={v}>
-            <line x1={x} x2={x} y1={T} y2={Bt} stroke="rgb(255 255 255 / 0.08)" />
+            <line x1={x} x2={x} y1={T} y2={Bt} stroke="rgb(var(--b-ink-rgb) / 0.08)" />
             <text x={x} y={Bt + 14} textAnchor="middle">
               {v}°
             </text>
-            <text x={x} y={Bt + 27} textAnchor="middle" fill="rgb(255 255 255 / 0.4)">
+            <text x={x} y={Bt + 27} textAnchor="middle" fill="rgb(var(--b-ink-rgb) / 0.4)">
               {v % 360 === 0 ? 'TDC' : 'BDC'}
             </text>
           </g>
@@ -1481,7 +1481,7 @@ function EngineChart({ e, cycle, box, mode }: { e: Engine; cycle: number; box: B
           const spark = L + ((R - L) * wrapDeg(360 + off, 720)) / 720
           return (
             <g key={c}>
-              <text x={L - 8} y={y + rh / 2 + 4} textAnchor="end" fontSize={12} fill="rgb(255 255 255 / 0.7)">
+              <text x={L - 8} y={y + rh / 2 + 4} textAnchor="end" fontSize={12} fill="rgb(var(--b-ink-rgb) / 0.7)">
                 {rows === 1 ? '' : `Cyl ${c + 1}`}
               </text>
               {[0, 1, 2, 3].map((j) => {
@@ -1519,7 +1519,7 @@ function EngineChart({ e, cycle, box, mode }: { e: Engine; cycle: number; box: B
       {frame}
       {mode === 'pv' ? null : STROKES.map((st, i) => <rect key={i} x={sx(st.from)} y={T} width={sx(st.from + 180) - sx(st.from)} height={Bt - T} fill={st.colour} opacity={0.1} />)}
       {mode === 'pv' ? (
-        <g fontSize={11} fill="rgb(255 255 255 / 0.55)">
+        <g fontSize={11} fill="rgb(var(--b-ink-rgb) / 0.55)">
           {ticks(data.x[0], data.x[1]).map((v) => (
             <text key={v} x={sx(v)} y={Bt + 14} textAnchor="middle">
               {num(v, 0)}
@@ -1532,17 +1532,17 @@ function EngineChart({ e, cycle, box, mode }: { e: Engine; cycle: number; box: B
       ) : (
         angleAxis
       )}
-      <g fontSize={11} fill="rgb(255 255 255 / 0.55)">
+      <g fontSize={11} fill="rgb(var(--b-ink-rgb) / 0.55)">
         {yTicks.map((v) => (
           <g key={v}>
-            <line x1={L} x2={R} y1={sy(v)} y2={sy(v)} stroke="rgb(255 255 255 / 0.08)" />
+            <line x1={L} x2={R} y1={sy(v)} y2={sy(v)} stroke="rgb(var(--b-ink-rgb) / 0.08)" />
             <text x={L - 6} y={sy(v) + 4} textAnchor="end">
               {num(v, 0)}
             </text>
           </g>
         ))}
       </g>
-      {data.y[0] < 0 ? <line x1={L} x2={R} y1={sy(0)} y2={sy(0)} stroke="rgb(255 255 255 / 0.35)" /> : null}
+      {data.y[0] < 0 ? <line x1={L} x2={R} y1={sy(0)} y2={sy(0)} stroke="rgb(var(--b-ink-rgb) / 0.35)" /> : null}
       {data.mean !== null ? (
         <>
           <line x1={L} x2={R} y1={sy(data.mean)} y2={sy(data.mean)} stroke={YELLOW} strokeDasharray="6 4" />
@@ -1554,7 +1554,7 @@ function EngineChart({ e, cycle, box, mode }: { e: Engine; cycle: number; box: B
       {data.segs.map((s, i) => (
         <path key={i} d={line(s.pts)} fill="none" stroke={s.colour} strokeWidth={2} strokeLinejoin="round" />
       ))}
-      {mode === 'pv' ? null : <line x1={cursorX} x2={cursorX} y1={T} y2={Bt} stroke="rgb(255 255 255 / 0.5)" />}
+      {mode === 'pv' ? null : <line x1={cursorX} x2={cursorX} y1={T} y2={Bt} stroke="rgb(var(--b-ink-rgb) / 0.5)" />}
       <circle cx={sx(cursor[0])} cy={sy(cursor[1])} r={5.5} fill={YELLOW} stroke={C.dark} strokeWidth={1.5} />
     </g>
   )

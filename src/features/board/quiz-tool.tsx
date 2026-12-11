@@ -220,24 +220,24 @@ export function QuizTool({ lesson }: { lesson: Lesson | null }) {
     const players = Object.values(game.players)
     return (
       <div className="grid h-full min-h-0 gap-1 lg:grid-cols-[1fr_24rem]">
-        <section className="flex min-h-0 flex-col items-center justify-center rounded-md bg-[#2a2a2a] p-8 text-center">
-          <p className="text-lg font-semibold text-[#facc15]">{game.title}</p>
+        <section className="flex min-h-0 flex-col items-center justify-center rounded-md bg-b-work p-8 text-center">
+          <p className="text-lg font-semibold text-b-hi">{game.title}</p>
           {game.mode === 'devices' ? (
             <>
-              <p className="mt-4 text-2xl text-white/75">
-                Join at <b className="text-white">{window.location.host}/play</b> with game PIN
+              <p className="mt-4 text-2xl text-b-ink/75">
+                Join at <b className="text-b-ink">{window.location.host}/play</b> with game PIN
               </p>
-              <p className="mt-3 font-mono text-[6.5rem] font-bold leading-none tracking-[0.1em] text-white tabular-nums">
+              <p className="mt-3 font-mono text-[6.5rem] font-bold leading-none tracking-[0.1em] text-b-ink tabular-nums">
                 {game.pin.slice(0, 3)} {game.pin.slice(3)}
               </p>
-              <p className="mt-6 max-w-xl text-sm text-white/45">
+              <p className="mt-6 max-w-xl text-sm text-b-ink/45">
                 Demo: open /play in other tabs of this browser to join as students, or add practice players.
               </p>
             </>
           ) : (
             <>
-              <p className="mt-4 font-display text-5xl text-white">Team game</p>
-              <p className="mt-3 max-w-xl text-xl text-white/65">
+              <p className="mt-4 font-display text-5xl text-b-ink">Team game</p>
+              <p className="mt-3 max-w-xl text-xl text-b-ink/65">
                 The class plays in {players.length} teams. Each team agrees an answer, and you tap it on the board.
               </p>
             </>
@@ -247,34 +247,34 @@ export function QuizTool({ lesson }: { lesson: Lesson | null }) {
               type="button"
               disabled={!players.length}
               onClick={() => go(0)}
-              className="flex h-14 items-center gap-2 rounded-lg bg-[#facc15] px-7 text-lg font-bold text-[#1a1a1a] hover:bg-[#fde047] disabled:opacity-40"
+              className="flex h-14 items-center gap-2 rounded-lg bg-b-hi px-7 text-lg font-bold text-b-on-hi hover:bg-b-hi-hover disabled:opacity-40"
             >
               <Play className="size-5" /> Start the quiz
             </button>
-            <button type="button" onClick={end} className="h-14 rounded-lg border border-white/15 px-5 font-semibold text-white/80 hover:bg-white/10">
+            <button type="button" onClick={end} className="h-14 rounded-lg border border-b-ink/15 px-5 font-semibold text-b-ink/80 hover:bg-b-ink/10">
               Cancel
             </button>
           </div>
         </section>
-        <aside className="flex min-h-0 flex-col rounded-md bg-[#2e2e2e] p-4">
+        <aside className="flex min-h-0 flex-col rounded-md bg-b-side p-4">
           <div className="flex items-center justify-between">
-            <p className="flex items-center gap-2 text-lg font-semibold text-white">
+            <p className="flex items-center gap-2 text-lg font-semibold text-b-ink">
               <Users className="size-5" /> {players.length} {game.mode === 'teams' ? 'teams' : 'players'}
             </p>
             {game.mode === 'devices' ? (
-              <button type="button" onClick={addPractice} className="flex h-10 items-center gap-1.5 rounded-md border border-white/15 px-3 text-sm font-semibold text-white/80 hover:bg-white/10">
+              <button type="button" onClick={addPractice} className="flex h-10 items-center gap-1.5 rounded-md border border-b-ink/15 px-3 text-sm font-semibold text-b-ink/80 hover:bg-b-ink/10">
                 <Bot className="size-4" /> Add practice players
               </button>
             ) : null}
           </div>
           <ul className="mt-3 flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto">
             {players.map((p) => (
-              <li key={p.id} className="animate-pop rounded-full bg-white/10 px-3.5 py-1.5 text-[0.9375rem] font-semibold text-white">
+              <li key={p.id} className="animate-pop rounded-full bg-b-ink/10 px-3.5 py-1.5 text-[0.9375rem] font-semibold text-b-ink">
                 {p.name}
-                {p.practice ? <span className="ml-1.5 text-xs text-white/45">practice</span> : null}
+                {p.practice ? <span className="ml-1.5 text-xs text-b-ink/45">practice</span> : null}
               </li>
             ))}
-            {players.length === 0 ? <li className="text-white/45">Waiting for players to join…</li> : null}
+            {players.length === 0 ? <li className="text-b-ink/45">Waiting for players to join…</li> : null}
           </ul>
         </aside>
       </div>
@@ -321,33 +321,33 @@ function QuestionView({
 
   return (
     <div className="flex h-full min-h-0 gap-1">
-      <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-md bg-[#2a2a2a] p-6">
+      <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-md bg-b-work p-6">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-lg font-semibold text-[#facc15]">
+          <p className="text-lg font-semibold text-b-hi">
             Question {game.index + 1} of {game.questions.length}
           </p>
-          <p className="text-lg text-white/70" aria-live="polite">
+          <p className="text-lg text-b-ink/70" aria-live="polite">
             {Object.keys(game.answers).length} of {players.length} answered
           </p>
         </div>
         <div className="flex items-center gap-6">
-          <h2 className="min-w-0 flex-1 font-display text-[2.75rem] leading-[1.15] text-white">{q.q}</h2>
+          <h2 className="min-w-0 flex-1 font-display text-[2.75rem] leading-[1.15] text-b-ink">{q.q}</h2>
           {!showing ? (
             <svg width={88} height={88} viewBox="0 0 88 88" role="timer" aria-label={`${left} seconds left`} className="shrink-0">
-              <circle cx={44} cy={44} r={r} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth={8} />
+              <circle cx={44} cy={44} r={r} fill="none" stroke="rgb(var(--b-ink-rgb) / 0.12)" strokeWidth={8} />
               <circle
                 cx={44}
                 cy={44}
                 r={r}
                 fill="none"
-                stroke={left <= 5 ? '#f87171' : '#facc15'}
+                stroke={left <= 5 ? '#f87171' : 'var(--b-hi)'}
                 strokeWidth={8}
                 strokeLinecap="round"
                 strokeDasharray={c}
                 strokeDashoffset={c * (1 - (game.endsAt - now) / (q.seconds * 1000))}
                 transform="rotate(-90 44 44)"
               />
-              <text x={44} y={54} textAnchor="middle" fontSize={28} fontWeight={800} fill="white">
+              <text x={44} y={54} textAnchor="middle" fontSize={28} fontWeight={800} fill="var(--b-ink)">
                 {left}
               </text>
             </svg>
@@ -368,12 +368,12 @@ function QuestionView({
                 style={{ background: style.colour }}
               >
                 {showing ? (
-                  <span className="absolute inset-y-0 left-0 bg-black/20 transition-[width] duration-700" style={{ width: `${(counts[i] / most) * 100}%` }} />
+                  <span className="absolute inset-y-0 left-0 bg-b-shade/20 transition-[width] duration-700" style={{ width: `${(counts[i] / most) * 100}%` }} />
                 ) : null}
-                <span className="relative grid size-14 shrink-0 place-items-center rounded-md bg-white/25 text-3xl font-black text-white">{style.letter}</span>
-                <span className="relative min-w-0 flex-1 text-[1.75rem] font-bold leading-tight text-white">{opt}</span>
+                <span className="relative grid size-14 shrink-0 place-items-center rounded-md bg-b-ink/25 text-3xl font-black text-b-ink">{style.letter}</span>
+                <span className="relative min-w-0 flex-1 text-[1.75rem] font-bold leading-tight text-b-ink">{opt}</span>
                 {showing ? (
-                  <span className="relative flex items-center gap-2 text-2xl font-black text-white">
+                  <span className="relative flex items-center gap-2 text-2xl font-black text-b-ink">
                     {counts[i]}
                     {right ? <Check className="size-8" strokeWidth={3.5} /> : null}
                   </span>
@@ -384,10 +384,10 @@ function QuestionView({
         </div>
 
         {game.mode === 'teams' && !showing ? (
-          <div className="flex flex-wrap gap-3 rounded-lg bg-white/[0.04] p-3">
+          <div className="flex flex-wrap gap-3 rounded-lg bg-b-ink/[0.04] p-3">
             {players.map((p) => (
               <div key={p.id} className="flex items-center gap-1.5">
-                <span className="mr-1 text-sm font-semibold text-white/80">{p.name}</span>
+                <span className="mr-1 text-sm font-semibold text-b-ink/80">{p.name}</span>
                 {q.options.map((_, i) => (
                   <button
                     key={i}
@@ -395,8 +395,8 @@ function QuestionView({
                     disabled={Boolean(game.answers[p.id])}
                     onClick={() => onTeamAnswer(p.id, i)}
                     className={cn(
-                      'grid size-10 place-items-center rounded-lg text-base font-black text-white disabled:opacity-40',
-                      game.answers[p.id]?.choice === i && 'ring-4 ring-white disabled:opacity-100',
+                      'grid size-10 place-items-center rounded-lg text-base font-black text-b-ink disabled:opacity-40',
+                      game.answers[p.id]?.choice === i && 'ring-4 ring-b-ink disabled:opacity-100',
                     )}
                     style={{ background: ANSWER_STYLES[i].colour }}
                     aria-label={`${p.name} answers ${ANSWER_STYLES[i].letter}`}
@@ -410,15 +410,15 @@ function QuestionView({
         ) : null}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onEnd} className="h-12 rounded-md border border-white/15 px-4 font-semibold text-white/70 hover:bg-white/10">
+          <button type="button" onClick={onEnd} className="h-12 rounded-md border border-b-ink/15 px-4 font-semibold text-b-ink/70 hover:bg-b-ink/10">
             End quiz
           </button>
           {showing ? (
-            <button type="button" onClick={onNext} className="flex h-12 items-center gap-2 rounded-md bg-[#facc15] px-6 text-lg font-bold text-[#1a1a1a] hover:bg-[#fde047]">
+            <button type="button" onClick={onNext} className="flex h-12 items-center gap-2 rounded-md bg-b-hi px-6 text-lg font-bold text-b-on-hi hover:bg-b-hi-hover">
               {game.index + 1 < game.questions.length ? 'Next question' : 'See the winners'} <SkipForward className="size-5" />
             </button>
           ) : (
-            <button type="button" onClick={onReveal} className="h-12 rounded-md border border-white/15 px-5 font-semibold text-white/85 hover:bg-white/10">
+            <button type="button" onClick={onReveal} className="h-12 rounded-md border border-b-ink/15 px-5 font-semibold text-b-ink/85 hover:bg-b-ink/10">
               Show the answer now
             </button>
           )}
@@ -426,18 +426,18 @@ function QuestionView({
       </section>
 
       {showing ? (
-        <aside className="animate-slide flex w-80 shrink-0 flex-col rounded-md bg-[#2e2e2e] p-4">
-          <p className="font-display text-2xl text-white">Scores</p>
+        <aside className="animate-slide flex w-80 shrink-0 flex-col rounded-md bg-b-side p-4">
+          <p className="font-display text-2xl text-b-ink">Scores</p>
           <ol className="mt-3 flex flex-col gap-1.5">
             {ranked(game)
               .slice(0, 8)
               .map((p, i) => (
-                <li key={p.id} className={cn('flex items-center gap-3 rounded-md px-3 py-2', i === 0 ? 'bg-[#facc15]/15' : 'bg-white/[0.05]')}>
-                  <span className="w-5 text-center font-bold text-white/60">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold text-white">{p.name}</span>
-                  {p.last?.points ? <span className="text-sm font-bold text-[#86efac]">+{p.last.points}</span> : null}
-                  {p.streak >= 2 ? <span className="text-xs font-bold text-[#fdba74]">{p.streak} in a row</span> : null}
-                  <span className="w-14 text-right font-mono font-bold text-white tabular-nums">{p.score}</span>
+                <li key={p.id} className={cn('flex items-center gap-3 rounded-md px-3 py-2', i === 0 ? 'bg-b-hi/15' : 'bg-b-ink/[0.05]')}>
+                  <span className="w-5 text-center font-bold text-b-ink/60">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold text-b-ink">{p.name}</span>
+                  {p.last?.points ? <span className="text-sm font-bold text-b-good">+{p.last.points}</span> : null}
+                  {p.streak >= 2 ? <span className="text-xs font-bold text-b-warn">{p.streak} in a row</span> : null}
+                  <span className="w-14 text-right font-mono font-bold text-b-ink tabular-nums">{p.score}</span>
                 </li>
               ))}
           </ol>
@@ -456,15 +456,15 @@ function Podium({ game, onAgain, onNew }: { game: Game; onAgain: () => void; onN
   const players = Object.values(game.players)
   return (
     <div className="grid h-full min-h-0 gap-1 lg:grid-cols-[1fr_24rem]">
-      <section className="flex min-h-0 flex-col items-center justify-end rounded-md bg-[#2a2a2a] p-8">
-        <p className="mb-auto font-display text-4xl text-white">{game.title}: the winners</p>
+      <section className="flex min-h-0 flex-col items-center justify-end rounded-md bg-b-work p-8">
+        <p className="mb-auto font-display text-4xl text-b-ink">{game.title}: the winners</p>
         <div className="flex items-end gap-4">
           {places.map((p, i) =>
             p ? (
               <div key={p.id} className="animate-rise flex w-52 flex-col items-center" style={{ animationDelay: `${[400, 900, 0][i]}ms` }}>
-                {i === 1 ? <Crown className="mb-2 size-10 text-[#facc15]" /> : null}
-                <p className="max-w-full truncate text-2xl font-bold text-white">{p.name}</p>
-                <p className="font-mono text-lg text-white/70 tabular-nums">{p.score} pts</p>
+                {i === 1 ? <Crown className="mb-2 size-10 text-b-hi" /> : null}
+                <p className="max-w-full truncate text-2xl font-bold text-b-ink">{p.name}</p>
+                <p className="font-mono text-lg text-b-ink/70 tabular-nums">{p.score} pts</p>
                 <div
                   className={cn('mt-3 grid w-full place-items-center rounded-t-2xl text-5xl font-black text-[#1a1a1a]', heights[i])}
                   style={{ background: ['#cbd5e1', '#facc15', '#fdba74'][i] }}
@@ -478,33 +478,33 @@ function Podium({ game, onAgain, onNew }: { game: Game; onAgain: () => void; onN
           )}
         </div>
       </section>
-      <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto rounded-md bg-[#2e2e2e] p-4">
-        <p className="font-display text-2xl text-white">How the class did</p>
+      <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto rounded-md bg-b-side p-4">
+        <p className="font-display text-2xl text-b-ink">How the class did</p>
         <ol className="flex flex-col gap-2.5">
           {game.questions.map((q, i) => {
             const right = players.filter((p) => p.results[i]).length
             const pct = players.length ? Math.round((right / players.length) * 100) : 0
             return (
               <li key={i}>
-                <p className="flex justify-between gap-3 text-sm text-white/80">
+                <p className="flex justify-between gap-3 text-sm text-b-ink/80">
                   <span className="truncate">
                     {i + 1}. {q.q}
                   </span>
-                  <b className={pct < 50 ? 'text-[#fca5a5]' : 'text-[#86efac]'}>{pct}%</b>
+                  <b className={pct < 50 ? 'text-b-bad' : 'text-b-good'}>{pct}%</b>
                 </p>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-b-ink/10">
                   <div className={cn('h-full rounded-full', pct < 50 ? 'bg-[#f87171]' : 'bg-[#4ade80]')} style={{ width: `${pct}%` }} />
                 </div>
-                {pct < 50 ? <p className="mt-0.5 text-xs text-[#fca5a5]">Worth going over again</p> : null}
+                {pct < 50 ? <p className="mt-0.5 text-xs text-b-bad">Worth going over again</p> : null}
               </li>
             )
           })}
         </ol>
         <div className="mt-auto flex gap-2">
-          <button type="button" onClick={onAgain} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#facc15] font-bold text-[#1a1a1a] hover:bg-[#fde047]">
+          <button type="button" onClick={onAgain} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-b-hi font-bold text-b-on-hi hover:bg-b-hi-hover">
             <RotateCcw className="size-4" /> Play again
           </button>
-          <button type="button" onClick={onNew} className="h-12 flex-1 rounded-md border border-white/15 font-semibold text-white/85 hover:bg-white/10">
+          <button type="button" onClick={onNew} className="h-12 flex-1 rounded-md border border-b-ink/15 font-semibold text-b-ink/85 hover:bg-b-ink/10">
             New quiz
           </button>
         </div>
@@ -574,47 +574,47 @@ function QuizSetup({
 
   return (
     <div className="grid h-full min-h-0 gap-1 lg:grid-cols-[1fr_26rem]">
-      <section className="flex min-h-0 flex-col rounded-md bg-[#2a2a2a] p-5">
+      <section className="flex min-h-0 flex-col rounded-md bg-b-work p-5">
         <div className="flex items-center gap-3">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value.slice(0, 60))}
             aria-label="Quiz name"
-            className="min-w-0 flex-1 bg-transparent font-display text-3xl text-white focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent font-display text-3xl text-b-ink focus:outline-none"
           />
-          <span className="text-white/50">{questions.length} questions</span>
+          <span className="text-b-ink/50">{questions.length} questions</span>
         </div>
         <ol className="mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
           {questions.map((q, i) => (
-            <li key={i} className="flex gap-3 rounded-md bg-white/[0.05] px-4 py-3">
-              <span className="font-bold text-white/50">{i + 1}</span>
+            <li key={i} className="flex gap-3 rounded-md bg-b-ink/[0.05] px-4 py-3">
+              <span className="font-bold text-b-ink/50">{i + 1}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-white">{q.q}</p>
+                <p className="font-semibold text-b-ink">{q.q}</p>
                 <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   {q.options.map((o, j) => (
-                    <span key={j} className={j === q.correct ? 'font-bold text-[#86efac]' : 'text-white/55'}>
+                    <span key={j} className={j === q.correct ? 'font-bold text-b-good' : 'text-b-ink/55'}>
                       {ANSWER_STYLES[j].letter}. {o}
                       {j === q.correct ? ' ✓' : ''}
                     </span>
                   ))}
                 </p>
               </div>
-              <span className="text-sm text-white/45">{q.seconds}s</span>
-              <button type="button" aria-label="Remove this question" onClick={() => setQuestions((l) => l.filter((_, k) => k !== i))} className="grid size-8 place-items-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white">
+              <span className="text-sm text-b-ink/45">{q.seconds}s</span>
+              <button type="button" aria-label="Remove this question" onClick={() => setQuestions((l) => l.filter((_, k) => k !== i))} className="grid size-8 place-items-center rounded-lg text-b-ink/45 hover:bg-b-ink/10 hover:text-b-ink">
                 <Trash2 className="size-4" />
               </button>
             </li>
           ))}
-          {questions.length === 0 ? <li className="py-6 text-center text-white/45">No questions yet. Make some with AI or write your own.</li> : null}
+          {questions.length === 0 ? <li className="py-6 text-center text-b-ink/45">No questions yet. Make some with AI or write your own.</li> : null}
         </ol>
 
-        <form onSubmit={addOwn} className="mt-3 flex flex-col gap-2 rounded-md border border-white/10 p-3">
-          <p className="text-sm font-semibold text-white/70">Write your own question</p>
+        <form onSubmit={addOwn} className="mt-3 flex flex-col gap-2 rounded-md border border-b-ink/10 p-3">
+          <p className="text-sm font-semibold text-b-ink/70">Write your own question</p>
           <input
             value={draft.q}
             onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value.slice(0, 160) }))}
             placeholder="Question"
-            className="h-11 rounded-lg border border-white/15 bg-black/30 px-3 text-white placeholder:text-white/30 focus:border-[#facc15] focus:outline-none"
+            className="h-11 rounded-lg border border-b-ink/15 bg-b-shade/30 px-3 text-b-ink placeholder:text-b-ink/30 focus:border-b-hi focus:outline-none"
           />
           <div className="grid grid-cols-2 gap-2">
             {draft.options.map((o, i) => (
@@ -624,7 +624,7 @@ function QuizSetup({
                   aria-label={`Answer ${ANSWER_STYLES[i].letter} is right`}
                   aria-pressed={draft.correct === i}
                   onClick={() => setDraft((d) => ({ ...d, correct: i }))}
-                  className={cn('grid size-9 shrink-0 place-items-center rounded-lg font-black text-white', draft.correct !== i && 'opacity-45')}
+                  className={cn('grid size-9 shrink-0 place-items-center rounded-lg font-black text-b-ink', draft.correct !== i && 'opacity-45')}
                   style={{ background: ANSWER_STYLES[i].colour }}
                 >
                   {draft.correct === i ? <Check className="size-4" /> : ANSWER_STYLES[i].letter}
@@ -633,48 +633,48 @@ function QuizSetup({
                   value={o}
                   onChange={(e) => setDraft((d) => ({ ...d, options: d.options.map((x, j) => (j === i ? e.target.value.slice(0, 80) : x)) }))}
                   placeholder={`Answer ${ANSWER_STYLES[i].letter}`}
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#facc15] focus:outline-none"
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-b-ink/15 bg-b-shade/30 px-2.5 text-sm text-b-ink placeholder:text-b-ink/30 focus:border-b-hi focus:outline-none"
                 />
               </div>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-2 text-sm text-white/60">
+            <label className="flex items-center gap-2 text-sm text-b-ink/60">
               Seconds
               <select
                 value={draft.seconds}
                 onChange={(e) => setDraft((d) => ({ ...d, seconds: Number(e.target.value) }))}
-                className="h-9 rounded-lg border border-white/15 bg-[#2e2e2e] px-2 text-white"
+                className="h-9 rounded-lg border border-b-ink/15 bg-b-side px-2 text-b-ink"
               >
                 {[10, 15, 20, 30, 45, 60].map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
             </label>
-            <button type="submit" className="ml-auto flex h-9 items-center gap-1.5 rounded-lg border border-white/15 px-3 text-sm font-semibold text-white/85 hover:bg-white/10">
+            <button type="submit" className="ml-auto flex h-9 items-center gap-1.5 rounded-lg border border-b-ink/15 px-3 text-sm font-semibold text-b-ink/85 hover:bg-b-ink/10">
               <Plus className="size-4" /> Add question
             </button>
           </div>
         </form>
       </section>
 
-      <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-md bg-[#2e2e2e] p-4">
+      <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-md bg-b-side p-4">
         <form onSubmit={generate} className="flex flex-col gap-2">
-          <p className="font-semibold text-white">Make a quiz with AI</p>
+          <p className="font-semibold text-b-ink">Make a quiz with AI</p>
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value.slice(0, 120))}
             placeholder="Topic, e.g. Photosynthesis"
             aria-label="Quiz topic"
-            className="h-11 rounded-lg border border-white/15 bg-black/30 px-3 text-white placeholder:text-white/30 focus:border-[#facc15] focus:outline-none"
+            className="h-11 rounded-lg border border-b-ink/15 bg-b-shade/30 px-3 text-b-ink placeholder:text-b-ink/30 focus:border-b-hi focus:outline-none"
           />
           <div className="flex gap-2">
-            <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Class level" className="h-11 flex-1 rounded-lg border border-white/15 bg-[#2e2e2e] px-2 text-white">
+            <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Class level" className="h-11 flex-1 rounded-lg border border-b-ink/15 bg-b-side px-2 text-b-ink">
               {['JSS1', 'JSS2', 'JSS3', 'SS1', 'SS2', 'SS3'].map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Number of questions" className="h-11 flex-1 rounded-lg border border-white/15 bg-[#2e2e2e] px-2 text-white">
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Number of questions" className="h-11 flex-1 rounded-lg border border-b-ink/15 bg-b-side px-2 text-b-ink">
               {[3, 5, 8, 10].map((n) => (
                 <option key={n} value={n}>
                   {n} questions
@@ -682,25 +682,25 @@ function QuizSetup({
               ))}
             </select>
           </div>
-          <button type="submit" disabled={making || !topic.trim()} className="flex h-11 items-center justify-center gap-2 rounded-lg border border-[#facc15]/60 font-semibold text-[#facc15] hover:bg-[#facc15]/10 disabled:opacity-40">
+          <button type="submit" disabled={making || !topic.trim()} className="flex h-11 items-center justify-center gap-2 rounded-lg border border-b-hi/60 font-semibold text-b-hi hover:bg-b-hi/10 disabled:opacity-40">
             {making ? <Loader2 className="size-4 animate-spin" /> : null}
             {making ? 'Writing questions…' : 'Make the questions'}
           </button>
           {lesson?.quiz.length ? (
-            <button type="button" onClick={() => setQuestions(lesson.quiz)} className="text-left text-sm font-semibold text-white/60 hover:text-white">
+            <button type="button" onClick={() => setQuestions(lesson.quiz)} className="text-left text-sm font-semibold text-b-ink/60 hover:text-b-ink">
               Use this lesson’s {lesson.quiz.length} questions instead
             </button>
           ) : null}
         </form>
 
         {error ? (
-          <p role="alert" className="flex items-start gap-2 text-sm text-[#fca5a5]">
+          <p role="alert" className="flex items-start gap-2 text-sm text-b-bad">
             <X className="mt-0.5 size-4 shrink-0" /> {error}
           </p>
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <p className="font-semibold text-white">How the class plays</p>
+          <p className="font-semibold text-b-ink">How the class plays</p>
           <ChoiceButton on={mode === 'devices'} onClick={() => setMode('devices')} title="Each student on a device" body="Students join with a game PIN and answer on their own screen." />
           <ChoiceButton on={mode === 'teams'} onClick={() => setMode('teams')} title="Teams, no devices" body="Split the class into teams; you tap each team’s answer on the board." />
           {mode === 'teams' ? (
@@ -711,7 +711,7 @@ function QuizSetup({
                   type="button"
                   aria-pressed={teams === n}
                   onClick={() => setTeams(n)}
-                  className={cn('h-10 flex-1 rounded-lg border text-sm font-semibold', teams === n ? 'border-[#facc15] text-[#facc15]' : 'border-white/15 text-white/70')}
+                  className={cn('h-10 flex-1 rounded-lg border text-sm font-semibold', teams === n ? 'border-b-hi text-b-hi' : 'border-b-ink/15 text-b-ink/70')}
                 >
                   {n} teams
                 </button>
@@ -724,7 +724,7 @@ function QuizSetup({
           type="button"
           disabled={questions.length === 0}
           onClick={() => onStart(questions, title.trim() || 'Class quiz', mode, teams)}
-          className="mt-auto flex h-14 items-center justify-center gap-2 rounded-lg bg-[#facc15] text-lg font-bold text-[#1a1a1a] hover:bg-[#fde047] disabled:opacity-40"
+          className="mt-auto flex h-14 items-center justify-center gap-2 rounded-lg bg-b-hi text-lg font-bold text-b-on-hi hover:bg-b-hi-hover disabled:opacity-40"
         >
           <Play className="size-5" /> Open the game
         </button>
@@ -739,10 +739,10 @@ function ChoiceButton({ on, onClick, title, body }: { on: boolean; onClick: () =
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn('rounded-md border px-3.5 py-2.5 text-left', on ? 'border-[#facc15] bg-[#facc15]/10' : 'border-white/10 hover:bg-white/[0.05]')}
+      className={cn('rounded-md border px-3.5 py-2.5 text-left', on ? 'border-b-hi bg-b-hi/10' : 'border-b-ink/10 hover:bg-b-ink/[0.05]')}
     >
-      <span className={cn('block font-semibold', on ? 'text-[#facc15]' : 'text-white')}>{title}</span>
-      <span className="mt-0.5 block text-sm text-white/55">{body}</span>
+      <span className={cn('block font-semibold', on ? 'text-b-hi' : 'text-b-ink')}>{title}</span>
+      <span className="mt-0.5 block text-sm text-b-ink/55">{body}</span>
     </button>
   )
 }

@@ -7,7 +7,7 @@ import { beltShape, buildTrain, gearPath, pathTo, rpm } from './gears'
 import type { Belt, DrawnCircle, Gear, LinkKind, Train } from './gears'
 
 const TAU = Math.PI * 2
-const DRIVER = '#facc15'
+const DRIVER = 'var(--b-hi)'
 const DRIVEN = '#38bdf8'
 const LOOSE = '#9ca3af'
 
@@ -81,12 +81,12 @@ export function GearView({ circles, belts, onClose }: { circles: DrawnCircle[]; 
               <g transform={`translate(${g.cx.toFixed(1)} ${g.cy.toFixed(1)}) rotate(${angle.toFixed(2)})`}>
                 {isPulley ? (
                   <>
-                    <circle r={r} fill="#262626" stroke={colour} strokeWidth={2.5} />
+                    <circle r={r} fill="var(--b-work)" stroke={colour} strokeWidth={2.5} />
                     <circle r={r - 5} fill={colour} fillOpacity={0.12} stroke={colour} strokeOpacity={0.5} />
                   </>
                 ) : (
                   <>
-                    <path d={shapes.get(g.id)} fill="#262626" stroke={colour} strokeWidth={2.5} strokeLinejoin="round" />
+                    <path d={shapes.get(g.id)} fill="var(--b-work)" stroke={colour} strokeWidth={2.5} strokeLinejoin="round" />
                     <path d={shapes.get(g.id)} fill={colour} fillOpacity={0.14} />
                     <circle r={r} fill="none" stroke={colour} strokeOpacity={0.3} strokeDasharray="4 6" />
                   </>
@@ -106,7 +106,7 @@ export function GearView({ circles, belts, onClose }: { circles: DrawnCircle[]; 
                     strokeLinecap="round"
                   />
                 ))}
-                <circle r={Math.max(6, Math.min(r * 0.3, outerR(g) * 0.14))} fill="#262626" stroke={colour} strokeWidth={2.5} />
+                <circle r={Math.max(6, Math.min(r * 0.3, outerR(g) * 0.14))} fill="var(--b-work)" stroke={colour} strokeWidth={2.5} />
                 {shaft ? <rect x={-3.5} y={-3.5} width={7} height={7} fill={colour} /> : null}
               </g>
               <GearLabel g={g} train={train} speed={speed} colour={colour} pulley={isPulley} outer={outerR(g)} />
@@ -147,19 +147,19 @@ export function GearView({ circles, belts, onClose }: { circles: DrawnCircle[]; 
       </svg>
 
       {/* Controls */}
-      <div className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border border-white/15 bg-[#2e2e2e]/95 p-2 pl-3 shadow-2xl">
+      <div className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border border-b-ink/15 bg-b-side/95 p-2 pl-3 shadow-2xl">
         <button
           type="button"
           onClick={() => setRunning((r) => !r)}
           disabled={!canRun}
-          className="flex h-10 items-center gap-2 rounded-md bg-[#facc15] px-4 text-sm font-bold text-[#1a1a1a] hover:bg-[#fde047] disabled:opacity-40"
+          className="flex h-10 items-center gap-2 rounded-md bg-b-hi px-4 text-sm font-bold text-b-on-hi hover:bg-b-hi-hover disabled:opacity-40"
         >
           {running && canRun ? <Pause className="size-4" /> : <Play className="size-4" />}
           {running && canRun ? 'Pause' : 'Run'}
         </button>
-        <label className="flex items-center gap-2 text-sm text-white/80">
+        <label className="flex items-center gap-2 text-sm text-b-ink/80">
           <span className="whitespace-nowrap">
-            Driver {driver?.name ?? ''}: <b className="tabular-nums text-white">{speed} rpm</b>
+            Driver {driver?.name ?? ''}: <b className="tabular-nums text-b-ink">{speed} rpm</b>
           </span>
           <input
             type="range"
@@ -168,11 +168,11 @@ export function GearView({ circles, belts, onClose }: { circles: DrawnCircle[]; 
             step={5}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
-            className="w-32 accent-[#facc15]"
+            className="w-32 accent-b-hi"
             aria-label="Driver speed in turns per minute"
           />
         </label>
-        <span className="hidden text-xs text-white/50 md:inline">
+        <span className="hidden text-xs text-b-ink/50 md:inline">
           Tap a wheel to make it the driver{belts.length ? ' · tap a belt to change it' : ''}
         </span>
         <button
@@ -180,7 +180,7 @@ export function GearView({ circles, belts, onClose }: { circles: DrawnCircle[]; 
           onClick={onClose}
           aria-label="Back to drawing"
           title="Back to drawing"
-          className="grid size-9 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white"
+          className="grid size-9 place-items-center rounded-md text-b-ink/60 hover:bg-b-ink/10 hover:text-b-ink"
         >
           <X className="size-4.5" />
         </button>
@@ -222,19 +222,19 @@ function Working({ train, speed, pulley }: { train: Train; speed: number; pulley
   const deepest = order.length > 2 ? gears[order.reduce((a, b) => (gears[b].depth > gears[a].depth ? b : a))] : null
 
   return (
-    <div className="absolute right-3 top-3 z-10 max-h-[calc(100%-6rem)] w-[23rem] max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-lg border border-white/15 bg-[#2e2e2e]/95 p-3.5 text-sm text-white/85 shadow-2xl">
-      <p className="font-semibold text-white">How it turns</p>
+    <div className="absolute right-3 top-3 z-10 max-h-[calc(100%-6rem)] w-[23rem] max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-lg border border-b-ink/15 bg-b-side/95 p-3.5 text-sm text-b-ink/85 shadow-2xl">
+      <p className="font-semibold text-b-ink">How it turns</p>
       {jam ? (
-        <p className="mt-2 flex gap-2 rounded-md bg-[#7f1d1d]/50 p-2.5 text-[#fecaca]">
+        <p className="mt-2 flex gap-2 rounded-md bg-b-bad/15 p-2.5 text-b-bad">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {jam}
         </p>
       ) : null}
-      <p className="mt-2 text-white/70">
-        Driver <b className="text-[#facc15]">{D.name}</b>: {pulley(d) ? `pulley Ø ${D.N}` : `${D.N} teeth`}, {speed} rpm {turnWord(1)}.
+      <p className="mt-2 text-b-ink/70">
+        Driver <b className="text-b-hi">{D.name}</b>: {pulley(d) ? `pulley Ø ${D.N}` : `${D.N} teeth`}, {speed} rpm {turnWord(1)}.
       </p>
       {order.length === 1 && gears.length > 1 ? (
-        <p className="mt-2 text-white/60">
+        <p className="mt-2 text-b-ink/60">
           Draw circles touching so their teeth mesh, one inside another for a shaft, or a line from one to another for a belt.
         </p>
       ) : null}
@@ -246,27 +246,27 @@ function Working({ train, speed, pulley }: { train: Train; speed: number; pulley
           // Sizes by teeth for gears and chains, by diameter for belts.
           const s = kind === 'belt' || kind === 'crossed' ? 'D' : 'N'
           return (
-            <li key={g.id} className="rounded-md bg-black/25 p-2.5">
+            <li key={g.id} className="rounded-md bg-b-shade/25 p-2.5">
               {kind === 'shaft' ? (
-                <p className="font-mono text-[0.8125rem] text-white">
-                  <span className="text-[#7dd3fc]">
+                <p className="font-mono text-[0.8125rem] text-b-ink">
+                  <span className="text-b-info">
                     n<sub>{g.name}</sub> = n<sub>{p.name}</sub>
                   </span>{' '}
                   = {n(g)} rpm {turnMark(g.ratio)}
                 </p>
               ) : (
                 <>
-                  <p className="font-mono text-[0.8125rem] text-[#7dd3fc]">
+                  <p className="font-mono text-[0.8125rem] text-b-info">
                     n<sub>{g.name}</sub> = n<sub>{p.name}</sub> × {s}
                     <sub>{p.name}</sub> ÷ {s}
                     <sub>{g.name}</sub>
                   </p>
-                  <p className="font-mono text-[0.8125rem] text-white">
+                  <p className="font-mono text-[0.8125rem] text-b-ink">
                     = {n(p)} × {p.N} ÷ {g.N} = {n(g)} rpm {turnMark(g.ratio)}
                   </p>
                 </>
               )}
-              <p className="mt-1 text-xs text-white/60">
+              <p className="mt-1 text-xs text-b-ink/60">
                 {kind === 'shaft'
                   ? `On the same shaft as ${p.name}, so it turns with it: same speed, same way.`
                   : kind === 'mesh'
@@ -290,12 +290,12 @@ function Working({ train, speed, pulley }: { train: Train; speed: number; pulley
       </ul>
       {deepest && !jam ? <Overall train={train} last={deepest} speed={speed} /> : null}
       {idlers.length ? (
-        <p className="mt-2 text-xs text-white/60">
+        <p className="mt-2 text-xs text-b-ink/60">
           {idlers.map((g) => g.name).join(' and ')} {idlers.length > 1 ? 'are idlers: they change' : 'is an idler: it changes'} the direction, not the speed ratio.
         </p>
       ) : null}
       {loose.length ? (
-        <p className="mt-2 text-xs text-white/50">
+        <p className="mt-2 text-xs text-b-ink/50">
           {loose.map((g) => g.name).join(', ')} {loose.length > 1 ? "aren't" : "isn't"} joined to the others, so {loose.length > 1 ? 'they stay' : 'it stays'} still.
         </p>
       ) : null}
@@ -313,14 +313,14 @@ function Overall({ train, last, speed }: { train: Train; last: Gear; speed: numb
     .filter((g) => g.via !== 'shaft')
   const ratio = Math.abs(last.ratio)
   return (
-    <div className="mt-3 rounded-md border border-white/10 p-2.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-white/45">
+    <div className="mt-3 rounded-md border border-b-ink/10 p-2.5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-b-ink/45">
         From {D.name} to {last.name}
       </p>
-      <p className="mt-1 font-mono text-[0.8125rem] text-white">
+      <p className="mt-1 font-mono text-[0.8125rem] text-b-ink">
         {steps.map((g) => `${gears[g.from!].N}/${g.N}`).join(' × ')} = {rpm(ratio)}
       </p>
-      <p className="mt-1 text-xs text-white/60">
+      <p className="mt-1 text-xs text-b-ink/60">
         {last.name} turns {rpm(ratio)} times for each turn of {D.name}: {speed} × {rpm(ratio)} = {rpm(speed * ratio)} rpm, {turnWord(last.ratio)}.
         {ratio < 1 ? ` Velocity ratio ${D.name} : ${last.name} = ${rpm(1 / ratio)} : 1, so ${last.name} turns slower but with more force.` : ''}
       </p>

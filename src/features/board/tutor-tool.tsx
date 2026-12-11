@@ -218,21 +218,21 @@ export function TutorTool() {
 
   return (
     <div className="flex h-full min-h-0 gap-1 max-lg:flex-col">
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-[#2a2a2a]">
-        <div className="flex items-center gap-5 border-b border-black/40 bg-[#2e2e2e] px-6 py-4">
+      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-b-work">
+        <div className="flex items-center gap-5 border-b border-b-shade/40 bg-b-side px-6 py-4">
           <div className={cn('rounded-full p-1.5 transition-shadow', talking && 'shadow-[0_0_0_6px_rgb(250_204_21/0.35)]', listening && 'shadow-[0_0_0_6px_rgb(74_222_128/0.4)]')}>
             <Avatar look={tutor.look} talking={talking} size={112} label={`${tutor.name}, illustrated`} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-3xl leading-tight text-white">{tutor.name}</p>
-            <p className="mt-1 text-white/60">{tutor.title}</p>
-            <p className="mt-2 text-sm font-semibold text-[#facc15]" aria-live="polite">
+            <p className="font-display text-3xl leading-tight text-b-ink">{tutor.name}</p>
+            <p className="mt-1 text-b-ink/60">{tutor.title}</p>
+            <p className="mt-2 text-sm font-semibold text-b-hi" aria-live="polite">
               {listening ? 'Listening…' : busy ? 'Thinking…' : talking ? 'Speaking…' : 'Ask me a question'}
             </p>
           </div>
           <div className="flex gap-1.5">
             {talking ? (
-              <button type="button" onClick={stopSpeaking} className="flex h-11 items-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold text-white/80 hover:bg-white/10">
+              <button type="button" onClick={stopSpeaking} className="flex h-11 items-center gap-2 rounded-md border border-b-ink/15 px-3 text-sm font-semibold text-b-ink/80 hover:bg-b-ink/10">
                 <Square className="size-4" /> Stop
               </button>
             ) : null}
@@ -245,7 +245,7 @@ export function TutorTool() {
               }}
               title={voice ? 'Voice on' : 'Voice off'}
               aria-label={voice ? 'Turn the voice off' : 'Turn the voice on'}
-              className="grid size-11 place-items-center rounded-md border border-white/15 text-white/80 hover:bg-white/10"
+              className="grid size-11 place-items-center rounded-md border border-b-ink/15 text-b-ink/80 hover:bg-b-ink/10"
             >
               {voice ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
             </button>
@@ -256,12 +256,12 @@ export function TutorTool() {
           {!started ? (
             <div className="grid h-full place-items-center text-center">
               <div className="max-w-xl">
-                <p className="font-display text-3xl text-white/80">Talk to {tutor.name}</p>
-                <p className="mt-2 text-lg text-white/50">Tap the microphone and ask out loud, or type below. Pick another tutor on the right.</p>
+                <p className="font-display text-3xl text-b-ink/80">Talk to {tutor.name}</p>
+                <p className="mt-2 text-lg text-b-ink/50">Tap the microphone and ask out loud, or type below. Pick another tutor on the right.</p>
                 <button
                   type="button"
                   onClick={() => choose(tutor)}
-                  className="mt-6 h-12 rounded-md bg-[#facc15] px-5 font-bold text-[#1a1a1a] hover:bg-[#fde047]"
+                  className="mt-6 h-12 rounded-md bg-b-hi px-5 font-bold text-b-on-hi hover:bg-b-hi-hover"
                 >
                   Say hello
                 </button>
@@ -275,7 +275,7 @@ export function TutorTool() {
                   <p
                     className={cn(
                       'max-w-[80%] whitespace-pre-line rounded-lg px-4 py-3 text-[1.3125rem] leading-relaxed',
-                      l.role === 'model' ? 'bg-white/[0.07] text-white' : 'bg-[#facc15] text-[#1a1a1a]',
+                      l.role === 'model' ? 'bg-b-ink/[0.07] text-b-ink' : 'bg-b-hi text-b-on-hi',
                     )}
                   >
                     {l.text}
@@ -285,25 +285,25 @@ export function TutorTool() {
               {busy ? (
                 <li className="flex gap-3">
                   <Avatar look={tutor.look} size={40} />
-                  <p className="rounded-lg bg-white/[0.07] px-4 py-3 text-xl text-white/60">…</p>
+                  <p className="rounded-lg bg-b-ink/[0.07] px-4 py-3 text-xl text-b-ink/60">…</p>
                 </li>
               ) : null}
             </ol>
           )}
         </div>
 
-        <div className="border-t border-white/10 px-6 py-4">
+        <div className="border-t border-b-ink/10 px-6 py-4">
           {started && lines.length <= 2 ? (
             <div className="mb-3 flex flex-wrap gap-1.5">
               {tutor.starters.map((s) => (
-                <button key={s} type="button" onClick={() => void ask(s)} className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/80 hover:bg-white/10">
+                <button key={s} type="button" onClick={() => void ask(s)} className="rounded-full border border-b-ink/15 px-3 py-1.5 text-sm text-b-ink/80 hover:bg-b-ink/10">
                   {s}
                 </button>
               ))}
             </div>
           ) : null}
           {error ? (
-            <p role="alert" className="mb-2 text-sm text-[#fca5a5]">
+            <p role="alert" className="mb-2 text-sm text-b-bad">
               {error}
             </p>
           ) : null}
@@ -328,32 +328,32 @@ export function TutorTool() {
               maxLength={500}
               placeholder={`Ask ${tutor.name.split(',')[0]} a question…`}
               aria-label="Your question"
-              className="h-14 min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-4 text-lg text-white placeholder:text-white/35 focus:border-[#facc15] focus:outline-none"
+              className="h-14 min-w-0 flex-1 rounded-lg border border-b-ink/15 bg-b-shade/30 px-4 text-lg text-b-ink placeholder:text-b-ink/35 focus:border-b-hi focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || busy}
               aria-label="Send"
-              className="grid size-14 shrink-0 place-items-center rounded-lg bg-[#facc15] text-[#1a1a1a] hover:bg-[#fde047] disabled:opacity-40"
+              className="grid size-14 shrink-0 place-items-center rounded-lg bg-b-hi text-b-on-hi hover:bg-b-hi-hover disabled:opacity-40"
             >
               <Send className="size-5" />
             </button>
           </form>
-          <p className="mt-2 text-xs text-white/40">
+          <p className="mt-2 text-xs text-b-ink/40">
             AI tutors are illustrated characters inspired by real people. They can make mistakes: check important facts.
           </p>
         </div>
       </section>
 
-      <aside className="flex w-[23rem] shrink-0 flex-col gap-3 rounded-md bg-[#2e2e2e] p-3 max-lg:w-full">
-        <div className="flex items-center gap-2 rounded-md border border-white/15 bg-black/30 px-3">
-          <Search className="size-4 text-white/45" />
+      <aside className="flex w-[23rem] shrink-0 flex-col gap-3 rounded-md bg-b-side p-3 max-lg:w-full">
+        <div className="flex items-center gap-2 rounded-md border border-b-ink/15 bg-b-shade/30 px-3">
+          <Search className="size-4 text-b-ink/45" />
           <input
             value={query}
             onChange={(e) => setQuery(cleanInput(e.target.value, 40))}
             placeholder="Find a tutor"
             aria-label="Find a tutor"
-            className="h-11 min-w-0 flex-1 bg-transparent text-white placeholder:text-white/35 focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-b-ink placeholder:text-b-ink/35 focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -365,7 +365,7 @@ export function TutorTool() {
               onClick={() => setGroup(g)}
               className={cn(
                 'rounded-full border px-3 py-1 text-sm',
-                group === g ? 'border-[#facc15] bg-[#facc15] font-semibold text-[#1a1a1a]' : 'border-white/15 text-white/70 hover:bg-white/10',
+                group === g ? 'border-b-hi bg-b-hi font-semibold text-b-on-hi' : 'border-b-ink/15 text-b-ink/70 hover:bg-b-ink/10',
               )}
             >
               {g}
@@ -380,21 +380,21 @@ export function TutorTool() {
                 onClick={() => choose(t)}
                 aria-current={t.id === tutor.id || undefined}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-white/[0.06]',
-                  t.id === tutor.id && 'bg-white/[0.08]',
+                  'flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-b-ink/[0.06]',
+                  t.id === tutor.id && 'bg-b-ink/[0.08]',
                 )}
               >
                 <Avatar look={t.look} size={46} />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold text-white">{t.name}</span>
-                  <span className="block truncate text-[0.8125rem] text-white/50">{t.title}</span>
+                  <span className="block truncate font-semibold text-b-ink">{t.name}</span>
+                  <span className="block truncate text-[0.8125rem] text-b-ink/50">{t.title}</span>
                 </span>
               </button>
             </li>
           ))}
-          {shown.length === 0 ? <li className="px-2 py-4 text-sm text-white/50">No tutor matches that.</li> : null}
+          {shown.length === 0 ? <li className="px-2 py-4 text-sm text-b-ink/50">No tutor matches that.</li> : null}
         </ul>
-        <p className="text-xs text-white/40">{TUTORS.length} tutors</p>
+        <p className="text-xs text-b-ink/40">{TUTORS.length} tutors</p>
       </aside>
     </div>
   )

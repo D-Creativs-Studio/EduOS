@@ -127,6 +127,7 @@ class Role(models.TextChoices):
     PROPRIETOR = "proprietor", "Proprietor"
     AUTOMATION_ADMIN = "automation_admin", "Automation Admin"
     BURSAR = "bursar", "Bursar"
+    ADMIN_OFFICER = "admin_officer", "Admin officer"
     PRINCIPAL = "principal", "Principal"
     HOD = "hod", "Head of department"
     TEACHER = "teacher", "Teacher"

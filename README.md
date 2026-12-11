@@ -37,6 +37,16 @@ the current school comes from `request.school` (set by
 `schools.middleware.TenantMiddleware`). `GET /api/health` is the load
 balancer's health check.
 
+### Sign-in and permissions
+
+All under `/api/auth/`: `csrf`, `sign-in`, `two-step`, `sign-out`, `me`,
+`password`, `password-reset`, `password-reset/confirm`, `two-step/setup`,
+`two-step/confirm`. What each role may do is one table:
+`backend/schools/permissions.py`. Views name a capability with
+`school_permission("fees.view")`; senior roles (proprietor, automation
+admin, bursar, principal) must use two-step verification before they see
+any school data. Changes worth tracing call `audit.log.record(...)`.
+
 ## Branches
 
 Work flows **device → `staging` → `main`**:

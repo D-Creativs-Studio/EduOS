@@ -5,6 +5,7 @@ same code runs on every app server behind the load balancer.
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -66,6 +67,7 @@ INSTALLED_APPS = [
     "schools",
     "academics",
     "people",
+    "audit",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -117,6 +119,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Tests only: a fast hasher, so the suite doesn't spend its time hashing.
+# Real passwords always use Django's slow, safe default.
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Africa/Lagos"  # West Africa Time
 USE_I18N = True
@@ -127,9 +134,40 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Sessions live in the database (later Redis), never on one server's disk,
-# so any app server can answer any request.
+# Sessions live in the database, never on one server's disk, so any app
+# server can answer any request.
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_AGE = 12 * 60 * 60  # signed out after 12 hours
+SESSION_COOKIE_SAMESITE = "Lax"
+# ".eduos.com" lets one sign-in work on the app and every school's address.
+SESSION_COOKIE_DOMAIN = os.environ.get("SESSION_COOKIE_DOMAIN") or None
+CSRF_COOKIE_DOMAIN = SESSION_COOKIE_DOMAIN
+PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links last 1 hour
+
+# Shared cache: sign-in limits must count across every app server, so the
+# servers use Redis. A laptop uses memory.
+if env_bool("USE_REDIS_CACHE", not DEBUG):
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache",
+                          "LOCATION": os.environ.get("REDIS_URL", "redis://localhost:6379/0")}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Only on when the app servers sit behind a load balancer that sets it.
+TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
+
+# Where links in emails point (password reset).
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "EduOS <no-reply@eduos.com>")
+if os.environ.get("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = True
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # printed, not sent
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],

@@ -73,6 +73,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // In Docker on Windows, file changes don't reach the container as events,
+  // so the dev server checks for them instead (VITE_POLL=true, set in
+  // docker-compose.yml). Outside Docker nothing changes.
+  server: process.env.VITE_POLL === 'true' ? { watch: { usePolling: true, interval: 300 } } : undefined,
   build: {
     target: 'es2022',
     rolldownOptions: {

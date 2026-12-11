@@ -7,6 +7,28 @@ The no-code operating system for Nigerian private schools.
 | [`frontend/`](frontend/) | The web app and BoardOS (React, Vite, Tailwind). Deployed on Vercel. |
 | [`backend/`](backend/)   | The API (Django, Django REST Framework, PostgreSQL, Celery, Redis). |
 
+## Run everything in Docker (recommended)
+
+One command starts the backend, PostgreSQL, Redis, a Celery worker, Celery
+Beat and the frontend, the same software the live servers use:
+
+```powershell
+.\dev up       # start (the first time downloads about 1 GB)
+.\dev seed     # add the sample school, Academia Elite School
+.\dev admin    # create your admin account
+.\dev stop     # stop; everything is kept for next time
+.\dev clean    # stop and give the disk space back to Windows (keeps the database)
+.\dev clean -DeleteData   # the same, and delete the local database
+```
+
+Also `.\dev status`, `.\dev logs backend`, `.\dev test` (tests on PostgreSQL)
+and `.\dev manage <django command>`. Frontend: http://localhost:5173,
+backend: http://localhost:8000/api/health, admin: http://localhost:8000/admin/.
+
+Docker on Windows keeps everything in one disk file that never shrinks by
+itself; `.\dev clean` removes EduOS's images and Docker's build cache, then
+compacts that file (Windows asks for administrator permission for that step).
+
 ## Frontend
 
 ```bash

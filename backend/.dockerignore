@@ -1,0 +1,11 @@
+# Never put secrets or local files into the image.
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.pyc
+db.sqlite3
+staticfiles
+.pytest_cache

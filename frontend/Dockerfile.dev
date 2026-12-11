@@ -1,0 +1,10 @@
+# EduOS frontend dev server, for docker-compose. The live site is still
+# built and served by Vercel; this is only for working locally.
+FROM node:22-slim
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund --fetch-retries=5
+
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]

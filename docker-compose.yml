@@ -1,0 +1,92 @@
+# EduOS on one laptop: the backend, PostgreSQL, Redis, a Celery worker,
+# Celery Beat and the frontend. Start, stop and clean up with dev.ps1.
+name: eduos
+
+x-backend: &backend
+  build: ./backend
+  image: eduos-backend:dev
+  volumes:
+    - ./backend:/app            # code changes apply without rebuilding
+  environment: &backend-env
+    DJANGO_DEBUG: "true"
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+    DATABASE_URL: postgres://eduos:eduos-local-only@db:5432/eduos
+    REDIS_URL: redis://redis:6379/0
+    USE_REDIS_CACHE: "true"
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    FRONTEND_URL: http://localhost:5173
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      # Local-only password: this database is only reachable from this laptop.
+      POSTGRES_DB: eduos
+      POSTGRES_USER: eduos
+      POSTGRES_PASSWORD: eduos-local-only
+    volumes:
+      - eduos-db:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"   # for database tools on this laptop only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eduos -d eduos"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]  # nothing written to disk
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    user: root  # the mounted code folder belongs to Windows, not to the image's user
+
+  worker:
+    <<: *backend
+    command: celery -A config worker --loglevel=info --concurrency=2
+    user: root
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_started }
+
+  beat:
+    <<: *backend
+    command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    user: root
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_started }
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    image: eduos-frontend:dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules        # Linux packages stay in the container, not mixed with Windows ones
+    environment:
+      VITE_POLL: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    restart: unless-stopped
+
+volumes:
+  eduos-db:

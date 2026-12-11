@@ -9,7 +9,7 @@ checks belong to the views that show that data.
 
 from rest_framework import status
 from rest_framework.exceptions import APIException
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from .models import Role
 
@@ -32,6 +32,8 @@ CAPABILITIES: dict[str, set[str]] = {
     "fees.view": {R.PROPRIETOR, R.BURSAR, R.PRINCIPAL},
     "fees.record_payment": {R.PROPRIETOR, R.BURSAR},
     "fees.manage": {R.PROPRIETOR, R.BURSAR},
+    "fees.approve_discount": {R.PROPRIETOR, R.PRINCIPAL},
+    "staff.salary": {R.PROPRIETOR, R.BURSAR},  # salary bank details
     "messages.send": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER, R.AUTOMATION_ADMIN},
     "workflows.manage": {R.PROPRIETOR, R.AUTOMATION_ADMIN},
     "approvals.decide": {R.PROPRIETOR, R.PRINCIPAL, R.HOD, R.BURSAR},
@@ -85,6 +87,11 @@ def school_permission(capability: str):
                 raise Blocked("not_a_member", "You don't have access to this school.")
             if not can(request, capability):
                 raise Blocked("not_allowed", "Your role can't do this.")
+            from plans.access import block_reason
+
+            reason = block_reason(request.school, capability, writing=request.method not in SAFE_METHODS)
+            if reason is not None:
+                raise Blocked(*reason)
             return True
 
     HasCapability.__name__ = f"Can_{capability.replace('.', '_')}"

@@ -47,6 +47,26 @@ All under `/api/auth/`: `csrf`, `sign-in`, `two-step`, `sign-out`, `me`,
 admin, bursar, principal) must use two-step verification before they see
 any school data. Changes worth tracing call `audit.log.record(...)`.
 
+### The API
+
+Everything is under `/api/`. The school comes from the address
+(`academia.eduos.com`) or the `X-School` header. Amounts are in kobo.
+
+| Area | Endpoints |
+| ---- | --------- |
+| School | `school`, `school/public`, `plan`, `audit` |
+| Year and classes | `sessions`, `terms` (+ `make-current`), `levels`, `class-arms`, `subjects`, `class-subjects` |
+| People | `staff` (+ `staff/<staff id>/access`), `students`, `guardians`, `guardian-links` (+ `consent`), `enrolments` |
+| Fees | `fees/items`, `fees/rates`, `fees/bill-term`, `fees/invoices` (+ `cancel`, `discount`, `approve-discount`), `fees/payments` (+ `reverse`), `fees/debtors`, `fees/families/<id>` |
+
+### Packages
+
+What each subscription package includes is data, edited in the admin panel
+(Plans). Feature keys are in `backend/plans/features.py`; a capability that
+needs a feature is refused with `upgrade_required`, adding students past the
+limit with `student_limit`, and changes after a package ends with
+`subscription_inactive` (reading and exporting still work).
+
 ## Branches
 
 Work flows **device → `staging` → `main`**:

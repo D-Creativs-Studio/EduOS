@@ -69,7 +69,12 @@ INSTALLED_APPS = [
     "people",
     "audit",
     "fees",
+    "plans",
 ]
+
+# New schools start on a free trial of this package.
+EDUOS_DEFAULT_PLAN = os.environ.get("EDUOS_DEFAULT_PLAN", "growth")
+EDUOS_TRIAL_DAYS = int(os.environ.get("EDUOS_TRIAL_DAYS", "30"))
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -173,6 +178,13 @@ else:
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "EXCEPTION_HANDLER": "schools.api.exception_handler",
+    # Basic limits for everyone; sign-in has its own, stricter ones.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"anon": "120/min", "user": "600/min"},
 }
 
 # Background jobs (messages, PDFs, workflow runs, Paystack webhooks).

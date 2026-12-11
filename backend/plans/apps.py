@@ -1,0 +1,19 @@
+from django.apps import AppConfig
+
+
+class PlansConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "plans"
+
+    def ready(self):
+        from django.db.models.signals import post_save
+
+        from schools.models import School
+
+        from .models import Subscription
+
+        def new_school_trial(sender, instance, created, raw=False, **kwargs):
+            if created and not raw:
+                Subscription.start_trial(instance)
+
+        post_save.connect(new_school_trial, sender=School, dispatch_uid="plans.new_school_trial")

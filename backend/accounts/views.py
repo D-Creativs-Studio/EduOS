@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 from audit.log import client_ip, record
 from audit.models import AuditEvent
 from people.models import Staff
+from plans.access import summary as plan_summary
 from schools.models import Membership
 from schools.permissions import capabilities_for
 
@@ -65,6 +66,7 @@ def me_payload(request) -> dict:
         "school": request.school.subdomain if getattr(request, "school", None) else None,
         "roles": list(getattr(request, "roles", [])),
         "capabilities": capabilities_for(getattr(request, "roles", [])),
+        "plan": plan_summary(request.school) if getattr(request, "school", None) else None,
     }
 
 

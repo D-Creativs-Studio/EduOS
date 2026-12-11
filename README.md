@@ -36,3 +36,13 @@ Every table that belongs to a school extends `schools.models.TenantModel`, and
 the current school comes from `request.school` (set by
 `schools.middleware.TenantMiddleware`). `GET /api/health` is the load
 balancer's health check.
+
+## Branches
+
+Work flows **device → `staging` → `main`**:
+
+- Commit on `staging` (main refuses direct commits).
+- `git push origin staging` first builds the frontend and runs the backend tests on your device; the push only goes ahead if they pass. Test on the Vercel preview link.
+- Promote to production: `git switch main && git merge staging && git push origin main`. The push is refused for anything not already on `staging`.
+
+After cloning, turn the checks on once: `git config core.hooksPath .githooks`

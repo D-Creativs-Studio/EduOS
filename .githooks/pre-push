@@ -1,0 +1,36 @@
+#!/bin/sh
+# Flow: device -> staging -> main.
+#  - Pushing staging: the frontend must build and the backend tests must pass on this device.
+#  - Pushing main: only commits already pushed to staging are allowed.
+root=$(git rev-parse --show-toplevel)
+zero=0000000000000000000000000000000000000000
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # deleting a branch
+
+  case "$remote_ref" in
+    refs/heads/main)
+      if ! git rev-parse -q --verify refs/remotes/origin/staging >/dev/null ||
+         ! git merge-base --is-ancestor "$local_sha" refs/remotes/origin/staging; then
+        echo "Push to main refused: these commits have not been pushed to staging yet."
+        echo "Push staging first, test it on the preview link, then push main."
+        exit 1
+      fi
+      ;;
+    refs/heads/staging)
+      echo "Checking on this device before staging..."
+      (cd "$root/frontend" && npm run build --silent >/dev/null) || {
+        echo "Push refused: the frontend build failed (cd frontend && npm run build)."; exit 1; }
+      py="$root/backend/.venv/Scripts/python"
+      [ -x "$py" ] || py="$root/backend/.venv/bin/python"
+      if [ -x "$py" ]; then
+        (cd "$root/backend" && DJANGO_DEBUG=true "$py" manage.py test -v 0) || {
+          echo "Push refused: backend tests failed (cd backend && python manage.py test)."; exit 1; }
+      else
+        echo "Note: backend/.venv not found, backend tests skipped."
+      fi
+      echo "Checks passed."
+      ;;
+  esac
+done
+exit 0

@@ -122,12 +122,63 @@ class Command(BaseCommand):
             elif roll < 0.8:
                 fees.record_payment(None, parent, round(owed * rng.uniform(0.3, 0.8), -5), rng.choice(methods))
 
+        registers, sheets = self._attendance_and_scores(s, term, arms, rng)
+
         rows = fees.debtors(s, term)
         self.stdout.write(self.style.SUCCESS(
             f"Made {s.name} ({s.id_code}, {s.subdomain}): {len(arms)} classes, {len(STAFF)} staff, {made} students in "
-            f"{len(families)} families, {billed['billed']} bills, {len(rows)} families still owing."))
+            f"{len(families)} families, {billed['billed']} bills, {len(rows)} families still owing, "
+            f"{registers} registers, {sheets} subjects scored."))
         self.stdout.write("Next: create your account (createsuperuser), then in the admin panel add a Membership "
                           "for you in Academia Elite School with the roles you want to try.")
+
+    def _attendance_and_scores(self, s, term, arms, rng):
+        """Two weeks of registers, scores in every subject, some comments."""
+        from datetime import timedelta
+        from types import SimpleNamespace
+
+        from django.contrib.auth.models import AnonymousUser
+        from django.utils import timezone
+
+        from attendance import services as attendance
+        from results.models import ReportExtra, Score, ScoreComponent, ScoreSheet
+
+        system = SimpleNamespace(user=AnonymousUser(), META={}, school=s, tenant=s, roles=[])
+        today = timezone.localdate()
+        days, day = [], min(today, term.ends_on)
+        while len(days) < 10 and day >= term.starts_on:
+            if day.weekday() < 5:
+                days.append(day)
+            day -= timedelta(days=1)
+        registers = 0
+        for arm in arms:
+            kids = list(attendance.roster(arm, term))
+            for on in reversed(days):
+                marks = {k.pk: "absent" for k in rng.sample(kids, min(len(kids), rng.choice([0, 0, 1, 1, 2])))}
+                for k in rng.sample(kids, min(len(kids), rng.choice([0, 1]))):
+                    marks.setdefault(k.pk, "late")
+                attendance.submit(system, arm, on, marks)
+                registers += 1
+
+        components = list(ScoreComponent.objects.filter(school=s))
+        sheets = 0
+        for arm in arms:
+            kids = list(attendance.roster(arm, term))
+            ability = {k.pk: rng.uniform(0.35, 0.95) for k in kids}
+            for cs in arm.subjects.all():
+                sheet = ScoreSheet.objects.create(school=s, term=term, class_subject=cs,
+                                                  status=rng.choice(["draft", "submitted", "submitted", "approved"]))
+                Score.objects.bulk_create(
+                    Score(school=s, sheet=sheet, student=k, component=c,
+                          value=max(0, min(c.max_score, round(c.max_score * rng.gauss(ability[k.pk], 0.1)))))
+                    for k in kids for c in components)
+                sheets += 1
+            for k in kids[:3]:
+                ReportExtra.objects.create(school=s, term=term, student=k,
+                                           teacher_comment=f"{k.first_name} is attentive and helpful in class.",
+                                           ratings={"Punctuality": rng.randint(3, 5), "Neatness": rng.randint(3, 5),
+                                                    "Handwriting": rng.randint(2, 5)})
+        return registers, sheets
 
     def _delete(self, school):
         from audit.models import AuditEvent
@@ -141,6 +192,12 @@ class Command(BaseCommand):
         InvoiceLine.objects.filter(school=school).delete()
         Invoice.objects.filter(school=school).delete()
         AuditEvent.objects.filter(school=school)._raw_delete(AuditEvent.objects.db)
+        from attendance.models import Register
+        from results.models import ReportExtra, ScoreSheet
+
+        Register.objects.filter(school=school).delete()
+        ScoreSheet.objects.filter(school=school).delete()
+        ReportExtra.objects.filter(school=school).delete()
         Enrolment.objects.filter(school=school).delete()
         ClassSubject.objects.filter(school=school).delete()
         FeeRate.objects.filter(school=school).delete()

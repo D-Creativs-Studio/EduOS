@@ -93,7 +93,7 @@ class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
         fields = ["id", "admission_number", "first_name", "middle_name", "surname", "full_name", "gender",
-                  "date_of_birth", "state_of_origin", "admitted_on", "status", "current_class", "class_arm", "guardians"]
+                  "date_of_birth", "state_of_origin", "nlin", "admitted_on", "status", "current_class", "class_arm", "guardians"]
 
     def get_current_class(self, obj):
         session = self.context.get("session")
@@ -163,6 +163,8 @@ class StudentViewSet(SchoolViewSet):
             qs = qs.filter(status=p["status"])
         if p.get("class_arm", "").isdigit() and session is not None:
             qs = qs.filter(enrolments__session=session, enrolments__class_arm=p["class_arm"])
+        if p.get("no_nlin") == "true":
+            qs = qs.filter(nlin="")
         if p.get("no_class") == "true" and session is not None:
             qs = qs.exclude(enrolments__session=session)
         if q := p.get("q", "").strip():

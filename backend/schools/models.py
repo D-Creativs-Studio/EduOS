@@ -4,6 +4,8 @@ extends TenantModel: it carries a school, queries go through
 .for_school(...), and a record can never point at another school's record.
 """
 
+import datetime
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
@@ -216,3 +218,28 @@ class TenantModel(models.Model):
     def save(self, *args, **kwargs):
         self.check_same_school()
         super().save(*args, **kwargs)
+
+
+DEFAULT_AFFECTIVE = ["Punctuality", "Neatness", "Politeness", "Attentiveness in class", "Relationship with others"]
+DEFAULT_PSYCHOMOTOR = ["Handwriting", "Sports and games", "Drawing and painting", "Musical skills"]
+
+
+class SchoolConfig(models.Model):
+    """A school's own settings (PRD: school_config), never in code."""
+
+    school = models.OneToOneField(School, on_delete=models.CASCADE, related_name="config")
+    register_late_after = models.TimeField(default=datetime.time(9, 0),
+                                           help_text="A register submitted after this counts as late.")
+    messages_from = models.TimeField(default=datetime.time(7, 0), help_text="Parents get messages only after this...")
+    messages_until = models.TimeField(default=datetime.time(20, 0), help_text="...and before this (West Africa Time).")
+    affective_traits = models.JSONField(default=list, blank=True, help_text="Behaviour ratings on report cards.")
+    psychomotor_traits = models.JSONField(default=list, blank=True, help_text="Skills ratings on report cards.")
+
+    def __str__(self) -> str:
+        return f"Settings for {self.school}"
+
+    @classmethod
+    def for_school(cls, school: School) -> "SchoolConfig":
+        config, _ = cls.objects.get_or_create(
+            school=school, defaults={"affective_traits": DEFAULT_AFFECTIVE, "psychomotor_traits": DEFAULT_PSYCHOMOTOR})
+        return config

@@ -70,6 +70,8 @@ INSTALLED_APPS = [
     "audit",
     "fees",
     "plans",
+    "attendance",
+    "results",
 ]
 
 # New schools start on a free trial of this package.

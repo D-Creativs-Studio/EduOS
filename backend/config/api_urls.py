@@ -2,12 +2,14 @@ from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
 from academics import api as academics
+from attendance import api as attendance
 from audit.views import audit_list
 from fees import api as fees
 from fees import online_api
 from people import api as people
 from people.views import staff_access
 from plans.views import my_plan
+from results import api as results
 from schools.views import health, school_detail, school_public
 
 router = SimpleRouter(trailing_slash=False)
@@ -25,6 +27,8 @@ router.register("enrolments", people.EnrolmentViewSet)
 router.register("fees/items", fees.FeeItemViewSet)
 router.register("fees/rates", fees.FeeRateViewSet)
 router.register("fees/invoices", fees.InvoiceViewSet)
+router.register("results/components", results.ComponentViewSet)
+router.register("results/grades", results.BandViewSet)
 router.register("fees/payments", fees.PaymentViewSet)
 
 urlpatterns = [
@@ -42,5 +46,15 @@ urlpatterns = [
     path("fees/invoices/<int:invoice_id>/pay-online", online_api.pay_online),
     path("paystack/webhook", online_api.webhook),
     path("paystack/payments/<str:reference>", online_api.payment_status),
+    path("attendance", attendance.overview),
+    path("attendance/registers/<int:arm_id>/<str:on>", attendance.register),
+    path("attendance/students/<int:student_id>", attendance.student),
+    path("results/template", results.template),
+    path("results/sheets", results.sheets),
+    path("results/sheets/<int:class_subject_id>", results.sheet),
+    path("results/sheets/<int:class_subject_id>/submit", results.submit_sheet),
+    path("results/broadsheet", results.broadsheet),
+    path("results/report-cards", results.report_cards),
+    path("results/report-cards/<int:student_id>/comments", results.report_extra),
     path("", include(router.urls)),
 ]

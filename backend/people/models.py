@@ -112,6 +112,8 @@ class Student(TenantModel):
     gender = models.CharField(max_length=6, choices=Gender.choices, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     state_of_origin = models.CharField(max_length=50, blank=True)
+    nlin = models.CharField("NLIN", max_length=20, blank=True, db_index=True,
+                            help_text="National Learner Identification Number.")
     admitted_on = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
 

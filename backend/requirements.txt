@@ -7,5 +7,7 @@ packaging>=24
 redis>=8.2
 gunicorn>=27
 whitenoise>=6.12
+# Report card PDFs.
+reportlab>=4.2
 # PostgreSQL driver: production runs Python 3.13 (see .python-version).
 psycopg[binary]>=3.2; python_version < "3.15"

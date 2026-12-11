@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Membership, School
+from .models import Membership, School, SchoolConfig
 
 
 @admin.register(School)
@@ -17,3 +17,8 @@ class MembershipAdmin(admin.ModelAdmin):
     list_display = ("user", "school", "roles", "is_active")
     list_filter = ("school", "is_active")
     search_fields = ("user__email",)
+
+
+@admin.register(SchoolConfig)
+class SchoolConfigAdmin(admin.ModelAdmin):
+    list_display = ("school", "register_late_after", "messages_from", "messages_until")

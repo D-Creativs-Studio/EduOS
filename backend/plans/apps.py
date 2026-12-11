@@ -15,5 +15,11 @@ class PlansConfig(AppConfig):
         def new_school_trial(sender, instance, created, raw=False, **kwargs):
             if created and not raw:
                 Subscription.start_trial(instance)
+                # Every school also starts with its settings, score split and grade scale.
+                from results.models import set_up_defaults
+                from schools.models import SchoolConfig
+
+                SchoolConfig.for_school(instance)
+                set_up_defaults(instance)
 
         post_save.connect(new_school_trial, sender=School, dispatch_uid="plans.new_school_trial")

@@ -25,8 +25,11 @@ CAPABILITIES: dict[str, set[str]] = {
     "staff.view": STAFF - TEACHING,  # teachers see colleagues through their classes
     "staff.manage": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER},
     "classes.manage": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER},
-    "attendance.take": TEACHING,
-    "results.enter": TEACHING,
+    "attendance.take": TEACHING,  # their own classes only; checked in the view
+    "attendance.view": STAFF - {R.BURSAR, R.AUTOMATION_ADMIN},
+    "results.enter": TEACHING,     # their own subjects only
+    "results.view": {R.PROPRIETOR, R.PRINCIPAL, R.HOD, R.TEACHER},  # PRD: bursar has no results access
+    "results.setup": {R.PROPRIETOR, R.PRINCIPAL},  # score split, grades, report card template
     "results.approve_department": {R.HOD},
     "results.publish": {R.PROPRIETOR, R.PRINCIPAL},
     "fees.view": {R.PROPRIETOR, R.BURSAR, R.PRINCIPAL},

@@ -18,6 +18,7 @@ import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { OnboardingProvider } from '@/features/onboarding/context'
 import { LandingPage } from '@/features/landing/landing-page'
 import { StartSetup } from '@/features/onboarding/start-setup'
+import { BoardLock } from '@/features/board/board-lock'
 import { loadAuthPages } from '@/features/auth/load-auth-pages'
 
 // Sign-in and setup screens come from one shared file (see auth-pages.ts).
@@ -193,7 +194,14 @@ const router = createBrowserRouter(
       </Route>
 
       {/* BoardOS runs full screen on the classroom board, outside the app frame. */}
-      <Route path="/board" element={<BoardPage />} />
+      <Route
+        path="/board"
+        element={
+          <BoardLock>
+            <BoardPage />
+          </BoardLock>
+        }
+      />
       {/* Students join a BoardOS quiz here, on any device. */}
       <Route path="/play" element={<PlayPage />} />
 

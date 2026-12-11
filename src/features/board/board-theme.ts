@@ -41,3 +41,12 @@ export function useBoardTheme() {
 
 /** The class for the board's root element. */
 export const themeClass = (t: BoardTheme) => (t === 'dark' ? 'boardos-dark' : '')
+
+/** Locks the board again on this device, then shows the lock screen. */
+export async function lockBoard() {
+  try {
+    await fetch('/api/board-lock', { method: 'DELETE' })
+  } finally {
+    window.location.reload()
+  }
+}

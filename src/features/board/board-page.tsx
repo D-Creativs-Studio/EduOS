@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   LineChart,
+  Lock,
   LogOut,
   Maximize,
   Minimize,
@@ -39,7 +40,7 @@ import { LESSONS, findLesson } from './lessons'
 import type { Lesson, Slide } from './lessons'
 import { Whiteboard } from './whiteboard'
 import { Area } from './board-ui'
-import { setBoardTheme, themeClass, useBoardTheme } from './board-theme'
+import { lockBoard, setBoardTheme, themeClass, useBoardTheme } from './board-theme'
 
 const SAVE_KEY = 'eduos.board'
 
@@ -380,6 +381,9 @@ export function BoardPage() {
           <span className="mx-1 h-6 w-px bg-b-ink/10" />
           <DockButton label={look === 'dark' ? 'Light board' : 'Dark board'} onClick={() => setBoardTheme(look === 'dark' ? 'light' : 'dark')}>
             {look === 'dark' ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
+          </DockButton>
+          <DockButton label="Lock the board" onClick={() => void lockBoard()}>
+            <Lock className="size-4.5" />
           </DockButton>
           <DockButton label={full ? 'Leave full screen' : 'Full screen'} onClick={toggleFull}>
             {full ? <Minimize className="size-4.5" /> : <Maximize className="size-4.5" />}

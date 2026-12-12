@@ -35,11 +35,34 @@ class AccessError(Exception):
     pass
 
 
+def check_roles(request, school, roles) -> list[str]:
+    """The roles must be switched on staff roles. Someone who doesn't manage
+    roles can't hand out the powerful capabilities (money, settings, staff
+    access, the audit log) they don't have themselves."""
+    from schools.capabilities import TWO_STEP_CAPABILITIES
+    from schools.permissions import _held
+    from schools.roles import staff_roles
+
+    guarded = TWO_STEP_CAPABILITIES | {"staff.manage", "audit.view"}
+
+    allowed = staff_roles(school)
+    if not isinstance(roles, list) or not roles or not all(isinstance(r, str) and r in allowed for r in roles):
+        raise AccessError(f"Roles are one or more of: {', '.join(sorted(allowed))}.")
+    if request is not None and getattr(request, "school", None) is not None:
+        mine = _held(request)
+        if "roles.manage" not in mine:
+            beyond = sorted(({c for r in roles for c in allowed[r].capabilities} & guarded) - mine)
+            if beyond:
+                raise AccessError("You can't give a role that can do more than you can. Ask the proprietor.")
+    return sorted(set(roles))
+
+
 @transaction.atomic
-def give_access(request, staff: Staff) -> dict:
-    """Create (or reuse) the person's account and give them the roles for
-    their job in this school. A new account gets a one-time password, which
-    is returned once and must be changed at first sign-in."""
+def give_access(request, staff: Staff, roles: list[str] | None = None) -> dict:
+    """Create (or reuse) the person's account and give them roles in this
+    school: the ones asked for, or else the usual ones for their job. A new
+    account gets a one-time password, which is returned once and must be
+    changed at first sign-in."""
     email = (staff.email or "").strip().lower()
     if not email:
         raise AccessError("Add their email address first; their login details go there.")
@@ -53,16 +76,26 @@ def give_access(request, staff: Staff) -> dict:
         user = User.objects.create_user(email, password, first_name=staff.first_name, last_name=staff.surname,
                                         phone=staff.phone, must_change_password=True)
 
-    roles = [str(r) for r in JOB_ROLES[staff.job_role]]
+    chosen = roles is not None
+    if roles is None:
+        from schools.roles import staff_roles
+
+        on = staff_roles(staff.school)
+        roles = [str(r) for r in JOB_ROLES[staff.job_role] if r in on] or [Role.TEACHER]
+    roles = check_roles(request, staff.school, roles)
     membership, created = Membership.objects.get_or_create(user=user, school=staff.school, defaults={"roles": roles})
     if not created:
-        membership.roles = sorted(set(membership.roles) | set(roles))
+        # Roles asked for replace theirs; the job's usual roles add to them.
+        membership.roles = roles if chosen else sorted(set(membership.roles) | set(roles))
         membership.is_active = True
         membership.save()
 
     staff.user = user
     staff.save(update_fields=["user", "updated_at"])
-    record(request, "staff.access_given", f"Gave {staff.full_name} ({staff.staff_id}) a login as {staff.get_job_role_display()}",
+    from schools.roles import names
+
+    record(request, "staff.access_given",
+           f"Gave {staff.full_name} ({staff.staff_id}) a login as {', '.join(names(staff.school, membership.roles))}",
            area=AuditEvent.Area.PEOPLE, school=staff.school, target=staff)
     return {"email": email, "roles": membership.roles, "one_time_password": password}
 

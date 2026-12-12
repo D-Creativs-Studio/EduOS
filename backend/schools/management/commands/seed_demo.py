@@ -28,6 +28,7 @@ ARMS = [("JSS1", 1, ["A", "B"]), ("JSS2", 2, ["A"]), ("JSS3", 3, ["B"]),
         ("SS1", 4, ["Science", "Arts"]), ("SS2", 5, ["Science"]), ("SS3", 6, ["Science"])]
 SUBJECTS = ["English", "Mathematics", "Basic Science", "Civic Education", "Physics", "Chemistry", "Biology",
             "Literature", "Government", "Economics"]
+SCIENCES = {"Mathematics", "Basic Science", "Physics", "Chemistry", "Biology"}
 STAFF = [("Mrs.", "Ngozi", "Eze", "proprietor"), ("Dr.", "Chukwudi", "Ibe", "principal"),
          ("Mrs.", "Adaeze", "Nwankwo", "bursar"), ("Mr.", "Emeka", "Okafor", "hod"),
          ("Miss", "Chioma", "Eze", "teacher"), ("Mr.", "Obinna", "Nnadi", "teacher"),
@@ -67,6 +68,7 @@ class Command(BaseCommand):
         for title, first, last, job in STAFF:
             staff.setdefault(job, []).append(Staff.objects.create(
                 school=s, title=title, first_name=first, surname=last, job_role=job, status=Staff.Status.ACTIVE,
+                department="Sciences" if job == "hod" else "",
                 email=f"{first.lower()}.{last.lower()}@academia.example", phone=f"0803 555 {rng.randint(1000, 9999)}"))
         teachers = staff["teacher"] + staff["hod"]
 
@@ -75,7 +77,8 @@ class Command(BaseCommand):
             level = levels[name] = Level.objects.create(school=s, name=name, order=order)
             for arm_name in arm_names:
                 arms.append(ClassArm.objects.create(school=s, level=level, name=arm_name, form_teacher=rng.choice(teachers)))
-        subjects = [Subject.objects.create(school=s, name=n) for n in SUBJECTS]
+        subjects = [Subject.objects.create(school=s, name=n, department="Sciences" if n in SCIENCES else "")
+                    for n in SUBJECTS]
         for arm in arms:
             for subject in subjects[:6]:
                 ClassSubject.objects.create(school=s, class_arm=arm, subject=subject, teacher=rng.choice(teachers))
@@ -140,10 +143,17 @@ class Command(BaseCommand):
         from django.contrib.auth.models import AnonymousUser
         from django.utils import timezone
 
+        from approvals import services as approvals
         from attendance import services as attendance
+        from schools.models import SchoolConfig
+        from schools.roles import create as make_role
         from results.models import ReportExtra, Score, ScoreComponent, ScoreSheet
 
         system = SimpleNamespace(user=AnonymousUser(), META={}, school=s, tenant=s, roles=[])
+        chain = SchoolConfig.for_school(s).results_chain
+        # A role this school made for itself, to show the role builder.
+        make_role(s, "Exams officer", ["school.view", "students.view", "results.view", "results.view_all",
+                                       "results.publish", "attendance.view"])
         today = timezone.localdate()
         days, day = [], min(today, term.ends_on)
         while len(days) < 10 and day >= term.starts_on:
@@ -172,6 +182,8 @@ class Command(BaseCommand):
                     Score(school=s, sheet=sheet, student=k, component=c,
                           value=max(0, min(c.max_score, round(c.max_score * rng.gauss(ability[k.pk], 0.1)))))
                     for k in kids for c in components)
+                if sheet.status == "submitted":  # waiting for the HOD
+                    approvals.start(system, chain, sheet, f"{cs.subject.name} scores, {arm}, {term}")
                 sheets += 1
             for k in kids[:3]:
                 ReportExtra.objects.create(school=s, term=term, student=k,
@@ -192,9 +204,16 @@ class Command(BaseCommand):
         InvoiceLine.objects.filter(school=school).delete()
         Invoice.objects.filter(school=school).delete()
         AuditEvent.objects.filter(school=school)._raw_delete(AuditEvent.objects.db)
+        from approvals.models import Approval, ApprovalChain
         from attendance.models import Register
         from results.models import ReportExtra, ScoreSheet
 
+        from schools.models import SchoolConfig, SchoolRole
+
+        Approval.objects.filter(school=school).delete()
+        SchoolConfig.objects.filter(school=school).update(results_chain=None)
+        ApprovalChain.objects.filter(school=school).delete()
+        SchoolRole.objects.filter(school=school).delete()
         Register.objects.filter(school=school).delete()
         ScoreSheet.objects.filter(school=school).delete()
         ReportExtra.objects.filter(school=school).delete()

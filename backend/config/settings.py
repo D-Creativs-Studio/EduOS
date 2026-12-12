@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -72,6 +73,7 @@ INSTALLED_APPS = [
     "plans",
     "attendance",
     "results",
+    "approvals",
 ]
 
 # New schools start on a free trial of this package.
@@ -204,6 +206,9 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     # Catch any Paystack payment whose webhook didn't arrive.
     "paystack-reconcile": {"task": "fees.tasks.paystack_reconcile", "schedule": 60 * 60 * 6},
+    # PRD APR-03: remind approvers of steps that have waited too long.
+    "approval-reminders": {"task": "approvals.tasks.send_approval_reminders",
+                           "schedule": crontab(hour=8, minute=0)},
 }
 
 if not DEBUG:

@@ -63,11 +63,12 @@ balancer's health check.
 
 All under `/api/auth/`: `csrf`, `sign-in`, `two-step`, `sign-out`, `me`,
 `password`, `password-reset`, `password-reset/confirm`, `two-step/setup`,
-`two-step/confirm`. What each role may do is one table:
-`backend/schools/permissions.py`. Views name a capability with
-`school_permission("fees.view")`; senior roles (proprietor, automation
-admin, bursar, principal) must use two-step verification before they see
-any school data. Changes worth tracing call `audit.log.record(...)`.
+`two-step/confirm`. Every capability, and what the built-in roles get by
+default, is in `backend/schools/capabilities.py`; each school can change
+its roles from there (see below). Views name a capability with
+`school_permission("fees.view")`, never a role. Senior roles (proprietor,
+automation admin, bursar, principal), and any role that can touch money or
+settings, must use two-step verification before they see any school data. Changes worth tracing call `audit.log.record(...)`.
 
 ### The API
 
@@ -95,6 +96,42 @@ and the school's subaccount code (`ACCT_...`) in the admin panel.
   Beat) records any payment whose webhook didn't arrive.
 
 A payment is recorded once, whichever of these sees it first.
+
+### Every school runs its own way
+
+EduOS gives each school building blocks, not fixed rules:
+
+- **Roles** (`roles`): the built-in roles can be switched off, renamed or
+  given different capabilities, and a school can make its own (an "Exams
+  officer", say) from the capabilities listed there. The proprietor role
+  can't be switched off or reduced. A role that can touch money or settings
+  must use two-step verification. `POST staff/<id>/access {roles: [...]}`
+  gives someone the school's roles.
+- **Approval chains** (`approvals/chains`): as many as the school likes. Each
+  step is a role or a named person, and the school chooses its rules: may
+  someone further up act for an earlier step, may the proprietor act on any
+  step, may people approve what they sent. A head of department step can be
+  limited to the record's own department. Changing a chain reaches only new
+  requests.
+- **Results** (`results/settings`): which chain scores go through (or none,
+  and the principal publishes), whether results publish as soon as they are
+  approved, and whether results are held while fees are owed.
+
+### Attendance, results and approvals
+
+- `attendance/registers/<class_arm>/<date>`: the day's register (form and
+  subject teachers of the class).
+- `results/sheets/<class_subject>`: a subject's score grid. `.../submit`
+  sends it into the school's chain; `.../reopen` sends it back to the teacher.
+- `approvals?mine=true`: the steps waiting for you. `approvals/<id>/decide`
+  takes `approve`, `reject` or `send_back` (the last two need a reason).
+  Each step reminds its approvers after the chain's number of days.
+- `results/publish` releases a class's approved results to parents;
+  `results/broadsheet` and `results/report-cards` (`&file=pdf`) are for staff.
+- `results/mine` is what parents and students see: published results only,
+  and not while results are on hold. Held results open as soon as the
+  balance is paid. `results/holds` lists who is held and holds one by hand;
+  `results/unlocks` opens one with a reason.
 
 ### Packages
 

@@ -48,7 +48,7 @@ class ClassArmSerializer(serializers.ModelSerializer):
 class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subject
-        fields = ["id", "name", "code"]
+        fields = ["id", "name", "code", "department"]
 
 
 class ClassSubjectSerializer(serializers.ModelSerializer):

@@ -30,6 +30,7 @@ from people.models import Staff
 from plans.access import summary as plan_summary
 from schools.models import Membership
 from schools.permissions import capabilities_for
+from schools.roles import names as role_names
 
 from . import limits, totp
 from .models import RecoveryCode, User
@@ -60,12 +61,14 @@ def me_payload(request) -> dict:
                 "id_code": m.school.id_code,
                 "web_address": m.school.web_address,
                 "roles": m.roles,
+                "role_names": role_names(m.school, m.roles),
             }
             for m in memberships
         ],
         "school": request.school.subdomain if getattr(request, "school", None) else None,
         "roles": list(getattr(request, "roles", [])),
-        "capabilities": capabilities_for(getattr(request, "roles", [])),
+        "role_names": role_names(request.school, request.roles) if getattr(request, "school", None) else [],
+        "capabilities": capabilities_for(request),
         "plan": plan_summary(request.school) if getattr(request, "school", None) else None,
     }
 

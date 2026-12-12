@@ -7,14 +7,16 @@ from django.dispatch import Signal
 from django.utils import timezone
 
 from academics.models import ClassSubject, Term
+from approvals import services as approvals
+from approvals.models import Approval
 from attendance.services import roster, student_summary
 from audit.log import record
 from audit.models import AuditEvent
-from fees.models import Invoice
-from fees.services import with_balances
 from people.models import Enrolment, Staff, Student
+from plans.access import has_feature
 from schools.models import SchoolConfig
 
+from . import locks
 from .compute import class_results, comment_for
 from .models import ReportExtra, ReportTemplate, Score, ScoreComponent, ScoreSheet
 
@@ -111,13 +113,111 @@ def submit(request, sheet: ScoreSheet) -> ScoreSheet:
                                                   submitted_by=request.user, returned_reason="")
     sheet.refresh_from_db()
     record(request, "results.submitted", f"Submitted {sheet} for approval", area=RESULTS, school=sheet.school, target=sheet)
+    # The scores go through the chain the school chose for results. With no
+    # chain (or a package without approval chains) the principal approves
+    # by publishing.
+    if has_feature(sheet.school, "approvals"):
+        config = SchoolConfig.for_school(sheet.school)
+        approvals.start(request, config.results_chain, sheet,
+                        f"{sheet.class_subject.subject.name} scores, {sheet.class_subject.class_arm}, {sheet.term}")
     sheet_submitted.send(sender=ScoreSheet, sheet=sheet)
     return sheet
 
 
+def _set(sheet: ScoreSheet, status: str, reason: str = "") -> None:
+    ScoreSheet.objects.filter(pk=sheet.pk).update(status=status, returned_reason=reason[:255])
+    sheet.status, sheet.returned_reason = status, reason[:255]
+
+
+# --- the approval chain (PRD US-04) --------------------------------------
+
+def _sheet(approval: Approval) -> ScoreSheet:
+    return ScoreSheet.objects.select_related("class_subject__subject", "class_subject__class_arm").get(pk=approval.object_id)
+
+
+def _department(approval: Approval) -> str:
+    """For own_department steps: the subject's department."""
+    return _sheet(approval).class_subject.subject.department
+
+
+def _approved(request, approval: Approval) -> None:
+    sheet = _sheet(approval)
+    _set(sheet, ScoreSheet.Status.APPROVED)
+    record(request, "results.approved", f"Approved {sheet}", area=RESULTS, school=sheet.school, target=sheet)
+    if SchoolConfig.for_school(sheet.school).publish_results_when_approved:
+        ScoreSheet.objects.filter(pk=sheet.pk).update(status=ScoreSheet.Status.PUBLISHED, published_at=timezone.now())
+        record(request, "results.published", f"Published {sheet} (the school publishes results when approved)",
+               area=RESULTS, school=sheet.school, target=sheet)
+
+
+def _returned(request, approval: Approval, reason: str) -> None:
+    """Rejected or sent back: either way the scores go back to the teacher
+    with the reason, to correct and submit again."""
+    sheet = _sheet(approval)
+    _set(sheet, ScoreSheet.Status.RETURNED, reason)
+    record(request, "results.returned", f"Returned {sheet} to the teacher: {reason}", area=RESULTS,
+           school=sheet.school, target=sheet)
+
+
+approvals.register("results", approvals.Handler(
+    department_of=_department, on_approved=_approved, on_rejected=_returned, on_sent_back=_returned))
+
+
+def ready_to_publish(sheet: ScoreSheet) -> bool:
+    if sheet.status == ScoreSheet.Status.APPROVED:
+        return True
+    # Not waiting in a chain (the school uses none, or its package has
+    # none): the principal publishing is the approval.
+    return sheet.status == ScoreSheet.Status.SUBMITTED and approvals.pending_for(sheet) is None
+
+
+@transaction.atomic
+def publish(request, class_arm, term) -> int:
+    """Release a class's results to parents. Every subject must be approved;
+    publishing again after a correction releases the corrected subjects."""
+    subjects = list(ClassSubject.objects.filter(class_arm=class_arm).select_related("subject"))
+    if not subjects:
+        raise ValidationError("This class has no subjects.")
+    sheets = {s.class_subject_id: s for s in
+              ScoreSheet.objects.select_for_update().filter(term=term, class_subject__in=subjects)}
+    waiting = [cs.subject.name for cs in subjects
+               if cs.pk not in sheets or not (ready_to_publish(sheets[cs.pk]) or
+                                              sheets[cs.pk].status == ScoreSheet.Status.PUBLISHED)]
+    if waiting:
+        raise ValidationError(f"Not approved yet: {', '.join(waiting)}.")
+    ready = [s.pk for s in sheets.values() if s.status != ScoreSheet.Status.PUBLISHED]
+    if not ready:
+        raise ValidationError("These results are already published.")
+    ScoreSheet.objects.filter(pk__in=ready).update(status=ScoreSheet.Status.PUBLISHED, published_at=timezone.now(),
+                                                   published_by=request.user)
+    record(request, "results.published", f"Published {class_arm}'s results for {term} ({len(ready)} subjects)",
+           area=RESULTS, school=class_arm.school, target=class_arm)
+    return len(ready)
+
+
+@transaction.atomic
+def reopen(request, sheet: ScoreSheet, reason: str) -> ScoreSheet:
+    """The principal sends submitted, approved or published scores back to
+    the teacher. Published scores disappear from parents' view until they
+    are approved and published again."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError("Say what needs correcting.")
+    if sheet.editable:
+        raise ValidationError("These scores are already with the teacher.")
+    pending = approvals.pending_for(sheet)
+    if pending is not None:
+        approvals.cancel(request, pending, reason)
+    was = sheet.get_status_display().lower()
+    _set(sheet, ScoreSheet.Status.RETURNED, reason)
+    ScoreSheet.objects.filter(pk=sheet.pk).update(published_at=None, published_by=None)
+    record(request, "results.reopened", f"Sent {sheet} ({was}) back to the teacher: {reason}", area=RESULTS,
+           school=sheet.school, target=sheet)
+    return sheet
+
+
 def student_balance(student: Student) -> int:
-    rows = with_balances(Invoice.objects.filter(student=student, status=Invoice.Status.ISSUED))
-    return sum(max(r.balance_due, 0) for r in rows)
+    return locks.owed(student)
 
 
 def next_term_start(term: Term) -> date | None:

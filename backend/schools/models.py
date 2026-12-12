@@ -151,6 +151,58 @@ class Role(models.TextChoices):
 SENIOR_ROLES = {Role.PROPRIETOR, Role.AUTOMATION_ADMIN, Role.BURSAR, Role.PRINCIPAL}
 
 
+class SchoolRole(models.Model):
+    """A school's own take on a role. A built-in role with no row here is
+    on, with its usual name and capabilities. A row can switch it off,
+    rename it or change what it can do; a row with builtin=False is a role
+    the school made itself (always a staff role)."""
+
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="roles")
+    key = models.SlugField(max_length=40, help_text="Built-in roles keep their key, e.g. hod; made roles get one from their name.")
+    name = models.CharField(max_length=60)
+    builtin = models.BooleanField(default=False, editable=False)
+    capabilities = models.JSONField(null=True, blank=True,
+                                    help_text="Blank on a built-in role: its usual capabilities.")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["school", "key"], name="unique_role_key"),
+                       models.UniqueConstraint(fields=["school", "name"], name="unique_role_name")]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.school})"
+
+    def clean(self):
+        from .capabilities import CAPABILITIES, FAMILY_CAPABILITIES
+
+        builtin = self.key in Role.values
+        if builtin != self.builtin:
+            raise ValidationError({"key": "That name is taken by a built-in role." if builtin else "Unknown built-in role."})
+        if self.key == Role.PROPRIETOR and (not self.is_active or self.capabilities is not None):
+            raise ValidationError("The proprietor role can be renamed, but not switched off or changed, "
+                                  "so the school can't lock itself out.")
+        if self.capabilities is not None:
+            if self.key in (Role.PARENT, Role.STUDENT, Role.FORMER_STUDENT):
+                raise ValidationError("Parent and student roles can be renamed or switched off, not changed.")
+            if not isinstance(self.capabilities, list) or not all(isinstance(c, str) for c in self.capabilities):
+                raise ValidationError({"capabilities": "A list of capabilities."})
+            unknown = set(self.capabilities) - set(CAPABILITIES)
+            if unknown:
+                raise ValidationError({"capabilities": f"Unknown: {', '.join(sorted(unknown))}."})
+            if set(self.capabilities) & FAMILY_CAPABILITIES:
+                raise ValidationError({"capabilities": "Those are for parents and students only."})
+            self.capabilities = sorted(set(self.capabilities))
+        if not self.name.strip():
+            raise ValidationError({"name": "Give the role a name."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
+
 class Membership(models.Model):
     """A person's place in one school. One person can hold several roles,
     and a parent with children in two schools has two memberships."""
@@ -168,7 +220,9 @@ class Membership(models.Model):
         return f"{self.user} at {self.school}"
 
     def clean(self):
-        valid = set(Role.values)
+        from .roles import roles_for
+
+        valid = set(roles_for(self.school))
         if not isinstance(self.roles, list) or not self.roles or not set(self.roles) <= valid:
             raise ValidationError({"roles": f"Give one or more of: {', '.join(sorted(valid))}."})
 
@@ -179,7 +233,9 @@ class Membership(models.Model):
 
     @property
     def needs_two_step(self) -> bool:
-        return bool(SENIOR_ROLES & set(self.roles))
+        from .roles import needs_two_step
+
+        return needs_two_step(self.school, self.roles)
 
 
 class TenantQuerySet(models.QuerySet):
@@ -234,6 +290,17 @@ class SchoolConfig(models.Model):
     messages_until = models.TimeField(default=datetime.time(20, 0), help_text="...and before this (West Africa Time).")
     affective_traits = models.JSONField(default=list, blank=True, help_text="Behaviour ratings on report cards.")
     psychomotor_traits = models.JSONField(default=list, blank=True, help_text="Skills ratings on report cards.")
+    # PRD FEE-06: off until the school turns it on.
+    lock_results_for_fees = models.BooleanField(
+        default=False, help_text="Parents and students can't see results while the student owes fees.")
+    lock_results_min_owed = models.PositiveBigIntegerField(
+        default=0, help_text="In kobo. Results are held only when more than this is owed (0: any amount).")
+    # Which approval chain submitted scores go through. Blank: none, the
+    # principal approves by publishing.
+    results_chain = models.ForeignKey("approvals.ApprovalChain", on_delete=models.SET_NULL, null=True, blank=True,
+                                      related_name="+")
+    publish_results_when_approved = models.BooleanField(
+        default=False, help_text="Release each subject to parents as soon as its last approval is given.")
 
     def __str__(self) -> str:
         return f"Settings for {self.school}"

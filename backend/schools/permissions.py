@@ -1,7 +1,9 @@
 """
-What each role may do in a school. This table is the one place the rules
-live: API views name a capability, and the frontend is told the signed-in
-person's capabilities so it can hide what they can't use.
+What people may do in a school. Views name a capability; whether the person
+has it comes from their roles in that school, which the school sets up
+itself (schools/roles.py) starting from the defaults in
+schools/capabilities.py. The frontend is told the signed-in person's
+capabilities so it can hide what they can't use.
 
 Parents and students only ever see their own children or themselves; those
 checks belong to the views that show that data.
@@ -11,49 +13,32 @@ from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
-from .models import Role
-
-R = Role
-STAFF = {R.PROPRIETOR, R.AUTOMATION_ADMIN, R.BURSAR, R.ADMIN_OFFICER, R.PRINCIPAL, R.HOD, R.TEACHER}
-TEACHING = {R.TEACHER, R.HOD}
-
-CAPABILITIES: dict[str, set[str]] = {
-    "school.view": STAFF,
-    "school.manage": {R.PROPRIETOR, R.PRINCIPAL},
-    "students.view": STAFF,
-    "students.manage": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER},
-    "staff.view": STAFF - TEACHING,  # teachers see colleagues through their classes
-    "staff.manage": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER},
-    "classes.manage": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER},
-    "attendance.take": TEACHING,  # their own classes only; checked in the view
-    "attendance.view": STAFF - {R.BURSAR, R.AUTOMATION_ADMIN},
-    "results.enter": TEACHING,     # their own subjects only
-    "results.view": {R.PROPRIETOR, R.PRINCIPAL, R.HOD, R.TEACHER},  # PRD: bursar has no results access
-    "results.setup": {R.PROPRIETOR, R.PRINCIPAL},  # score split, grades, report card template
-    "results.approve_department": {R.HOD},
-    "results.publish": {R.PROPRIETOR, R.PRINCIPAL},
-    "fees.view": {R.PROPRIETOR, R.BURSAR, R.PRINCIPAL},
-    "fees.record_payment": {R.PROPRIETOR, R.BURSAR},
-    "fees.manage": {R.PROPRIETOR, R.BURSAR},
-    "fees.approve_discount": {R.PROPRIETOR, R.PRINCIPAL},
-    "fees.online_link": {R.PROPRIETOR, R.BURSAR},  # Paystack payment links
-    "staff.salary": {R.PROPRIETOR, R.BURSAR},  # salary bank details
-    "messages.send": {R.PROPRIETOR, R.PRINCIPAL, R.ADMIN_OFFICER, R.AUTOMATION_ADMIN},
-    "workflows.manage": {R.PROPRIETOR, R.AUTOMATION_ADMIN},
-    "approvals.decide": {R.PROPRIETOR, R.PRINCIPAL, R.HOD, R.BURSAR},
-    "audit.view": {R.PROPRIETOR, R.PRINCIPAL},
-}
+from .capabilities import CAPABILITIES
 
 
-def capabilities_for(roles) -> list[str]:
-    held = set(roles)
-    return sorted(name for name, allowed in CAPABILITIES.items() if held & allowed)
+def capabilities_for(request) -> list[str]:
+    return sorted(_held(request))
+
+
+def _held(request) -> set[str]:
+    """The person's capabilities in the request's school, worked out once
+    per request (and again if their roles change, e.g. at sign-in)."""
+    school = getattr(request, "school", None)
+    roles = tuple(getattr(request, "roles", []) or [])
+    key = (getattr(school, "pk", None), roles)
+    cached = getattr(request, "_eduos_caps", None)
+    if cached is None or cached[0] != key:
+        from .roles import capabilities_of
+
+        cached = (key, capabilities_of(school, roles) if school is not None else set())
+        request._eduos_caps = cached
+    return cached[1]
 
 
 def can(request, capability: str) -> bool:
     if capability not in CAPABILITIES:
         raise KeyError(f"Unknown capability: {capability}")
-    return bool(set(getattr(request, "roles", [])) & CAPABILITIES[capability])
+    return capability in _held(request)
 
 
 class Blocked(APIException):

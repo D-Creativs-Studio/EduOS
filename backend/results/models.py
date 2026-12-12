@@ -81,6 +81,8 @@ class ScoreSheet(TenantModel):
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     submitted_at = models.DateTimeField(null=True, blank=True)
     returned_reason = models.CharField(max_length=255, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["term", "class_subject"], name="one_sheet_per_subject_term")]
@@ -182,3 +184,47 @@ class ReportTemplate(models.Model):
     def save(self, *args, **kwargs):
         self.clean()
         super().save(*args, **kwargs)
+
+
+class ResultLock(TenantModel):
+    """Results held back for one student by hand or by a workflow (PRD
+    lock_feature), on top of the school's fee rule. until_paid locks lift
+    themselves once the student owes nothing."""
+
+    class Source(models.TextChoices):
+        STAFF = "staff", "Staff"
+        WORKFLOW = "workflow", "Workflow"
+
+    student = models.ForeignKey("people.Student", on_delete=models.CASCADE, related_name="result_locks")
+    term = models.ForeignKey("academics.Term", on_delete=models.CASCADE, null=True, blank=True, related_name="+",
+                             help_text="Blank: every term.")
+    reason = models.CharField(max_length=255)
+    until_paid = models.BooleanField(default=False)
+    source = models.CharField(max_length=8, choices=Source.choices, default=Source.STAFF)
+    locked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    lifted_at = models.DateTimeField(null=True, blank=True)
+    lifted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    lift_reason = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["student", "lifted_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.student}: {self.reason}"
+
+
+class ResultUnlock(TenantModel):
+    """The proprietor, principal or bursar let one student's family see a
+    term's results although fees are owed (PRD US-03), with a reason."""
+
+    student = models.ForeignKey("people.Student", on_delete=models.CASCADE, related_name="result_unlocks")
+    term = models.ForeignKey("academics.Term", on_delete=models.CASCADE, related_name="+")
+    reason = models.CharField(max_length=255)
+    unlocked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["student", "term", "revoked_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.student}, {self.term}: {self.reason}"

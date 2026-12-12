@@ -26,6 +26,7 @@ class AuditEvent(models.Model):
         SETTINGS = "Settings"
         ATTENDANCE = "Attendance"
         SECURITY = "Security"
+        APPROVALS = "Approvals"
 
     # Sign-in events may have no school or no person (a failed attempt).
     school = models.ForeignKey("schools.School", on_delete=models.PROTECT, null=True, blank=True, related_name="+")

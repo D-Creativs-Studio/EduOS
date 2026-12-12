@@ -96,6 +96,8 @@ class ClassArm(TenantModel):
 class Subject(TenantModel):
     name = models.CharField(max_length=80)
     code = models.CharField(max_length=10, blank=True, help_text="e.g. MTH")
+    department = models.CharField(max_length=80, blank=True,
+                                  help_text="e.g. Sciences. Its heads of department approve its scores; blank: any HOD.")
 
     class Meta:
         ordering = ["name"]

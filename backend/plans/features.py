@@ -24,7 +24,9 @@ FEATURES: dict[str, str] = {
 CAPABILITY_FEATURES: dict[str, str] = {
     "messages.send": "messages",
     "workflows.manage": "workflows",
-    "approvals.decide": "approvals",
+    "approvals.view_all": "approvals",
+    "approvals.setup": "approvals",
+    "results.own": "parent_portal",
     "audit.view": "audit_log",
     "fees.online_link": "online_payments",
 }

@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
@@ -8,24 +8,28 @@ from rest_framework.response import Response
 
 from academics.api import current_term
 from academics.models import ClassArm, ClassSubject, Term
+from approvals.api import approval_json
+from approvals.models import ApprovalChain
+from approvals.services import history_for
 from attendance.services import roster
 from audit.log import record
 from audit.models import AuditEvent
-from people.models import Student
+from fees.money import kobo
+from people.models import Enrolment, Student, StudentGuardian
 from schools.api import SchoolViewSet
-from schools.models import Role
-from schools.permissions import Blocked, school_permission
+from schools.models import Role, SchoolConfig
+from schools.permissions import Blocked, can, school_permission
 
-from . import pdf, services
+from . import locks, pdf, services
 from .compute import class_results, ordinal
-from .models import GradeBand, ReportExtra, ReportTemplate, ScoreComponent, ScoreSheet
+from .models import GradeBand, ReportExtra, ReportTemplate, ResultLock, ScoreComponent, ScoreSheet
 
-LEADERS = {Role.PROPRIETOR, Role.PRINCIPAL, Role.HOD}
 RESULTS = AuditEvent.Area.RESULTS
 
 
 def leads(request) -> bool:
-    return bool(LEADERS & set(request.roles))
+    """Sees every class's results, not just the ones they teach."""
+    return can(request, "results.view_all")
 
 
 class ComponentSerializer(serializers.ModelSerializer):
@@ -159,6 +163,7 @@ def sheet(request, class_subject_id: int):
     return Response({
         "class_subject": cs.pk, "class": str(cs.class_arm), "subject": cs.subject.name, "term": str(term),
         "status": sh.status, "editable": sh.editable and mine, "returned_reason": sh.returned_reason,
+        "approvals": [approval_json(a, request) for a in history_for(sh).order_by("-requested_at")],
         "components": [{"id": c.pk, "name": c.name, "max_score": c.max_score} for c in components],
         "students": [{"id": s.pk, "name": s.full_name, "admission_number": s.admission_number,
                       "scores": {str(c.pk): values.get((s.pk, c.pk)) for c in components},
@@ -175,6 +180,27 @@ def submit_sheet(request, class_subject_id: int):
         raise Blocked("not_your_subject", "Only the subject's teacher can submit its scores.")
     sh = services.submit(request, services.sheet_for(_term(request), cs))
     return Response({"status": sh.status, "submitted_at": sh.submitted_at})
+
+
+@api_view(["POST"])
+@permission_classes([school_permission("results.publish")])
+def reopen_sheet(request, class_subject_id: int):
+    """{reason}: send submitted, approved or published scores back to the teacher."""
+    cs = get_object_or_404(ClassSubject, pk=class_subject_id, school=request.school)
+    sh = services.reopen(request, services.sheet_for(_term(request), cs), str(request.data.get("reason", "")))
+    return Response({"status": sh.status, "returned_reason": sh.returned_reason})
+
+
+@api_view(["POST"])
+@permission_classes([school_permission("results.publish")])
+def publish(request):
+    """{class_arm, term}: release a class's approved results to parents."""
+    arm_id = request.data.get("class_arm")
+    if not str(arm_id).isdigit():
+        raise Blocked("invalid", "Say which class (class_arm).")
+    arm = get_object_or_404(ClassArm, pk=arm_id, school=request.school)
+    count = services.publish(request, arm, _term(request))
+    return Response({"published": count})
 
 
 @api_view(["GET"])
@@ -211,6 +237,7 @@ def _card_json(card):
         "attendance": card["attendance"], "affective": card["affective"], "psychomotor": card["psychomotor"],
         "teacher": card["teacher"], "teacher_comment": card["teacher_comment"],
         "principal_comment": card["principal_comment"], "fees_owed": card["fees_owed"], "next_term": card["next_term"],
+        "on_hold": card.get("on_hold"),
     }
 
 
@@ -224,6 +251,9 @@ def report_cards(request):
     if request.query_params.get("student", "").isdigit():
         students = [get_object_or_404(Student, pk=request.query_params["student"], school=request.school)]
     cards = services.report_cards(arm, term, students)
+    config = SchoolConfig.for_school(request.school)
+    for card in cards:
+        card["on_hold"] = locks.hold(card["student"], term, card["fees_owed"], config)
     if request.query_params.get("file") == "pdf":
         body = pdf.render(cards)
         name = f"report-cards-{arm}-{term.session.name}-term{term.number}".replace(" ", "-").replace("/", "-")
@@ -253,8 +283,8 @@ def report_extra(request, student_id: int):
     teacher_fields = {"teacher_comment", "ratings"} & set(data)
     if teacher_fields and not services.is_form_teacher(request, arm):
         raise Blocked("not_form_teacher", "Only the form teacher writes the teacher's comment and ratings.")
-    if "principal_comment" in data and not ({Role.PRINCIPAL, Role.PROPRIETOR} & set(request.roles)):
-        raise Blocked("not_allowed", "Only the principal or proprietor writes the principal's comment.")
+    if "principal_comment" in data and not can(request, "results.principal_comment"):
+        raise Blocked("not_allowed", "Your role can't write the principal's comment.")
     for field in ("teacher_comment", "principal_comment"):
         if field in data:
             setattr(extra, field, str(data[field])[:2000])
@@ -268,3 +298,156 @@ def report_extra(request, student_id: int):
            target=student)
     return Response({"teacher_comment": extra.teacher_comment, "principal_comment": extra.principal_comment,
                      "ratings": extra.ratings})
+
+
+
+# --- holding results back while fees are owed (PRD FEE-06) -----------------
+
+def _student(request, value) -> Student:
+    if not str(value).isdigit():
+        raise Blocked("invalid", "Say which student.")
+    return get_object_or_404(Student, pk=value, school=request.school)
+
+
+def _lock_json(lock: ResultLock) -> dict:
+    return {"id": lock.pk, "student": lock.student_id, "term": lock.term_id, "reason": lock.reason,
+            "until_paid": lock.until_paid, "source": lock.source, "locked_at": lock.created_at}
+
+
+def _settings_json(config) -> dict:
+    return {"approval_chain": config.results_chain_id,
+            "approval_chain_name": config.results_chain.name if config.results_chain_id else None,
+            "publish_when_approved": config.publish_results_when_approved,
+            "lock_for_fees": config.lock_results_for_fees, "lock_min_owed": config.lock_results_min_owed}
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([school_permission("school.view")])
+def results_settings(request):
+    """How this school runs results. PUT any of {approval_chain: chain id or
+    null (no approval, the principal publishes), publish_when_approved,
+    lock_for_fees, lock_min_owed: naira} (proprietor or principal)."""
+    config = SchoolConfig.for_school(request.school)
+    if request.method == "PUT":
+        if not can(request, "results.setup"):
+            raise Blocked("not_allowed", "Your role can't change how results work.")
+        data, before = request.data, _settings_json(config)
+        if "approval_chain" in data:
+            if data["approval_chain"] is None:
+                config.results_chain = None
+            else:
+                config.results_chain = get_object_or_404(ApprovalChain, pk=data["approval_chain"],
+                                                         school=request.school, kind="results")
+        for field, attr in (("publish_when_approved", "publish_results_when_approved"),
+                            ("lock_for_fees", "lock_results_for_fees")):
+            if field in data:
+                if not isinstance(data[field], bool):
+                    raise Blocked("invalid", f"{field} is true or false.")
+                setattr(config, attr, data[field])
+        if "lock_min_owed" in data:
+            try:
+                config.lock_results_min_owed = kobo(data["lock_min_owed"])
+            except (TypeError, ValueError):
+                raise Blocked("invalid", "lock_min_owed is an amount in naira, e.g. 5000.")
+            if config.lock_results_min_owed < 0:
+                raise Blocked("invalid", "lock_min_owed can't be below 0.")
+        config.save()
+        after = _settings_json(config)
+        changed = ", ".join(k for k in after if after[k] != before[k])
+        record(request, "results.settings_changed", f"Changed how results work ({changed or 'no change'})",
+               area=RESULTS, before=str(before), after=str(after))
+    return Response(_settings_json(config))
+
+
+@api_view(["GET", "POST"])
+@permission_classes([school_permission("results.lock")])
+def holds(request):
+    """GET ?term=[&class_arm=]: every student whose results are held now,
+    and why. POST {student, term (blank: every term), reason, until_paid}:
+    hold one student's results by hand."""
+    if request.method == "POST":
+        student = _student(request, request.data.get("student"))
+        term = None
+        if request.data.get("term") not in (None, ""):
+            term = get_object_or_404(Term, pk=request.data["term"], school=request.school)
+        made = locks.lock(request, student, term, str(request.data.get("reason", "")),
+                          until_paid=bool(request.data.get("until_paid", False)))
+        return Response(_lock_json(made), status=201)
+    term = _term(request)
+    enrolled = Enrolment.objects.filter(school=request.school, session=term.session_id).select_related("student", "class_arm__level")
+    if request.query_params.get("class_arm", "").isdigit():
+        enrolled = enrolled.filter(class_arm=request.query_params["class_arm"])
+    students = [e.student for e in enrolled]
+    owed = locks.owed_by_student(request.school, students)
+    config = SchoolConfig.for_school(request.school)
+    out = []
+    for e in enrolled:
+        why = locks.hold(e.student, term, owed.get(e.student_id, 0), config)
+        if why:
+            out.append({"student": e.student_id, "name": e.student.full_name, "class": str(e.class_arm), **why})
+    return Response({"term": str(term), "rule": {"on": config.lock_results_for_fees,
+                                                  "min_owed": config.lock_results_min_owed}, "held": out})
+
+
+@api_view(["POST"])
+@permission_classes([school_permission("results.lock")])
+def unlock(request):
+    """{student, term, reason}: let one family see a term's results although
+    fees are owed."""
+    student = _student(request, request.data.get("student"))
+    term = _term(request)
+    made = locks.unlock(request, student, term, str(request.data.get("reason", "")))
+    return Response({"student": student.pk, "term": term.pk, "reason": made.reason}, status=201)
+
+
+# --- what parents and students see -------------------------------------------
+
+def _my_students(request):
+    if Role.PARENT in request.roles:
+        ids = StudentGuardian.objects.filter(school=request.school, guardian__user=request.user).values("student")
+        return Student.objects.filter(school=request.school, pk__in=ids)
+    return Student.objects.filter(school=request.school, user=request.user)
+
+
+def _published_terms(student):
+    return (Term.objects.filter(score_sheets__status=ScoreSheet.Status.PUBLISHED,
+                                score_sheets__class_subject__class_arm__enrolments__student=student,
+                                score_sheets__class_subject__class_arm__enrolments__session=F("session"))
+            .select_related("session").distinct().order_by("-session__starts_on", "-number"))
+
+
+@api_view(["GET"])
+@permission_classes([school_permission("results.own")])
+def my_results(request):
+    """A parent's children (or a student themselves), each term with
+    results out, and whether they are on hold."""
+    out = []
+    config = SchoolConfig.for_school(request.school)
+    for student in _my_students(request):
+        terms = []
+        for term in _published_terms(student):
+            terms.append({"term": term.pk, "name": str(term), "on_hold": locks.hold(student, term, config=config)})
+        out.append({"student": student.pk, "name": student.full_name, "terms": terms})
+    return Response({"students": out})
+
+
+@api_view(["GET"])
+@permission_classes([school_permission("results.own")])
+def my_report_card(request, student_id: int):
+    """?term=[&file=pdf]. Only published results, and only when not on hold."""
+    student = get_object_or_404(_my_students(request), pk=student_id)
+    term = _term(request)
+    why = locks.hold(student, term)
+    if why:
+        raise Blocked(why["code"], why["message"])
+    arm = services.class_of(student, term)
+    cards = services.report_cards(arm, term, [student], statuses=[ScoreSheet.Status.PUBLISHED]) if arm else []
+    if not cards or not cards[0]["subjects"]:
+        raise Blocked("not_published", "This term's results aren't out yet.")
+    record(request, "results.viewed_by_family", f"Viewed {student.full_name}'s report card for {term}",
+           area=RESULTS, target=student)
+    if request.query_params.get("file") == "pdf":
+        response = HttpResponse(pdf.render(cards), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="report-card-{student.admission_number}.pdf"'
+        return response
+    return Response(_card_json(cards[0]))

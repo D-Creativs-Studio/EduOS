@@ -3,11 +3,7 @@ changes something a school would want to trace."""
 
 from django.conf import settings
 
-from schools.models import Role
-
 from .models import AuditEvent
-
-ROLE_NAMES = dict(Role.choices)
 
 
 def client_ip(request) -> str | None:
@@ -18,6 +14,14 @@ def client_ip(request) -> str | None:
         if forwarded:
             return forwarded.split(",")[0].strip() or None
     return request.META.get("REMOTE_ADDR") or None
+
+
+def _role_names(school, roles) -> list[str]:
+    if not roles:
+        return []
+    from schools.roles import names
+
+    return names(school, roles)
 
 
 def record(request, action: str, summary: str, *, area: str, school=None, actor=None,
@@ -32,7 +36,7 @@ def record(request, action: str, summary: str, *, area: str, school=None, actor=
         school=school,
         actor=actor,
         actor_name=(actor.get_full_name() or actor.email) if actor else "",
-        actor_role=", ".join(ROLE_NAMES.get(r, r) for r in roles),
+        actor_role=", ".join(_role_names(school, roles))[:80],
         area=area,
         action=action,
         summary=summary[:300],
